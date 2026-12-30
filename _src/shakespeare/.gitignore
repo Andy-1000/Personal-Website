@@ -1,0 +1,34 @@
+node_modules/
+.svelte-kit/
+build/
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+Thumbs.db
+
+# Large or third-party-copyright downloads. Each is fetched by a script and
+# recorded in data/raw/MANIFEST.csv (URL, date, sha256), so it can be rebuilt.
+data/raw/_cache/
+data/raw/eebo/
+data/raw/folger/
+data/raw/crystal/*.pdf
+
+# QA renders
+data/qa/
+test-results/
+playwright-report/
+data/processed/_eebo_parts/
+
+# Large, regenerable index outputs (scripts/05_eebo_index.py)
+data/processed/eebo_kwic.parquet
+data/processed/eebo_counts.parquet
+data/processed/_corpus_first_table.parquet
+
+# Kept out of the public website repo: these reproduce Crystal's copyrighted
+# list and OED factsheet text. Rebuild with scripts 02, 03, 09 and 14.
+data/processed/frame.csv
+data/processed/frame_locations.csv
+data/processed/frame_export.json
+data/processed/oed_factsheets.csv

@@ -1,0 +1,401 @@
+core_id,kind,stratum,frame_id,headword,pos,homograph,sense_hint,crystal_group,oed_status_2017,fru_play,play_title,also_plays,play_year_start,play_year_end,nru_year,other_sense_year,zipf,status_auto,n_hits,refs,note
+k001,word,popular,c0005,advertising,adj,,attentive,only_user,revised,MM,Measure for Measure,,1604.0,1604.0,,,4.54,common,1,MM 5.1.434,
+k002,word,popular,c0022,bed-room,n,,room in a bed,only_user,unrevised,MND,A Midsummer Night's Dream,,1594.0,1595.0,,,4.46,common,1,MND 2.2.57,
+k003,word,extinct,c0076,combustious,adj,,combustible,only_user,unrevised,VA,Venus and Adonis,,1593.0,1593.0,,,0.0,extinct,1,VA 1162,
+k004,word,common,c0079,compact,v,1,confirm,only_user,unrevised,KL,King Lear,,1605.0,1608.0,,,4.06,common,3,KL 1.2.7; KL 1.4.361; KL 2.2.126,
+k005,word,extinct,c0100,cubiculo,n,,,only_user,unrevised,TN,Twelfth Night,,1601.0,1602.0,,,0.0,extinct,1,TN 3.2.51,
+k006,word,popular,c0133,emulate,adj,,,only_user,unrevised,Ham,Hamlet,,1600.0,1601.0,,,3.41,common,1,Ham 1.1.95,
+k007,word,extinct,c0136,encave,v,,,only_user,unrevised,Oth,Othello,,1603.0,1604.0,,,0.0,extinct,1,Oth 4.1.98,
+k008,word,popular,c0143,equivocal,adj,,of a person,only_user,unrevised,AW,All's Well That Ends Well,,1603.0,1605.0,,,2.37,uncommon,1,AW 5.3.284,
+k009,word,archaic,c0148,expedience,n,,haste,only_user,unrevised,R2,Richard II,H5,1594.0,1596.0,,,1.89,archaic,1,R2 2.1.298,
+k010,word,popular,c0163,fit,v,2,,only_user,unrevised,Sonn,Sonnets,,1609.0,1609.0,,,4.95,common,2,Sonn 119.7; Sonn 120.12,
+k011,word,extinct,c0167,fleshment,n,,,only_user,unrevised,KL,King Lear,,1605.0,1608.0,,,0.0,extinct,1,KL 2.2.131,
+k012,word,popular,c0175,gratulate,adj,,,only_user,unrevised,MM,Measure for Measure,,1604.0,1604.0,,,0.0,extinct,1,MM 5.1.603,
+k013,word,popular,c0185,hob nob,adv,,,only_user,unrevised,TN,Twelfth Night,,1601.0,1602.0,,,1.82,archaic,0,,
+k014,word,extinct,c0187,immoment,adj,,,only_user,unrevised,AC,Antony and Cleopatra,,1606.0,1607.0,,,0.0,extinct,1,AC 5.2.199,
+k015,word,common,c0196,informal,adj,,disordered in mind,only_user,revised,MM,Measure for Measure,,1604.0,1604.0,,,3.87,common,1,MM 5.1.268,
+k016,word,popular,c0209,jaded,adj,,regarded with contempt,only_user,unrevised,2H6,"Henry VI, Part 2",,1590.0,1591.0,,,2.97,uncommon,1,2H6 4.1.53,
+k017,word,popular,c0238,multitudinous,adj,,populace,only_user,revised,Cor,Coriolanus,,1608.0,1608.0,,,1.93,archaic,1,Cor 3.1.198,
+k018,word,archaic,c0242,niggard,v,,treat niggardly,only_user,revised,JC,Julius Caesar,,1599.0,1599.0,,,1.37,archaic,1,JC 4.3.260,
+k019,word,extinct,c0252,overmounting,adj,,,only_user,revised,1H6,"Henry VI, Part 1",,1591.0,1592.0,,,0.0,extinct,0,,
+k020,word,common,c0281,rendezvous,n,,last resort,only_user,revised,H5,Henry V,,1599.0,1599.0,,,3.32,common,2,H5 2.1.17; H5 5.1.86,
+k021,word,popular,c0286,savagery,n,,wild vegetation,only_user,revised,H5,Henry V,,1599.0,1599.0,,,2.87,uncommon,1,H5 5.2.48,
+k022,word,archaic,c0297,sessa,int,,,only_user,unrevised,TS,The Taming of the Shrew,KL,1590.0,1593.0,,,1.7,archaic,1,TS IND.1.6,
+k023,word,extinct,c0303,sleided,adj,,,only_user,unrevised,Per,Pericles,LC,1608.0,1609.0,,,0.0,extinct,1,Per 4.CHO.21,
+k024,word,common,c0326,supervise,n,,,only_user,revised,Ham,Hamlet,,1600.0,1601.0,,,3.32,common,1,Ham 5.2.26,
+k025,word,archaic,c0327,suppliant,adj,,,only_user,revised,Cym,Cymbeline,,1610.0,1611.0,,,1.44,archaic,0,,
+k026,word,uncommon,c0329,surety,v,,,only_user,revised,AW,All's Well That Ends Well,Cor,1603.0,1605.0,,,2.82,uncommon,3,AW 4.4.3; AW 5.3.125; AW 5.3.338,
+k027,word,extinct,c0365,unowed,adj,,,only_user,revised,KJ,King John,,1594.0,1596.0,,,0.0,extinct,1,KJ 4.3.155,
+k028,word,extinct,c0398,wealsman,n,,,only_user,unrevised,Cor,Coriolanus,,1608.0,1608.0,,,0.0,extinct,0,,
+k029,word,extinct,c0407,yravish,v,,,only_user,unrevised,Per,Pericles,,1608.0,1609.0,,,0.0,extinct,0,,
+k030,word,popular,c0408,abrook,v,,,later_use,revised,2H6,"Henry VI, Part 2",,1590.0,1591.0,1667,,0.0,extinct,1,2H6 2.4.11,
+k031,word,uncommon,c0418,admittance,n,,social acceptance,later_use,revised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1772,1589,2.8,uncommon,2,MW 2.2.232; MW 3.3.57,
+k032,word,popular,c0438,amazement,n,,mental stupefaction,later_use,unrevised,TC,Troilus and Cressida,,1602.0,1603.0,1671,1590,3.0,common,2,TC 2.2.220; TC 5.3.96,
+k033,word,popular,c0439,amazement,n,,bewilderment,later_use,unrevised,KJ,King John,,1594.0,1596.0,1643,1590,3.0,common,1,KJ 5.1.36,
+k034,word,popular,c0440,amazement,n,,overwhelming wonder,later_use,unrevised,Ham,Hamlet,,1600.0,1601.0,1611,1590,3.0,common,2,Ham 3.2.355; Ham 3.4.128,
+k035,word,common,c0441,amazing,adj,,,later_use,unrevised,R2,Richard II,,1594.0,1596.0,1659,,5.1,common,1,R2 1.3.81,
+k036,word,archaic,c0460,arch-villain,n,,,later_use,unrevised,Ham,Hamlet,,1600.0,1601.0,1623,,1.03,archaic,0,,
+k037,word,popular,c0462,aroint,v,,,later_use,unrevised,KL,King Lear,Mac,1605.0,1608.0,1816,,0.0,extinct,1,KL 3.4.131,
+k038,word,popular,c0463,arouse,v,,,later_use,unrevised,2H6,"Henry VI, Part 2",,1590.0,1591.0,1791,1730,2.9,uncommon,1,2H6 4.1.3,
+k039,word,extinct,c0468,assailable,adj,,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1673,,0.0,extinct,1,Mac 3.2.44,
+k040,word,popular,c0469,assassination,n,,,later_use,revised,Mac,Macbeth,,1606.0,1606.0,1610,1647,3.82,common,1,Mac 1.7.2,
+k041,word,common,c0483,awakening,n,,,later_use,unrevised,RJ,Romeo and Juliet,,1594.0,1595.0,1646,,3.72,common,1,RJ 5.3.267,
+k042,word,common,c0487,bail,v,3,,later_use,unrevised,Sonn,Sonnets,,1609.0,1609.0,1836,1548,4.01,common,2,Sonn 74.2; Sonn 133.10,
+k043,word,popular,c0490,bandit,n,,,later_use,unrevised,2H6,"Henry VI, Part 2",,1590.0,1591.0,1594,,3.37,common,0,,
+k044,word,common,c0500,based,adj,3,in compounds,later_use,revised,Tem,The Tempest,,1610.0,1611.0,1770,,5.51,common,1,Tem 5.1.55,
+k045,word,archaic,c0522,beggared,adj,,,later_use,unrevised,H5,Henry V,,1599.0,1599.0,1790,,1.54,archaic,1,H5 4.2.44,
+k046,word,uncommon,c0546,billet,v,,,later_use,unrevised,Cor,Coriolanus,,1608.0,1608.0,1610,1599,2.75,uncommon,1,Cor 4.3.45,
+k047,word,popular,c0553,blood-stained,adj,,,later_use,revised,TA,Titus Andronicus,1H4,1590.0,1591.0,1609,,2.46,uncommon,2,TA 2.3.211; TA 5.3.156,
+k048,word,common,c0563,bonded,adj,,,later_use,unrevised,LC,A Lover's Complaint,,1609.0,1609.0,1844,,3.52,common,0,,
+k049,word,common,c0584,brood,v,,intrans,later_use,unrevised,LL,Love's Labour's Lost,,1593.0,1595.0,1645,,3.25,common,1,LL 5.2.996,
+k050,word,common,c0587,budge,v,1,flinch,later_use,unrevised,JC,Julius Caesar,Cor,1599.0,1599.0,1630,,3.23,common,1,JC 4.3.48,
+k051,word,common,c0602,camping,adj,2,,later_use,unrevised,AW,All's Well That Ends Well,,1603.0,1605.0,1872,,4.0,common,1,AW 3.4.14,
+k052,word,common,c0616,casing,adj,,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1810,,3.35,common,1,Mac 3.4.25,
+k053,word,archaic,c0624,censuring,adj,,,later_use,unrevised,AC,Antony and Cleopatra,,1606.0,1607.0,1640,,1.76,archaic,1,AC 5.2.67,
+k054,word,popular,c0629,champion,v,,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1821,,4.62,common,1,Mac 3.1.77,
+k055,word,uncommon,c0634,charmingly,adv,,,later_use,unrevised,Tem,The Tempest,,1610.0,1611.0,1611,,2.57,uncommon,1,Tem 4.1.132,
+k056,word,archaic,c0645,Cimmerian,n,,,later_use,unrevised,TA,Titus Andronicus,,1590.0,1591.0,1797,1598,1.8,archaic,1,TA 2.3.72,
+k057,word,extinct,c0647,circummure,v,,,later_use,unrevised,MM,Measure for Measure,,1604.0,1604.0,1628,,0.0,extinct,1,MM 4.1.28,
+k058,word,common,c0648,circumstantial,adj,,relating to circumstance,later_use,unrevised,AY,As You Like It,,1599.0,1600.0,1616,1608,3.14,common,2,AY 5.4.84; AY 5.4.88,
+k059,word,unrated,c0659,cloud-capped,adj,,,later_use,unrevised,Tem,The Tempest,,1610.0,1611.0,1825,,0.0,unrated,1,Tem 4.1.169,
+k060,word,popular,c0667,cold-blooded,adj,,unfeeling,later_use,unrevised,KJ,King John,,1594.0,1596.0,1826,1602,1.78,archaic,1,KJ 3.1.129,
+k061,word,common,c0669,collected,adj,,composed,later_use,unrevised,Tem,The Tempest,,1610.0,1611.0,1704,1628,4.63,common,1,Tem 1.2.14,
+k062,word,popular,c0676,companion,v,,provide with,later_use,revised,AC,Antony and Cleopatra,,1606.0,1607.0,1831,1622,4.13,common,2,AC 1.2.31; AC 5.1.53,
+k063,word,common,c0681,competency,n,,easy circumstances,later_use,unrevised,MV,The Merchant of Venice,,1596.0,1597.0,1796,1594,3.27,common,1,MV 1.2.9,
+k064,word,common,c0683,comply,v,1,intrans,later_use,unrevised,Ham,Hamlet,,1600.0,1601.0,1639,,4.04,common,2,Ham 2.2.395; Ham 5.2.201,
+k065,word,popular,c0686,compromise,v,,be agreed,later_use,unrevised,MV,The Merchant of Venice,,1596.0,1597.0,1800,1598,4.15,common,1,MV 1.3.86,
+k066,word,common,c0688,compulsive,adj,,forcing onward,later_use,unrevised,Oth,Othello,,1603.0,1604.0,1655,1611,3.29,common,1,Oth 3.3.515,
+k067,word,popular,c0689,compunctious,adj,,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1781,,0.0,extinct,1,Mac 1.5.52,
+k068,word,archaic,c0694,condoling,adj,,,later_use,unrevised,MND,A Midsummer Night's Dream,,1594.0,1595.0,1655,,1.15,archaic,1,MND 1.2.39,
+k069,word,popular,c0723,countless,adj,,,later_use,unrevised,TA,Titus Andronicus,VA,1590.0,1591.0,1606,,3.96,common,1,TA 5.3.161,
+k070,word,common,c0731,courtship,n,,wooing,later_use,unrevised,MV,The Merchant of Venice,,1596.0,1597.0,1677,1598,3.19,common,1,MV 2.8.46,
+k071,word,common,c0732,cow,v,1,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1625,,4.14,common,1,Mac 5.8.22,
+k072,word,common,c0734,craven,v,,,later_use,unrevised,Cym,Cymbeline,,1610.0,1611.0,1826,,3.19,common,1,Cym 3.4.85,
+k073,word,popular,c0739,critic,n,1,,later_use,unrevised,LL,Love's Labour's Lost,,1593.0,1595.0,1598,,3.95,common,2,LL 3.1.186; LL 4.3.178,
+k074,word,common,c0744,crushed,adj,,,later_use,unrevised,H5,Henry V,,1599.0,1599.0,1796,,4.03,common,2,H5 1.2.182; H5 3.7.147,
+k075,word,uncommon,c0750,culled,adj,,,later_use,unrevised,LL,Love's Labour's Lost,,1593.0,1595.0,1665,,2.85,uncommon,2,LL 4.3.254; LL 5.1.93,
+k076,word,common,c0753,curl,n,,lock of hair,later_use,unrevised,Ham,Hamlet,,1600.0,1601.0,1612,,3.52,common,1,Ham 3.4.66,
+k077,word,archaic,c0757,daff,v,2,thrust aside,later_use,unrevised,1H4,"Henry IV, Part 1",MA PP,1596.0,1597.0,1601,,1.65,archaic,1,1H4 4.1.101,
+k078,word,popular,c0768,dauntless,adj,,,later_use,unrevised,3H6,"Henry VI, Part 3",,1590.0,1594.0,1667,,2.69,uncommon,1,3H6 3.3.20,
+k079,word,popular,c0769,dawn,n,,,later_use,unrevised,H5,Henry V,MM,1599.0,1599.0,1697,1633,4.27,common,1,H5 4.1.283,
+k080,word,unrated,c0775,death’s face,n,,,later_use,revised,LL,Love's Labour's Lost,,1593.0,1595.0,1802,,0.0,unrated,0,,
+k081,word,popular,c0792,deracinate,v,,,later_use,unrevised,H5,Henry V,TC,1599.0,1599.0,1656,,0.0,extinct,1,H5 5.2.48,
+k082,word,popular,c0794,design,n,,purpose,later_use,revised,R3,Richard III,,1592.0,1593.0,1656,1565,5.17,common,4,R3 1.2.229; R3 3.4.25; R3 3.7.68; R3 4.4.440,
+k083,word,popular,c0795,design,n,,ultimate goal,later_use,revised,Mac,Macbeth,,1606.0,1606.0,1615,1565,5.17,common,1,Mac 2.1.68,
+k084,word,popular,c0818,dishearten,v,,,later_use,unrevised,H5,Henry V,,1599.0,1599.0,1606,,1.63,archaic,1,H5 4.1.116,
+k085,word,uncommon,c0820,disliking,adj,,showing dislike,later_use,unrevised,VA,Venus and Adonis,,1593.0,1593.0,1649,1596,2.63,uncommon,1,VA 182,
+k086,word,popular,c0822,dislocate,v,,bones,later_use,unrevised,KL,King Lear,,1605.0,1608.0,1658,1623,2.17,uncommon,1,KL 4.2.80,
+k087,word,common,c0825,dispose,n,,frame of mind,later_use,unrevised,TC,Troilus and Cressida,,1602.0,1603.0,1609,,3.53,common,1,TC 2.3.172,
+k088,word,uncommon,c0846,dobbin,n,,,later_use,unrevised,MV,The Merchant of Venice,,1596.0,1597.0,1862,,2.31,uncommon,2,MV 2.2.94; MV 2.2.96,
+k089,word,popular,c0858,drab,v,,,later_use,unrevised,Ham,Hamlet,,1600.0,1601.0,1624,,3.01,common,2,Ham 2.1.29; Ham 2.2.615,
+k090,word,common,c0864,dropped,adj,,fallen,later_use,unrevised,AY,As You Like It,,1599.0,1600.0,1797,,4.73,common,1,AY 3.2.239,
+k091,word,popular,c0866,drug,v,2,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1717,1667,4.87,common,2,Mac 2.2.8; Mac 5.3.67,
+k092,word,popular,c0870,dwindle,v,,,later_use,unrevised,1H4,"Henry IV, Part 1",Mac,1596.0,1597.0,1649,1612,2.61,uncommon,1,1H4 3.3.2,
+k093,word,uncommon,c0872,earthbound,adj,1,,later_use,revised,Mac,Macbeth,,1606.0,1606.0,1681,,2.54,uncommon,1,Mac 4.1.110,
+k094,word,popular,c0878,elbow,v,,,later_use,unrevised,KL,King Lear,,1605.0,1608.0,1672,1636,3.84,common,1,KL 4.3.51,
+k095,word,popular,c0890,emulate,v,,rival,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1660,1589,3.41,common,1,MW 3.3.54,
+k096,word,common,c0898,end,v,2,,later_use,unrevised,Cor,Coriolanus,,1608.0,1608.0,1645,,5.68,common,21,Cor 1.1.36; Cor 1.9.5; Cor 2.1.247; Cor 2.1.274; Cor 2.2.147; Cor 3.1.182; Cor 3.1.387; Cor 3.1.417; Cor 3.2.62; Cor 4.2.37; Cor 4.3.16; Cor 4.3.38; Cor 4.5.212; Cor 4.7.4; Cor 5.3.5; Cor 5.3.140; Cor 5.3.163; Cor 5.3.193; Cor 5.6.29; Cor 5.6.43; Cor 5.6.79,
+k097,word,unrated,c0899,end-all,n,,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1876,,0.0,unrated,1,Mac 1.7.5,
+k098,word,archaic,c0908,ensconce,v,,shelter behind fort,later_use,unrevised,CE,The Comedy of Errors,Luc Sonn,1592.0,1594.0,1619,1589,1.13,archaic,1,CE 2.2.38,
+k099,word,popular,c0914,entrance,v,,,later_use,unrevised,Per,Pericles,,1608.0,1609.0,1712,1593,4.39,common,2,Per 2.3.68; Per 3.2.106,
+k100,word,popular,c0919,epileptic,adj,,affected with,later_use,unrevised,KL,King Lear,,1605.0,1608.0,1655,1608,2.92,uncommon,1,KL 2.2.85,
+k101,word,popular,c0924,eventful,adj,,,later_use,unrevised,AY,As You Like It,,1599.0,1600.0,1781,,3.02,common,1,AY 2.7.171,
+k102,word,uncommon,c0925,exacting,n,,,later_use,unrevised,MM,Measure for Measure,,1604.0,1604.0,1666,,2.95,uncommon,1,MM 3.2.281,
+k103,word,common,c0926,exalted,adj,,sublime,later_use,unrevised,TN,Twelfth Night,,1601.0,1602.0,1665,1594,3.15,common,1,TN 2.5.26,
+k104,word,popular,c0928,excitement,n,,encouragement,later_use,unrevised,Ham,Hamlet,,1600.0,1601.0,1633,,4.19,common,1,Ham 4.4.61,
+k105,word,popular,c0937,exposure,n,,action of uncovering,later_use,unrevised,TC,Troilus and Cressida,,1602.0,1603.0,1793,,4.44,common,1,TC 1.3.199,
+k106,word,popular,c0938,exposure,n,,public exhibition,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1853,,4.44,common,1,Mac 2.3.149,
+k107,word,popular,c0942,eye-ball,n,,whole eye,later_use,revised,Luc,The Rape of Lucrece,,1594.0,1594.0,1667,1575,3.1,common,1,Luc 368,
+k108,word,popular,c0950,fap,adj,,,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1818,,2.79,uncommon,1,MW 1.1.173,
+k109,word,common,c0951,farm-house,n,,,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1605,,3.42,common,1,MW 2.3.88,
+k110,word,popular,c0953,fashionable,adj,,following fashion,later_use,unrevised,TC,Troilus and Cressida,,1602.0,1603.0,1609,,3.65,common,1,TC 3.3.171,
+k111,word,popular,c0959,festinate,adj,,,later_use,unrevised,KL,King Lear,,1605.0,1608.0,1822,,0.0,extinct,1,KL 3.7.11,
+k112,word,popular,c0966,film,v,,,later_use,revised,Ham,Hamlet,,1600.0,1601.0,1656,,5.2,common,1,Ham 3.4.168,
+k113,word,popular,c0973,fixture,n,,,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1791,,3.67,common,1,MW 3.3.61,
+k114,word,unrated,c0975,flap-dragon,n,,raisin,later_use,unrevised,LL,Love's Labour's Lost,,1593.0,1595.0,1627,1601,0.0,unrated,1,LL 5.1.44,
+k115,word,popular,c0977,flawed,adj,,,later_use,unrevised,KL,King Lear,,1605.0,1608.0,1767,1639,3.72,common,1,KL 5.3.232,
+k116,word,archaic,c0990,fortune-teller,n,,,later_use,unrevised,CE,The Comedy of Errors,,1592.0,1594.0,1612,,1.64,archaic,1,CE 5.1.247,
+k117,word,popular,c0991,forward,v,,,later_use,unrevised,1H4,"Henry IV, Part 1",,1596.0,1597.0,1605,,5.12,common,6,1H4 1.1.33; 1H4 2.2.50; 1H4 2.3.29; 1H4 2.3.36; 1H4 3.2.178; 1H4 5.1.129,
+k118,word,archaic,c0993,foul-mouthed,adj,,,later_use,unrevised,1H4,"Henry IV, Part 1",,1596.0,1597.0,1655,,1.29,archaic,1,1H4 3.3.114,
+k119,word,common,c0998,freezing,adj,,,later_use,unrevised,Cym,Cymbeline,,1610.0,1611.0,1673,,4.05,common,1,Cym 3.3.43,
+k120,word,popular,c1003,frugal,adj,,economical,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1656,1603,3.11,common,1,MW 2.1.27,
+k121,word,popular,c1005,full circle,adv,,,later_use,revised,KL,King Lear,,1605.0,1608.0,1749,,0.0,unrated,1,KL 5.3.209,
+k122,word,common,c1014,Galloway,n,,,later_use,unrevised,2H4,"Henry IV, Part 2",,1597.0,1598.0,1598,,3.36,common,1,2H4 2.4.191,
+k123,word,archaic,c1024,girded,adj,,,later_use,unrevised,H5,Henry V,,1599.0,1599.0,1627,,1.97,archaic,1,H5 3.CHO.28,
+k124,word,common,c1026,glaze,v,2,,later_use,unrevised,JC,Julius Caesar,,1599.0,1599.0,1802,,3.28,common,1,JC 1.3.21,
+k125,word,popular,c1028,gloomy,adj,,dark,later_use,unrevised,TA,Titus Andronicus,,1590.0,1591.0,1602,,3.39,common,1,TA 4.1.55,
+k126,word,popular,c1032,gnarled,adj,,,later_use,unrevised,MM,Measure for Measure,,1604.0,1604.0,1803,,2.37,uncommon,1,MM 2.2.145,
+k127,word,popular,c1039,gossip,v,,be a,later_use,unrevised,AW,All's Well That Ends Well,,1603.0,1605.0,1716,1611,3.88,common,1,AW 1.1.181,
+k128,word,popular,c1040,gossip,v,,act as,later_use,unrevised,CE,The Comedy of Errors,,1592.0,1594.0,1611,1611,3.88,common,3,CE 5.1.418; CE 5.1.420; CE 5.1.432,
+k129,word,archaic,c1042,grafter,n,1,tree,later_use,unrevised,H5,Henry V,,1599.0,1599.0,1770,1600,1.74,archaic,1,H5 3.5.9,
+k130,word,popular,c1055,grovel,v,,,later_use,unrevised,2H6,"Henry VI, Part 2",,1590.0,1591.0,1634,1605,2.28,uncommon,2,2H6 1.2.9; 2H6 1.4.12,
+k131,word,archaic,c1061,guiltily,adv,,,later_use,unrevised,R3,Richard III,,1592.0,1593.0,1662,,1.9,archaic,1,R3 5.3.164,
+k132,word,popular,c1064,gust,n,1,,later_use,unrevised,TA,Titus Andronicus,Sonn,1590.0,1591.0,1612,,3.1,common,1,TA 5.3.70,
+k133,word,popular,c1091,hint,n,,occasion,later_use,unrevised,Oth,Othello,Tem Cym,1603.0,1604.0,1623,,4.07,common,2,Oth 1.3.165; Oth 1.3.192,
+k134,word,popular,c1092,hint,n,,suggestion,later_use,unrevised,Oth,Othello,,1603.0,1604.0,1616,,4.07,common,2,Oth 1.3.165; Oth 1.3.192,
+k135,word,archaic,c1114,hunchbacked,adj,,,later_use,unrevised,R3,Richard III,,1592.0,1593.0,1635,,1.78,archaic,0,,
+k136,word,popular,c1117,hurry,v,,trans,later_use,unrevised,KJ,King John,,1594.0,1596.0,1621,1602,4.14,common,1,KJ 5.1.36,
+k137,word,popular,c1118,hurry,v,,intrans,later_use,unrevised,1H6,"Henry VI, Part 1",CE,1591.0,1592.0,1602,,4.14,common,1,1H6 4.3.54,
+k138,word,archaic,c1123,ignobly,adv,,,later_use,unrevised,1H6,"Henry VI, Part 1",Tim,1591.0,1592.0,1718,,1.27,archaic,1,1H6 2.5.35,
+k139,word,popular,c1134,impartial,adj,,unbiased,later_use,unrevised,R2,Richard II,,1594.0,1596.0,1616,,3.38,common,1,R2 1.1.119,
+k140,word,popular,c1135,impartial,adj,,partial,later_use,unrevised,RJ,Romeo and Juliet,,1594.0,1595.0,1620,,3.38,common,0,,
+k141,word,common,c1138,impose,n,,,later_use,unrevised,TG,The Two Gentlemen of Verona,,1589.0,1593.0,1605,,3.92,common,1,TG 4.3.10,
+k142,word,popular,c1139,impede,v,,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1698,,3.14,common,1,Mac 1.5.31,
+k143,word,popular,c1151,inauspicious,adj,,,later_use,unrevised,RJ,Romeo and Juliet,,1594.0,1595.0,1638,,2.39,uncommon,1,RJ 5.3.111,
+k144,word,common,c1166,indistinguishable,adj,,,later_use,unmarked,TC,Troilus and Cressida,,1602.0,1603.0,1873,1642,3.16,common,1,TC 5.1.30,
+k145,word,uncommon,c1174,inlay,v,,furnish,later_use,unrevised,MV,The Merchant of Venice,,1596.0,1597.0,1606,1598,2.68,uncommon,0,,
+k146,word,common,c1181,instalment,n,1,installation place,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1610,1589,3.04,common,1,MW 5.5.68,
+k147,word,extinct,c1183,insteep,v,,,later_use,unrevised,H5,Henry V,Oth,1599.0,1599.0,1611,,0.0,extinct,1,H5 4.6.12,
+k148,word,archaic,c1194,interpose,v,,intervene,later_use,unrevised,WT,The Winter's Tale,,1609.0,1610.0,1656,1599,1.72,archaic,1,WT 5.3.148,
+k149,word,common,c1199,inventory,v,,figurative,later_use,unrevised,TN,Twelfth Night,,1601.0,1602.0,1645,1622,4.14,common,1,TN 1.5.245,
+k150,word,common,c1200,investment,n,,,later_use,unrevised,2H4,"Henry IV, Part 2",Ham,1597.0,1598.0,1798,1615,4.84,common,1,2H4 4.1.48,
+k151,word,common,c1201,invitation,n,,,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1654,1611,4.14,common,1,MW 1.3.43,
+k152,word,common,c1203,inviting,adj,,alluring,later_use,unrevised,Oth,Othello,,1603.0,1604.0,1667,,3.86,common,1,Oth 2.3.26,
+k153,word,popular,c1204,invulnerable,adj,,figurative,later_use,unrevised,KJ,King John,,1594.0,1596.0,1596,,2.68,uncommon,1,KJ 2.1.261,
+k154,word,unrated,c1208,Jack-a-Lent,n,,man-figure,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1604,,0.0,unrated,2,MW 3.3.25; MW 5.5.134,
+k155,word,extinct,c1212,jaunce,n,,,later_use,unrevised,RJ,Romeo and Juliet,,1594.0,1595.0,1875,,0.0,extinct,0,,
+k156,word,archaic,c1217,joinder,n,,union,later_use,unrevised,TN,Twelfth Night,,1601.0,1602.0,1884,1607,1.56,archaic,1,TN 5.1.165,
+k157,word,popular,c1232,lack-lustre,adj,,,later_use,unrevised,AY,As You Like It,,1599.0,1600.0,1779,,2.99,uncommon,0,,
+k158,word,popular,c1242,laughable,adj,,,later_use,revised,MV,The Merchant of Venice,,1596.0,1597.0,1693,,3.18,common,1,MV 1.1.59,
+k159,word,uncommon,c1247,leer,n,2,,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1667,,2.59,uncommon,1,MW 1.3.43,
+k160,word,uncommon,c1248,lengthened,adj,,,later_use,unrevised,R3,Richard III,Cym,1592.0,1593.0,1705,,2.89,uncommon,2,R3 1.3.218; R3 1.4.44,
+k161,word,popular,c1256,list,n,6,,later_use,unrevised,Ham,Hamlet,AC H8,1600.0,1601.0,1622,,5.28,common,6,Ham 1.1.110; Ham 1.2.32; Ham 1.3.34; Ham 1.5.28; Ham 1.5.198; Ham 4.5.109,
+k162,word,popular,c1258,lob,v,,droop,later_use,unrevised,H5,Henry V,,1599.0,1599.0,1821,1596,2.98,uncommon,1,H5 4.2.48,
+k163,word,popular,c1271,lustrous,adj,,,later_use,unrevised,AW,All's Well That Ends Well,,1603.0,1605.0,1757,1605,2.66,uncommon,1,AW 2.1.47,
+k164,word,popular,c1273,majestic,adj,,,later_use,revised,JC,Julius Caesar,,1599.0,1599.0,1606,,3.57,common,1,JC 1.2.137,
+k165,word,popular,c1278,manager,n,,,later_use,revised,LL,Love's Labour's Lost,,1593.0,1595.0,1598,,4.97,common,1,LL 1.2.182,
+k166,word,uncommon,c1288,militarist,n,,,later_use,revised,AW,All's Well That Ends Well,,1603.0,1605.0,1860,,2.22,uncommon,1,AW 4.3.151,
+k167,word,popular,c1291,mimic,n,,,later_use,revised,MND,A Midsummer Night's Dream,,1594.0,1595.0,1601,,3.49,common,1,MND 3.2.19,
+k168,word,common,c1306,monster,v,,make monstrous,later_use,revised,KL,King Lear,,1605.0,1608.0,1840,1646,4.49,common,6,KL 1.1.253; KL 1.2.99; KL 1.4.272; KL 1.5.39; KL 3.7.124; KL 4.2.61,
+k169,word,extinct,c1308,montant,n,2,,later_use,revised,MW,The Merry Wives of Windsor,MA,1597.0,1597.0,1601,,0.0,extinct,1,MW 2.3.27,
+k170,word,common,c1309,monumental,adj,,act as proof,later_use,revised,AW,All's Well That Ends Well,,1603.0,1605.0,1657,1596,3.5,common,1,AW 4.3.17,
+k171,word,popular,c1325,multitudinous,adj,,vast,later_use,revised,Mac,Macbeth,,1606.0,1606.0,1794,1603,1.93,archaic,1,Mac 2.2.80,
+k172,word,popular,c1331,neglect,n,,slight,later_use,revised,LL,Love's Labour's Lost,AY,1593.0,1595.0,1665,1597,3.79,common,1,LL 3.1.212,
+k173,word,popular,c1332,neglect,n,,negligence,later_use,revised,TG,The Two Gentlemen of Verona,,1589.0,1593.0,1610,1597,3.79,common,3,TG 1.1.69; TG 4.4.161; TG 5.4.97,
+k174,word,archaic,c1335,Nessus,n,,,later_use,revised,AC,Antony and Cleopatra,,1606.0,1607.0,1664,,1.95,archaic,1,AC 4.12.48,
+k175,word,popular,c1347,noiseless,adj,,,later_use,revised,AW,All's Well That Ends Well,KL,1603.0,1605.0,1699,,2.03,uncommon,1,AW 5.3.49,
+k176,word,popular,c1355,obscene,adj,,loathsome,later_use,revised,R3,Richard III,,1592.0,1593.0,1622,1571,3.46,common,0,,
+k177,word,popular,c1357,obsequiously,adv,,as mourner,later_use,revised,R3,Richard III,,1592.0,1593.0,1608,1536,1.44,archaic,1,R3 1.2.3,
+k178,word,extinct,c1382,outdare,v,,surpass,later_use,revised,Cor,Coriolanus,,1608.0,1608.0,1615,,0.0,extinct,1,Cor 1.4.70,
+k179,word,uncommon,c1385,outgrow,v,,,later_use,revised,R3,Richard III,,1592.0,1593.0,1650,1583,2.67,uncommon,0,,
+k180,word,extinct,c1402,overbeat,v,,,later_use,revised,Cor,Coriolanus,,1608.0,1608.0,1652,,0.0,extinct,0,,
+k181,word,extinct,c1410,overleaven,v,,,later_use,revised,Ham,Hamlet,,1600.0,1601.0,1639,,0.0,extinct,1,Ham 1.4.32,
+k182,word,extinct,c1411,overname,v,,,later_use,revised,MV,The Merchant of Venice,,1596.0,1597.0,1902,,0.0,extinct,1,MV 1.2.36,
+k183,word,extinct,c1418,overscutched,adj,,,later_use,revised,2H4,"Henry IV, Part 2",,1597.0,1598.0,1813,,0.0,extinct,1,2H4 3.2.328,
+k184,word,common,c1427,pacing,adj,,,later_use,revised,RJ,Romeo and Juliet,,1594.0,1595.0,1598,,3.35,common,0,,
+k185,word,popular,c1430,pajock,n,,,later_use,revised,Ham,Hamlet,,1600.0,1601.0,1899,,0.0,extinct,1,Ham 3.2.310,
+k186,word,popular,c1437,pander,v,,,later_use,revised,Ham,Hamlet,,1600.0,1601.0,1667,1641,2.64,uncommon,1,Ham 3.4.98,
+k187,word,common,c1440,parallel,v,,bring to equivalence,later_use,revised,MM,Measure for Measure,,1604.0,1604.0,1669,1598,4.27,common,1,MM 4.2.86,
+k188,word,common,c1444,partner,v,,,later_use,revised,Cym,Cymbeline,,1610.0,1611.0,1819,,4.84,common,2,Cym 1.6.144; Cym 1.6.211,
+k189,word,uncommon,c1453,pelting,n,,,later_use,revised,KL,King Lear,,1605.0,1608.0,1653,,2.43,uncommon,2,KL 2.3.18; KL 3.4.33,
+k190,word,uncommon,c1464,perusal,n,,,later_use,revised,Ham,Hamlet,,1600.0,1601.0,1653,1589,2.32,uncommon,1,Ham 2.1.102,
+k191,word,extinct,c1477,plantage,n,,,later_use,revised,TC,Troilus and Cressida,,1602.0,1603.0,1825,1632,0.0,extinct,1,TC 3.2.178,
+k192,word,common,c1478,plat,n,6,,later_use,revised,LC,A Lover's Complaint,,1609.0,1609.0,1615,,3.1,common,0,,
+k193,word,popular,c1488,port,v,4,bring to port,later_use,revised,TNK,The Two Noble Kinsmen,,1613.0,1615.0,1632,,4.73,common,2,TNK 5.1.33; TNK 5.1.156,
+k194,word,extinct,c1522,pudency,n,,,later_use,revised,Cym,Cymbeline,,1610.0,1611.0,1768,,0.0,extinct,1,Cym 2.5.11,
+k195,word,popular,c1523,puke,v,,vomit,later_use,revised,AY,As You Like It,,1599.0,1600.0,1607,1586,3.28,common,1,AY 2.7.151,
+k196,word,popular,c1533,quill,n,2,,later_use,revised,2H6,"Henry VI, Part 2",,1590.0,1591.0,1687,1588,3.11,common,1,2H6 1.3.3,
+k197,word,popular,c1536,rant,v,,,later_use,revised,Ham,Hamlet,,1600.0,1601.0,1664,1602,3.67,common,1,Ham 5.1.301,
+k198,word,archaic,c1539,rascally,adj,,miserable,later_use,revised,TC,Troilus and Cressida,,1602.0,1603.0,1660,1586,1.8,archaic,1,TC 5.3.112,
+k199,word,popular,c1542,reclusive,adj,,,later_use,revised,MA,Much Ado About Nothing,,1598.0,1599.0,1661,,2.76,uncommon,1,MA 4.1.253,
+k200,word,unrated,c1548,reeling ripe,adj,,,later_use,revised,Tem,The Tempest,,1610.0,1611.0,1675,,0.0,unrated,1,Tem 5.1.335,
+k201,word,extinct,c1556,relume,v,,,later_use,revised,Oth,Othello,,1603.0,1604.0,1694,,0.0,extinct,1,Oth 5.2.13,
+k202,word,popular,c1567,repine,n,,,later_use,revised,VA,Venus and Adonis,,1593.0,1593.0,1600,,1.07,archaic,1,VA 490,
+k203,word,common,c1579,retired,adj,,retiring,later_use,revised,WT,The Winter's Tale,,1609.0,1610.0,1628,1585,4.44,common,2,WT 4.2.33; WT 4.4.71,
+k204,word,popular,c1580,retirement,n,,act,later_use,revised,H5,Henry V,,1599.0,1599.0,1606,,4.53,common,1,H5 1.1.61,
+k205,word,common,c1602,rouse,n,2,drinking bout,later_use,revised,Ham,Hamlet,,1600.0,1601.0,1611,1593,3.1,common,6,Ham 1.2.131; Ham 1.4.9; Ham 1.5.6; Ham 2.1.66; Ham 3.3.23; Ham 5.2.356,
+k206,word,common,c1611,sacked,adj,1,,later_use,unrevised,Luc,The Rape of Lucrece,,1594.0,1594.0,1632,,3.73,common,2,Luc 1170; Luc 1740,
+k207,word,uncommon,c1613,sainted,adj,,sacred,later_use,unrevised,AW,All's Well That Ends Well,,1603.0,1605.0,1610,1598,2.18,uncommon,1,AW 3.4.7,
+k208,word,popular,c1615,sanctimonious,adj,,pretended piety,later_use,unrevised,MM,Measure for Measure,,1604.0,1604.0,1652,1604,2.58,uncommon,1,MM 1.2.7,
+k209,word,extinct,c1616,sanctuarize,v,,,later_use,revised,Ham,Hamlet,,1600.0,1601.0,1609,,0.0,extinct,1,Ham 4.7.145,
+k210,word,uncommon,c1620,sate,v,,glut,later_use,unrevised,Ham,Hamlet,,1600.0,1601.0,1712,1616,2.58,uncommon,3,Ham 1.5.63; Ham 5.1.4; Ham 5.2.35,
+k211,word,popular,c1622,savagery,n,,savage disposition,later_use,revised,KJ,King John,,1594.0,1596.0,1677,,2.87,uncommon,1,KJ 4.3.49,
+k212,word,popular,c1627,scandal,v,,defame,later_use,unrevised,JC,Julius Caesar,,1599.0,1599.0,1632,1606,4.17,common,1,JC 1.2.82,
+k213,word,popular,c1640,scrippage,n,,,later_use,unrevised,AY,As You Like It,,1599.0,1600.0,1812,,0.0,extinct,1,AY 3.2.165,
+k214,word,popular,c1643,scuffle,n,1,,later_use,unrevised,AC,Antony and Cleopatra,,1606.0,1607.0,1645,1641,2.79,uncommon,1,AC 1.1.7,
+k215,word,unrated,c1644,sea-like,adv,,,later_use,unrevised,AC,Antony and Cleopatra,,1606.0,1607.0,1864,1594,0.0,unrated,1,AC 3.13.209,
+k216,word,common,c1658,sentinel,v,,,later_use,unrevised,Luc,The Rape of Lucrece,,1594.0,1594.0,1598,1593,3.41,common,1,Luc 942,
+k217,word,common,c1664,shag,adj,,,later_use,unrevised,VA,Venus and Adonis,,1593.0,1593.0,1634,1596,3.02,common,1,VA 295,
+k218,word,common,c1667,sheet,v,1,,later_use,unrevised,AC,Antony and Cleopatra,,1606.0,1607.0,1807,1621,4.4,common,2,AC 1.2.43; AC 1.4.75,
+k219,word,uncommon,c1668,sheeted,adj,,,later_use,unrevised,Ham,Hamlet,,1600.0,1601.0,1630,,2.01,uncommon,1,Ham 1.1.127,
+k220,word,common,c1672,sheltered,adj,,,later_use,unrevised,R3,Richard III,,1592.0,1593.0,1671,,3.48,common,1,R3 3.5.34,
+k221,word,common,c1675,shifted,adj,,,later_use,unrevised,KJ,King John,,1594.0,1596.0,1648,,3.98,common,1,KJ 4.2.23,
+k222,word,uncommon,c1683,shrivel,v,,cause to be shrunk,later_use,unrevised,Per,Pericles,,1608.0,1609.0,1672,1588,2.39,uncommon,1,Per 2.4.9,
+k223,word,popular,c1695,skim-milk,n,,,later_use,unrevised,1H4,"Henry IV, Part 1",,1596.0,1597.0,1712,,0.0,unrated,1,1H4 2.3.34,
+k224,word,popular,c1700,slab,adj,1,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1843,,3.49,common,1,Mac 4.1.32,
+k225,word,archaic,c1705,sleave,n,,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1868,1605,1.14,archaic,1,Mac 2.2.49,
+k226,word,uncommon,c1712,sliver,v,,,later_use,unrevised,KL,King Lear,Mac,1605.0,1608.0,1654,,2.99,uncommon,1,KL 4.2.43,
+k227,word,common,c1713,slope,v,1,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1638,1605,3.9,common,1,Mac 4.1.59,
+k228,word,unrated,c1725,sneak-up,n,,,later_use,unrevised,1H4,"Henry IV, Part 1",,1596.0,1597.0,1620,,0.0,unrated,1,1H4 3.3.92,
+k229,word,common,c1733,soliciting,adj,,,later_use,unrevised,KL,King Lear,,1605.0,1608.0,1704,,3.08,common,1,KL 1.1.266,
+k230,word,uncommon,c1755,sprightly,adj,,actions,later_use,unrevised,AC,Antony and Cleopatra,,1606.0,1607.0,1644,1596,2.49,uncommon,2,AC 4.7.19; AC 4.14.62,
+k231,word,uncommon,c1759,squabble,v,,,later_use,unrevised,MV,The Merchant of Venice,,1596.0,1597.0,1677,1655,2.59,uncommon,0,,
+k232,word,archaic,c1778,stringless,adj,,,later_use,unrevised,R2,Richard II,,1594.0,1596.0,1605,,1.03,archaic,1,R2 2.1.157,
+k233,word,popular,c1784,submerge,v,,cover with water,later_use,revised,AC,Antony and Cleopatra,,1606.0,1607.0,1611,1490,2.6,uncommon,1,AC 2.5.118,
+k234,word,popular,c1809,swagger,v,,manner,later_use,unrevised,MND,A Midsummer Night's Dream,,1594.0,1595.0,1612,,3.16,common,1,MND 3.1.76,
+k235,word,popular,c1810,swagger,v,,hector,later_use,unrevised,2H4,"Henry IV, Part 2",H5,1597.0,1598.0,1599,,3.16,common,7,2H4 2.4.72; 2H4 2.4.74; 2H4 2.4.79; 2H4 2.4.95; 2H4 2.4.100; 2H4 2.4.105; 2H4 2.4.106,
+k236,word,popular,c1811,swagger,v,,constrain by,later_use,unrevised,TC,Troilus and Cressida,KL,1602.0,1603.0,1613,,3.16,common,1,TC 5.2.164,
+k237,word,archaic,c1827,tardily,adv,,,later_use,unrevised,2H4,"Henry IV, Part 2",,1597.0,1598.0,1791,,1.26,archaic,1,2H4 2.3.26,
+k238,word,uncommon,c1828,tardiness,n,,,later_use,unrevised,KL,King Lear,,1605.0,1608.0,1751,,2.43,uncommon,1,KL 1.1.272,
+k239,word,popular,c1839,tetchy,adj,,,later_use,unrevised,RJ,Romeo and Juliet,,1594.0,1595.0,1639,1596,1.82,archaic,1,RJ 1.3.34,
+k240,word,unrated,c1841,thick-sighted,adj,,,later_use,unrevised,VA,Venus and Adonis,,1593.0,1593.0,1628,,0.0,unrated,1,VA 136,
+k241,word,unrated,c1857,time-honoured,adj,,,later_use,unrevised,R2,Richard II,,1594.0,1596.0,1602,,0.0,unrated,1,R2 1.1.1,
+k242,word,archaic,c1862,tithed,adj,,,later_use,unrevised,Tim,Timon of Athens,,1604.0,1607.0,1845,,1.34,archaic,1,Tim 5.4.36,
+k243,word,popular,c1867,torture,v,,subject to,later_use,unrevised,2H6,"Henry VI, Part 2",,1590.0,1591.0,1611,,4.15,common,7,2H6 2.1.159; 2H6 3.1.123; 2H6 3.1.132; 2H6 3.1.381; 2H6 3.2.256; 2H6 3.2.416; 2H6 3.3.11,
+k244,word,popular,c1868,torture,v,,torment,later_use,unrevised,LL,Love's Labour's Lost,,1593.0,1595.0,1611,,4.15,common,1,LL 5.2.65,
+k245,word,uncommon,c1874,transcendence,n,,,later_use,unrevised,AW,All's Well That Ends Well,,1603.0,1605.0,1644,1625,2.89,uncommon,1,AW 2.3.36,
+k246,word,popular,c1875,tranquil,adj,,,later_use,unrevised,Oth,Othello,,1603.0,1604.0,1623,,3.14,common,1,Oth 3.3.400,
+k247,word,common,c1876,trash,v,1,,later_use,unrevised,Tem,The Tempest,,1610.0,1611.0,1625,,4.42,common,2,Tem 1.2.100; Tem 4.1.250,
+k248,word,unrated,c1884,twin-born,adj,,,later_use,unrevised,H5,Henry V,,1599.0,1599.0,1610,,0.0,unrated,1,H5 4.1.242,
+k249,word,extinct,c1908,unbosom,v,,,later_use,unrevised,LL,Love's Labour's Lost,,1593.0,1595.0,1644,,0.0,extinct,1,LL 5.2.148,
+k250,word,common,c1916,uncle,v,,address as,later_use,revised,R2,Richard II,,1594.0,1596.0,1872,1585,4.45,common,31,R2 1.1.162; R2 1.3.212; R2 1.3.231; R2 1.3.253; R2 2.1.77; R2 2.1.170; R2 2.1.194; R2 2.1.229; R2 2.2.80; R2 2.3.23; R2 2.3.86; R2 2.3.89; R2 2.3.91; R2 2.3.92; R2 2.3.110; R2 2.3.119; R2 2.3.131; R2 2.3.166; R2 3.1.38; R2 3.1.45; R2 3.2.90; R2 3.2.197; R2 3.2.205; R2 3.3.16; R2 3.3.19; R2 3.3.212; R2 4.1.14; R2 5.3.46; R2 5.3.147; R2 5.3.151; R2 5.6.1,
+k251,word,popular,c1919,uncomfortable,adj,,,later_use,unrevised,RJ,Romeo and Juliet,,1594.0,1595.0,1615,1592,4.19,common,1,RJ 4.5.66,
+k252,word,uncommon,c1939,undistinguished,adj,,no distinction,later_use,unrevised,KL,King Lear,,1605.0,1608.0,1666,1595,2.3,uncommon,0,,
+k253,word,popular,c1942,undress,v,,,later_use,unrevised,TS,The Taming of the Shrew,,1590.0,1593.0,1674,1625,2.87,uncommon,1,TS IND.2.118,
+k254,word,common,c1945,uneducated,adj,,,later_use,unrevised,LL,Love's Labour's Lost,,1593.0,1595.0,1676,,3.24,common,1,LL 4.2.17,
+k255,word,extinct,c1952,unfirm,adj,,,later_use,unrevised,RJ,Romeo and Juliet,,1594.0,1595.0,1625,1450,0.0,extinct,1,RJ 5.3.6,
+k256,word,extinct,c1957,unfool,v,,,later_use,unrevised,MW,The Merry Wives of Windsor,,1597.0,1597.0,1632,,0.0,extinct,2,MW 1.3.98; MW 4.2.115,
+k257,word,extinct,c1959,unforfeited,adj,,,later_use,unrevised,MV,The Merchant of Venice,,1596.0,1597.0,1667,,0.0,extinct,1,MV 2.6.8,
+k258,word,extinct,c2026,unshunned,adj,,,later_use,unrevised,MM,Measure for Measure,,1604.0,1604.0,1648,,0.0,extinct,1,MM 3.2.60,
+k259,word,uncommon,c2056,unvarnished,adj,,,later_use,unrevised,Oth,Othello,,1603.0,1604.0,1780,,2.23,uncommon,1,Oth 1.3.106,
+k260,word,uncommon,c2066,unyielding,adj,,,later_use,unrevised,VA,Venus and Adonis,,1593.0,1593.0,1724,1658,2.67,uncommon,1,VA 423,
+k261,word,common,c2073,upstairs,adv,,,later_use,unrevised,1H4,"Henry IV, Part 1",,1596.0,1597.0,1658,,3.87,common,1,1H4 2.4.103,
+k262,word,popular,c2083,varied,adj,,,later_use,unrevised,TA,Titus Andronicus,LL,1590.0,1591.0,1718,,4.03,common,1,TA 3.1.88,
+k263,word,common,c2086,vast,adj,,of action nouns,later_use,unrevised,KJ,King John,,1594.0,1596.0,1600,1585,4.49,common,1,KJ 4.3.160,
+k264,word,popular,c2090,vaulting,adj,,,later_use,unrevised,Mac,Macbeth,,1606.0,1606.0,1637,,2.71,uncommon,1,Mac 1.7.27,
+k265,word,archaic,c2091,vaunt,n,2,army van,later_use,unrevised,AC,Antony and Cleopatra,,1606.0,1607.0,1623,1589,1.39,archaic,0,,
+k266,word,uncommon,c2109,waned,adj,,,later_use,unrevised,3H6,"Henry VI, Part 3",,1590.0,1594.0,1640,,2.87,uncommon,1,3H6 4.7.4,
+k267,word,popular,c2114,watch-dog,n,,,later_use,unrevised,Tem,The Tempest,,1610.0,1611.0,1770,,3.19,common,1,Tem 1.2.460,
+k268,word,unrated,c2123,well-conceited,adj,,ingenious,later_use,revised,2H4,"Henry IV, Part 2",,1597.0,1598.0,1598,,0.0,unrated,1,2H4 5.1.36,
+k269,word,common,c2138,whisper,n,,act,later_use,unrevised,Per,Pericles,,1608.0,1609.0,1626,1596,3.74,common,2,Per 3.1.9; Per 5.1.107,
+k270,word,popular,c2158,zany,n,,,later_use,unrevised,LL,Love's Labour's Lost,,1593.0,1595.0,1596,,2.67,uncommon,1,LL 5.2.508,
+k271,word,popular,c2160,abode,v,,,antedated,revised,3H6,"Henry VI, Part 3",,1590.0,1594.0,,,3.13,common,1,3H6 5.6.46,
+k272,word,popular,c2165,accuse,n,,,antedated,revised,2H6,"Henry VI, Part 2",,1590.0,1591.0,,,3.71,common,4,2H6 1.3.183; 2H6 1.3.187; 2H6 3.1.104; 2H6 3.1.161,
+k273,word,uncommon,c2167,Acheron,n,,,antedated,revised,MND,A Midsummer Night's Dream,,1594.0,1595.0,,,2.08,uncommon,1,MND 3.2.378,
+k274,word,common,c2170,acutely,adv,,,antedated,revised,AW,All's Well That Ends Well,,1603.0,1605.0,,,3.13,common,1,AW 1.1.213,
+k275,word,common,c2171,added,adj,,,antedated,revised,TC,Troilus and Cressida,,1602.0,1603.0,,,5.16,common,1,TC 4.5.162,
+k276,word,popular,c2172,addiction,n,,,antedated,revised,,,,,,,,4.14,common,1,H5 1.1.57,Shakespeare citation deleted
+k277,word,archaic,c2185,affrighted,adj,,,antedated,revised,Oth,Othello,,1603.0,1604.0,,,1.3,archaic,1,Oth 5.2.124,
+k278,word,popular,c2191,alarm,v,,,antedated,revised,Mac,Macbeth,,1606.0,1606.0,,,4.28,common,1,Mac 5.2.4,
+k279,word,common,c2202,ballad,v,,,antedated,revised,AC,Antony and Cleopatra,,1606.0,1607.0,,,3.42,common,1,AC 5.2.263,
+k280,word,common,c2239,defeated,adj,,,antedated,revised,Ham,Hamlet,,1600.0,1601.0,,,4.17,common,1,Ham 1.2.10,
+k281,word,uncommon,c2255,fathered,adj,,,antedated,revised,KL,King Lear,JC,1605.0,1608.0,,,2.9,uncommon,1,KL 3.6.120,
+k282,word,uncommon,c2256,figo,n,,,antedated,unrevised,H5,Henry V,,1599.0,1599.0,,,2.26,uncommon,2,H5 3.6.56; H5 4.1.62,
+k283,word,popular,c2264,generous,adj,,,antedated,revised,LL,Love's Labour's Lost,,1593.0,1595.0,,,4.2,common,2,LL 5.1.91; LL 5.2.700,
+k284,word,unrated,c2272,hell-born,adj,,,antedated,revised,Luc,The Rape of Lucrece,,1594.0,1594.0,,,0.0,unrated,1,Luc 1519,
+k285,word,common,c2280,homo,n,1,,antedated,revised,1H4,"Henry IV, Part 1",,1596.0,1597.0,,,3.61,common,1,1H4 2.1.101,
+k286,word,extinct,c2289,intercepter,n,,,antedated,unrevised,TN,Twelfth Night,,1601.0,1602.0,,,0.0,extinct,1,TN 3.4.231,
+k287,word,popular,c2297,lonely,adj,,,antedated,unrevised,Cor,Coriolanus,,1608.0,1608.0,,,4.25,common,1,Cor 4.1.35,not yet in OED
+k288,word,popular,c2303,luggage,n,,,antedated,unrevised,1H4,"Henry IV, Part 1",,1596.0,1597.0,,,3.8,common,1,1H4 5.4.160,
+k289,word,popular,c2304,madcap,n,,,antedated,revised,TG,The Two Gentlemen of Verona,,1589.0,1593.0,,,2.43,uncommon,1,TG 2.5.7,
+k290,word,popular,c2308,marketable,adj,,,antedated,revised,AY,As You Like It,Tem,1599.0,1600.0,,,3.06,common,1,AY 1.2.96,
+k291,word,popular,c2316,metamorphize,v,,,antedated,revised,,,,,,,,0.0,extinct,0,,Shakespeare citation deleted
+k292,word,popular,c2326,moonbeam,n,,,antedated,revised,MND,A Midsummer Night's Dream,,1594.0,1595.0,,,2.22,uncommon,1,MND 3.1.179,
+k293,word,popular,c2328,mountaineer,n,,,antedated,revised,Cym,Cymbeline,,1610.0,1611.0,,,2.76,uncommon,4,Cym 4.2.90; Cym 4.2.132; Cym 4.2.156; Cym 4.2.449,
+k294,word,popular,c2338,negotiate,v,,,antedated,revised,MA,Much Ado About Nothing,,1598.0,1599.0,,,3.99,common,1,MA 2.1.176,
+k295,word,common,c2339,neighbouring,adj,,,antedated,revised,AW,All's Well That Ends Well,,1603.0,1605.0,,,3.87,common,1,AW 4.1.16,
+k296,word,popular,c2362,outbreak,n,,,antedated,revised,Ham,Hamlet,,1600.0,1601.0,,,3.99,common,1,Ham 2.1.37,
+k297,word,unrated,c2363,out-burn,v,,,antedated,revised,PP,The Passionate Pilgrim,,1599.0,1599.0,,,0.0,unrated,0,,
+k298,word,uncommon,c2374,overhang,v,,,antedated,revised,H5,Henry V,,1599.0,1599.0,,,2.79,uncommon,1,H5 3.1.14,
+k299,word,common,c2383,paternal,adj,,,antedated,revised,KL,King Lear,,1605.0,1608.0,,,3.26,common,1,KL 1.1.125,
+k300,word,uncommon,c2387,peeping,n,2,,antedated,revised,Luc,The Rape of Lucrece,,1594.0,1594.0,,,2.92,uncommon,2,Luc 447; Luc 1089,
+k301,word,popular,c2402,premeditated,adj,,,antedated,revised,MND,A Midsummer Night's Dream,,1594.0,1595.0,,,2.94,uncommon,1,MND 5.1.100,
+k302,word,common,c2419,push,int,,,antedated,revised,TA,Titus Andronicus,,1590.0,1591.0,,,4.82,common,0,,
+k303,word,popular,c2435,regreet,n,,,antedated,revised,KJ,King John,,1594.0,1596.0,,,0.0,extinct,1,KJ 3.1.251,
+k304,word,popular,c2436,regreet,v,,,antedated,revised,R2,Richard II,,1594.0,1596.0,,,0.0,extinct,3,R2 1.3.67; R2 1.3.144; R2 1.3.190,
+k305,word,popular,c2445,retirement,n,,military,antedated,revised,1H4,"Henry IV, Part 1",,1596.0,1597.0,,,4.53,common,2,1H4 4.1.59; 1H4 5.4.6,
+k306,word,popular,c2446,retirement,n,,state,antedated,revised,MM,Measure for Measure,,1604.0,1604.0,,,4.53,common,1,MM 5.1.153,
+k307,word,common,c2464,screw,v,,attach,antedated,revised,Cym,Cymbeline,,1610.0,1611.0,,,4.25,common,1,Cym 2.2.48,
+k308,word,uncommon,c2468,silliness,n,,,antedated,revised,Oth,Othello,,1603.0,1604.0,,,2.79,uncommon,1,Oth 1.3.350,
+k309,word,archaic,c2476,surfeited,adj,,,antedated,revised,Mac,Macbeth,Tem,1606.0,1606.0,,,1.04,archaic,1,Mac 2.2.7,
+k310,word,archaic,c2481,unlink,v,,,antedated,revised,,,,,,,,1.76,archaic,1,AY 4.3.117,Shakespeare citation deleted
+k311,word,popular,c2486,unreal,adj,,,antedated,revised,,,,,,,,3.59,common,2,Mac 3.4.129; WT 1.2.178,Shakespeare citation deleted
+k312,word,unrated,c2518,well-saying,n,,,antedated,revised,H8,Henry VIII,,1613.0,1613.0,,,0.0,unrated,1,H8 3.2.194,
+k313,word,popular,c2528,worthless,adj,,,antedated,revised,TA,Titus Andronicus,1H6 JC,1590.0,1591.0,,,3.82,common,1,TA 5.3.118,
+k314,word,common,c2531,yellow,v,1,,antedated,unrevised,Sonn,Sonnets,,1609.0,1609.0,,,4.69,common,3,Sonn 17.9; Sonn 73.2; Sonn 104.5,
+k315,word,lead_not_in_frame,,questioning,,,,,,,,,,,,,,,,,
+k316,word,lead_not_in_frame,,summit,,,,,,,,,,,,,,,,,
+k317,phrase,phrase,,one fell swoop,,,,,,Mac,Macbeth,,,,,,,,,,At one fell swoop
+k318,phrase,phrase,,salad days,,,,,,AC,Antony and Cleopatra,,,,,,,,,,My salad days
+k319,phrase,phrase,,green-eyed monster,,,,,,Oth,Othello,,,,,,,,,,the green-eyed monster
+k320,phrase,phrase,,into thin air,,,,,,Tem,The Tempest,,,,,,,,,,into thin air
+k321,phrase,phrase,,pound of flesh,,,,,,MV,The Merchant of Venice,,,,,,,,,,a pound of flesh
+k322,phrase,phrase,,primrose path,,,,,,Ham,Hamlet,,,,,,,,,,the primrose path
+k323,phrase,phrase,,dogs of war,,,,,,JC,Julius Caesar,,,,,,,,,,let slip the dogs of war
+k324,phrase,phrase,,sea change,,,,,,Tem,The Tempest,,,,,,,,,,a sea-change
+k325,phrase,phrase,,mortal coil,,,,,,Ham,Hamlet,,,,,,,,,,this mortal coil
+k326,phrase,phrase,,strange bedfellows,,,,,,Tem,The Tempest,,,,,,,,,,strange bedfellows
+k327,phrase,phrase,,sound and fury,,,,,,Mac,Macbeth,,,,,,,,,,sound and fury
+k328,phrase,phrase,,cakes and ale,,,,,,TN,Twelfth Night,,,,,,,,,,cakes and ale
+k329,phrase,phrase,,Greek to me,,,,,,JC,Julius Caesar,,,,,,,,,,it was Greek to me
+k330,phrase,phrase,,gild the lily,,,,,,KJ,King John,,,,,,,,,,to paint the lily
+k331,phrase,phrase,,protest too much,,,,,,Ham,Hamlet,,,,,,,,,,doth protest too much
+k332,phrase,phrase,,with bated breath,,,,,,MV,The Merchant of Venice,,,,,,,,,,With bated breath
+k333,phrase,phrase,,to the manner born,,,,,,Ham,Hamlet,,,,,,,,,,to the manner born
+k334,phrase,phrase,,milk of human kindness,,,,,,Mac,Macbeth,,,,,,,,,,milk of human kindness
+k335,phrase,phrase,,beast with two backs,,,,,,Oth,Othello,,,,,,,,,,the beast with two backs
+k336,phrase,phrase,,the world's mine oyster,,,,,,MW,The Merry Wives of Windsor,,,,,,,,,,the world's mine oyster
+k337,phrase,phrase,,eaten out of house and home,,,,,,2H4,"Henry IV, Part 2",,,,,,,,,,out of house and home
+k338,phrase,phrase,,the worm will turn,,,,,,3H6,"Henry VI, Part 3",,,,,,,,,,The smallest worm will turn
+k339,phrase,phrase,,the better part of valour,,,,,,1H4,"Henry IV, Part 1",,,,,,,,,,The better part of valor is discretion
+k340,phrase,phrase,,hoist with his own petard,,,,,,Ham,Hamlet,,,,,,,,,,Hoist with his own petard
+k341,phrase,phrase,,my kingdom for a horse,,,,,,R3,Richard III,,,,,,,,,,My kingdom for a horse
+k342,phrase,phrase,,brevity is the soul of wit,,,,,,Ham,Hamlet,,,,,,,,,,brevity is the soul of wit
+k343,phrase,phrase,,all the world's a stage,,,,,,AY,As You Like It,,,,,,,,,,All the world's a stage
+k344,phrase,phrase,,thereby hangs a tale,,,,,,AY,As You Like It,,,,,,,,,,thereby hangs a tale
+k345,phrase,phrase,,what's done is done,,,,,,Mac,Macbeth,,,,,,,,,,what's done is done
+k346,phrase,phrase,,what's in a name,,,,,,RJ,Romeo and Juliet,,,,,,,,,,What's in a name
+k347,phrase,phrase,,very like a whale,,,,,,Ham,Hamlet,,,,,,,,,,Very like a whale
+k348,phrase,phrase,,cruel to be kind,,,,,,Ham,Hamlet,,,,,,,,,,I must be cruel only to be kind
+k349,phrase,phrase,,poisoned chalice,,,,,,Mac,Macbeth,,,,,,,,,,poisoned chalice
+k350,phrase,phrase,,more sinned against than sinning,,,,,,KL,King Lear,,,,,,,,,,More sinned against than sinning
+k351,phrase,phrase,,all's well that ends well,,,,,,AW,All's Well That Ends Well,,,,,,,,,,All's well that ends well
+k352,phrase,phrase,,a plague on both your houses,,,,,,RJ,Romeo and Juliet,,,,,,,,,,A plague o' both your houses
+k353,phrase,phrase,,slings and arrows,,,,,,Ham,Hamlet,,,,,,,,,,slings and arrows
+k354,phrase,phrase,,something is rotten in the state of Denmark,,,,,,Ham,Hamlet,,,,,,,,,,Something is rotten in the state of Denmark
+k355,phrase,phrase,,the course of true love,,,,,,MND,A Midsummer Night's Dream,,,,,,,,,,The course of true love never did run smooth
+k356,phrase,phrase,,there's the rub,,,,,,Ham,Hamlet,,,,,,,,,,there's the rub
+k357,phrase,phrase,,to thine own self be true,,,,,,Ham,Hamlet,,,,,,,,,,to thine own self be true
+k358,phrase,phrase,,uneasy lies the head,,,,,,2H4,"Henry IV, Part 2",,,,,,,,,,Uneasy lies the head that wears a crown
+k359,phrase,phrase,,suit the action to the word,,,,,,Ham,Hamlet,,,,,,,,,,Suit the action to the word
+k360,phrase,phrase,,more honoured in the breach,,,,,,Ham,Hamlet,,,,,,,,,,More honored in the breach than the observance
+k361,phrase,phrase,,out-paramour the Turk,,,,,,KL,King Lear,,,,,,,,,,out-paramoured the Turk
+k362,phrase,phrase,,beggar all description,,,,,,AC,Antony and Cleopatra,,,,,,,,,,It beggared all description
+k363,phrase,phrase,,bitter cold,,,,,,Ham,Hamlet,,,,,,,,,,'Tis bitter cold
+k364,phrase,phrase,,a Daniel come to judgement,,,,,,MV,The Merchant of Venice,,,,,,,,,,A Daniel come to judgment
+k365,phrase,phrase,,cold fish,,,,,,WT,The Winter's Tale,,,,,,,,,,turned into a cold fish
+k366,phrase,phrase,,laughing stock,,,,,,MW,The Merry Wives of Windsor,,,,,,,,,,laughing-stocks
+k367,phrase,phrase,,wild-goose chase,,,,,,RJ,Romeo and Juliet,,,,,,,,,,the wild-goose chase
+k368,phrase,phrase,,break the ice,,,,,,TS,The Taming of the Shrew,,,,,,,,,,break the ice
+k369,phrase,phrase,,heart of gold,,,,,,H5,Henry V,,,,,,,,,,a heart of gold
+k370,phrase,phrase,,fair play,,,,,,Tem,The Tempest,,,,,,,,,,fair play
+k371,phrase,phrase,,neither here nor there,,,,,,Oth,Othello,,,,,,,,,,'tis neither here nor there
+k372,phrase,phrase,,send him packing,,,,,,1H4,"Henry IV, Part 1",,,,,,,,,,send him packing
+k373,phrase,phrase,,set my teeth on edge,,,,,,1H4,"Henry IV, Part 1",,,,,,,,,,set my teeth nothing an edge
+k374,phrase,phrase,,good riddance,,,,,,TC,Troilus and Cressida,,,,,,,,,,A good riddance
+k375,phrase,phrase,,love is blind,,,,,,MV,The Merchant of Venice,,,,,,,,,,love is blind
+k376,phrase,phrase,,in a pickle,,,,,,Tem,The Tempest,,,,,,,,,,in this pickle
+k377,phrase,phrase,,the be-all and end-all,,,,,,Mac,Macbeth,,,,,,,,,,the be-all and the end-all
+k378,phrase,phrase,,too much of a good thing,,,,,,AY,As You Like It,,,,,,,,,,Too much of a good thing
+k379,phrase,phrase,,wear my heart upon my sleeve,,,,,,Oth,Othello,,,,,,,,,,wear my heart upon my sleeve
+k380,phrase,phrase,,the game's afoot,,,,,,H5,Henry V,,,,,,,,,,The game's afoot
+k381,phrase,phrase,,foregone conclusion,,,,,,Oth,Othello,,,,,,,,,,a foregone conclusion
+k382,phrase,phrase,,the naked truth,,,,,,LL,Love's Labour's Lost,,,,,,,,,,the naked truth
+k383,phrase,phrase,,seen better days,,,,,,AY,As You Like It,,,,,,,,,,we have seen better days
+k384,phrase,phrase,,dead as a doornail,,,,,,2H6,"Henry VI, Part 2",,,,,,,,,,dead as a doornail
+k385,phrase,phrase,,in my mind's eye,,,,,,Ham,Hamlet,,,,,,,,,,In my mind's eye
+k386,phrase,phrase,,budge an inch,,,,,,TS,The Taming of the Shrew,,,,,,,,,,I'll not budge an inch
+k387,phrase,phrase,,elbow room,,,,,,KJ,King John,,,,,,,,,,my soul hath elbow-room
+k388,phrase,phrase,,fancy-free,,,,,,MND,A Midsummer Night's Dream,,,,,,,,,,fancy-free
+k389,phrase,phrase,,heart's content,,,,,,2H6,"Henry VI, Part 2",,,,,,,,,,heart's content
+k390,phrase,phrase,,short shrift,,,,,,R3,Richard III,,,,,,,,,,Make a short shrift
+k391,phrase,phrase,,tower of strength,,,,,,R3,Richard III,,,,,,,,,,a tower of strength
+k392,phrase,phrase,,truth will out,,,,,,MV,The Merchant of Venice,,,,,,,,,,truth will out
+k393,phrase,phrase,,as good luck would have it,,,,,,MW,The Merry Wives of Windsor,,,,,,,,,,as good luck would have it
+k394,phrase,phrase,,pomp and circumstance,,,,,,Oth,Othello,,,,,,,,,,"Pride, pomp, and circumstance"
+k395,phrase,phrase,,a sorry sight,,,,,,Mac,Macbeth,,,,,,,,,,This is a sorry sight
+k396,phrase,phrase,,come full circle,,,,,,KL,King Lear,,,,,,,,,,The wheel is come full circle
+k397,phrase,phrase,,what the dickens,,,,,,MW,The Merry Wives of Windsor,,,,,,,,,,what the dickens
+k398,phrase,phrase,,fast and loose,,,,,,LL,Love's Labour's Lost,,,,,,,,,,fast and loose
+k399,phrase,phrase,,infinite variety,,,,,,AC,Antony and Cleopatra,,,,,,,,,,her infinite variety
+k400,phrase,phrase,,brave new world,,,,,,Tem,The Tempest,,,,,,,,,,O brave new world

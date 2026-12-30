@@ -1,0 +1,7 @@
+writer,texts,words_in_corpus,years,raw_total,raw_per_20k,raw_lo,raw_hi,still_english_total,still_english_per_20k,still_english_lo,still_english_hi,taken_up_total,taken_up_per_20k,taken_up_lo,taken_up_hi
+Nashe,9,275734,1589-1600,1193,88.2,63,111,76,6.4,2,12,464,36.3,23,51
+Shakespeare (composition dates),56,1233692,,2148,44.1,30,61,168,4.6,1,9,900,21.1,13,31
+Spenser,9,539584,1579-1596,774,50.5,37,65,44,4.3,2,8,320,26.8,18,35
+Shakespeare,21,1245392,1593-1623,1686,32.7,19,47,91,2.2,0,6,469,10.7,5,18
+Jonson,26,826576,1600-1640,1374,44.2,29,64,49,1.9,0,5,409,16.0,9,25
+Marlowe,6,108235,1590-1633,110,19.5,11,29,9,1.8,0,5,49,9.3,3,15

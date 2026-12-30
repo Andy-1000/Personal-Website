@@ -1,0 +1,133 @@
+writer,tcp_id,decision,year_used,reason
+Shakespeare,A12045,include,,"Venus and Adonis, first edition"
+Shakespeare,A12035,include,,"Lucrece, first edition"
+Shakespeare,A12017,exclude,,Titus Andronicus: collaboration with George Peele
+Shakespeare,A10726,include,,"The True Tragedy of Richard Duke of York (early text of 3 Henry VI), first edition"
+Shakespeare,A12001,include,,"Richard III, first edition"
+Shakespeare,A12010,include,,"Romeo and Juliet Q1, first edition"
+Shakespeare,A11994,include,,"Richard II, first edition"
+Shakespeare,A68726,include,,"Love's Labour's Lost, earliest surviving edition"
+Shakespeare,A11966,include,,"1 Henry IV, earliest complete edition"
+Shakespeare,A11989,include,,"A Midsummer Night's Dream, first edition"
+Shakespeare,A11991,include,,"Much Ado About Nothing, first edition"
+Shakespeare,A11974,include,,"2 Henry IV, first edition"
+Shakespeare,A11975,include,,"Henry V Q1, first edition"
+Shakespeare,A68931,include,1594,"The First Part of the Contention (early text of 2 Henry VI); TCP copy is the 1600 edition, first printed 1594"
+Shakespeare,A68727,include,,"The Merchant of Venice, first edition"
+Shakespeare,A11983,include,,"The Merry Wives of Windsor Q1, first edition"
+Shakespeare,A11959,include,,"Hamlet Q1, first edition"
+Shakespeare,A11978,include,,"King Lear Q1, first edition"
+Shakespeare,A12044,include,,"Sonnets (with A Lover's Complaint), first edition"
+Shakespeare,A12043,exclude,,second copy or issue of the 1609 Sonnets
+Shakespeare,A12024,exclude,,Pericles: collaboration with George Wilkins
+Shakespeare,A12021,include,,"Troilus and Cressida, first edition"
+Shakespeare,A11992,include,,"Othello Q1, first edition"
+Shakespeare,A11954,include,,"First Folio (1623). Includes collaborative plays (Henry VIII, Timon, 1 Henry VI, Titus, Macbeth and Measure for Measure as revised), which can't be split out by scene here"
+Shakespeare,A68278,exclude,,"The Troublesome Reign of King John: anonymous, not Shakespeare's"
+Shakespeare,A04520,exclude,,"The Troublesome Reign (1611): anonymous, not Shakespeare's"
+Shakespeare,A20951,exclude,,Arden of Faversham: anonymous; a partial attribution is disputed
+Shakespeare,A12032,exclude,,The Passionate Pilgrim: mostly by other poets
+Shakespeare,A16269,exclude,,Bel-vedere: an anthology compiled by others
+Shakespeare,B12045,exclude,,Love's Martyr: Robert Chester's book; Shakespeare contributes one short poem
+Shakespeare,A18592,exclude,,The Annals of Great Britain: reissue of Love's Martyr
+Shakespeare,A11265,exclude,,Thomas Lord Cromwell: apocryphal
+Shakespeare,A11267,exclude,,Thomas Lord Cromwell (1613): apocryphal
+Shakespeare,A12023,exclude,,The London Prodigal: apocryphal
+Shakespeare,A12030,exclude,,A Yorkshire Tragedy: now attributed to Middleton
+Shakespeare,A21136,exclude,,The Merry Devil of Edmonton: apocryphal
+Shakespeare,A11260,exclude,,A Funeral Elegy: now attributed to John Ford
+Shakespeare,A12040,exclude,,Lucrece (1616): reprint
+Shakespeare,A11981,exclude,,The Merchant of Venice (1619): reprint
+Shakespeare,A11988,exclude,,The Merry Wives of Windsor (1630): reprint
+Shakespeare,A12016,exclude,,The Taming of the Shrew (1631): reprint of the Folio text
+Shakespeare,A00969,exclude,,The Two Noble Kinsmen: collaboration with John Fletcher
+Shakespeare,A12034,exclude,,"Poems (1640): Benson's reprint, with poems by others"
+Marlowe,A07004,include,,"Tamburlaine, first edition"
+Marlowe,A07018,include,,"Edward II, first edition"
+Marlowe,A07003,include,,"The Massacre at Paris, first edition"
+Marlowe,A07023,exclude,,"Dido, Queen of Carthage: collaboration with Thomas Nashe"
+Marlowe,A06993,exclude,,Hero and Leander (1598) with George Chapman's continuation
+Marlowe,A19921,exclude,,Epigrams and Elegies: shared with Sir John Davies
+Marlowe,A08622,exclude,,Ovid's Elegies (1603): shared with Sir John Davies
+Marlowe,B00389,include,,"Lucan's First Book, first edition"
+Marlowe,A07009,include,,"Doctor Faustus (A-text), first edition"
+Marlowe,A07013,exclude,,Doctor Faustus (1616 B-text): later revised version
+Marlowe,A06991,include,,"The Jew of Malta, first edition (1633)"
+Marlowe,A68278,exclude,,The Troublesome Reign: anonymous
+Marlowe,A04520,exclude,,The Troublesome Reign (1611): anonymous
+Marlowe,A11262,exclude,,Locrine: anonymous
+Nashe,A08000,include,,"The Anatomy of Absurdity, first edition"
+Nashe,A08006,include,,"Pierce Penniless, first edition"
+Nashe,A08011,include,,"Strange News, first edition"
+Nashe,A08013,exclude,,The Apology of Pierce Penniless: reissue of Strange News
+Nashe,A08014,include,,"The Terrors of the Night, first edition"
+Nashe,A08015,include,,"The Unfortunate Traveller, first edition"
+Nashe,A08003,include,,"Have with You to Saffron-Walden, first edition"
+Nashe,B14901,include,,"Nashe's Lenten Stuff, first edition"
+Nashe,A08009,include,,"Summer's Last Will and Testament, first edition"
+Nashe,A08002,include,1593,"Christ's Tears over Jerusalem; TCP copy is the 1613 edition, first printed 1593"
+Nashe,A07036,exclude,,Martins Months Minde: attribution doubtful
+Nashe,A07046,exclude,,Mar-Martine: attribution doubtful
+Nashe,A18918,exclude,,An Almond for a Parrat: attribution doubtful
+Nashe,A68558,exclude,,A Countercuffe (Pasquill): attribution doubtful
+Nashe,A09142,exclude,,Pasquill tract: attribution doubtful
+Nashe,A09137,exclude,,Pasquill tract: attribution doubtful
+Nashe,A13320,exclude,,A Myrror for Martinists: attribution doubtful
+Nashe,A01097,exclude,,Adam Fouleweather's prognostication: attribution doubtful
+Nashe,A02133,exclude,,Greene's Menaphon: Nashe wrote only the preface
+Nashe,A02135,exclude,,Greene's Menaphon (1599): Nashe wrote only the preface
+Nashe,A02171,exclude,,Greene's Spanish Masquerado
+Nashe,A02783,exclude,,Plaine Perceuall: Richard Harvey's
+Nashe,A12226,exclude,,Astrophel and Stella: Nashe wrote only the preface
+Nashe,A01512,exclude,,Garzoni's Hospital of Incurable Fools: a translation by others
+Nashe,A07023,exclude,,Dido: collaboration with Marlowe
+Jonson,A04648,include,,"Every Man out of His Humour, first edition"
+Jonson,A04647,include,,"Every Man in His Humour, first edition"
+Jonson,A04653,include,,"Cynthia's Revels, first edition"
+Jonson,B14290,include,,"Poetaster, first edition"
+Jonson,A04637,include,,"Jonson's part of the King's entertainment, first edition"
+Jonson,B14291,include,,"Sejanus, first edition"
+Jonson,A04654,include,,"Hymenaei, first edition"
+Jonson,B14292,include,,"Volpone, first edition"
+Jonson,A04643,include,,"The Masques of Blackness and Beauty, first edition"
+Jonson,B14289,include,,"The Masque of Queens, first edition"
+Jonson,A04639,include,,"The Case is Altered, first edition"
+Jonson,A04638,exclude,,second issue of The Case is Altered
+Jonson,A04640,include,,"Catiline, first edition"
+Jonson,A04636,include,,"The Alchemist, first edition"
+Jonson,A04632,include,,The Works (1616 Folio)
+Jonson,B14287,include,,"Lovers Made Men, first edition"
+Jonson,A04645,include,,Epicoene (1620 quarto)
+Jonson,B14288,include,,"The Masque of Augurs, first edition"
+Jonson,B00230,include,,"Time Vindicated, first edition"
+Jonson,A04656,include,,"Neptune's Triumph, first edition"
+Jonson,A04652,include,,"The Fortunate Isles, first edition"
+Jonson,A04633,include,,Bartholomew Fair and other plays (1631)
+Jonson,A04658,include,,"The New Inn, first edition"
+Jonson,A04655,include,,"Love's Triumph through Callipolis, first edition"
+Jonson,A04644,include,,"Chloridia, first edition"
+Jonson,B14092,include,,"Horace's Art of Poetry, Englished, and other works (1640)"
+Jonson,A04651,include,,"An Execration against Vulcan, first edition"
+Jonson,B12045,exclude,,Love's Martyr: Robert Chester's book
+Jonson,A18592,exclude,,The Annals of Great Britain: reissue of Love's Martyr
+Jonson,A02732,exclude,,The Arches of Triumph: Stephen Harrison's
+Jonson,A18407,exclude,,Eastward Hoe: collaboration with Chapman and Marston
+Jonson,A01877,exclude,,Robin Goodfellow ballad: attribution doubtful
+Jonson,A20356,exclude,,A Description of Love: a miscellany
+Jonson,A00958,exclude,,The Bloody Brother: Fletcher and others
+Jonson,A00959,exclude,,"Rollo, Duke of Normandy: Fletcher and others"
+Spenser,A12782,include,,"The Shepheardes Calender, first edition"
+Spenser,A12777,include,,"The Faerie Queene books 1-3, first edition"
+Spenser,A12774,include,,"Complaints, first edition"
+Spenser,A12775,include,,"Daphnaida, first edition"
+Spenser,A12772,include,,"Amoretti and Epithalamion, first edition"
+Spenser,A12773,include,,"Colin Clouts Come Home Again, first edition"
+Spenser,A12779,include,,"Four Hymns, first edition"
+Spenser,A12778,include,,The Faerie Queene books 1-6 (1596)
+Spenser,A12781,include,,"Prothalamion, first edition"
+Spenser,A08269,exclude,,A Theatre for Worldlings: van der Noot's book; Spenser's juvenile translations only
+Spenser,A12787,exclude,,Three Proper Letters: shared with Gabriel Harvey
+Spenser,B07987,exclude,,Axiochus: attribution doubtful
+Spenser,A00973,exclude,,Brittain's Ida: by Phineas Fletcher
+Spenser,A12780,exclude,,Mother Hubberd's Tale (1628): reprint
+Spenser,A14770,exclude,,"Two Histories of Ireland: Campion and Hanmer, ed. Ware"

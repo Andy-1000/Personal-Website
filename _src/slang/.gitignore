@@ -1,0 +1,18 @@
+node_modules/
+.svelte-kit/
+build/
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+Thumbs.db
+
+# Copyrighted source pages fetched for lookups. Only extracted dates, sense
+# numbers and URLs are committed (data/raw/gdos/, data/raw/mw/).
+data/raw/_cache/
+
+# QA renders
+data/qa/
+test-results/
+playwright-report/

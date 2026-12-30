@@ -1,0 +1,251 @@
+/*
+ * Design tokens for Bussin' to Groovy.
+ *
+ * Generations are an ordered sequence (cohorts), so they take an ORDINAL ramp:
+ * one warm hue stepped in lightness, the oldest generation palest and the
+ * newest boldest in light mode (and the reverse in dark mode, so older
+ * generations always recede towards the page). Validated with the dataviz
+ * validator (--ordinal): monotone lightness, adjacent steps >= 0.06 L apart,
+ * the step nearest the page >= 2:1 contrast, single hue. Words from before the
+ * Lost Generation fold into a neutral grey. Colour is never the only cue:
+ * generation names label the chart directly and every chart has a text view.
+ * Text always wears ink, never a generation colour.
+ */
+
+/*
+ * Web fonts, subset to the story's characters by scripts/subset_fonts.py
+ * (SIL OFL 1.1; licences in src/lib/fonts). Fraunces keeps its weight, SOFT
+ * and WONK axes; Source Serif 4 keeps weight.
+ */
+@font-face {
+	font-family: 'Fraunces Story';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 900;
+	src: url('../fonts/fraunces-story.woff2') format('woff2');
+}
+/* Only the title's "bussin'": Bricolage Grotesque, extra-bold condensed. */
+@font-face {
+	font-family: 'Bricolage Story';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 800;
+	src: url('../fonts/bricolage-story.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Source Serif Story';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 200 900;
+	src: url('../fonts/source-serif-story.woff2') format('woff2');
+}
+
+:root {
+	--font-display: 'Fraunces Story', 'Iowan Old Style', Georgia, serif;
+	--font-body: 'Source Serif Story', Georgia, serif;
+	--font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+	--bg: #fbf8f2;
+	--surface: #fffdf8;
+	--ink: #1d1b18;
+	--ink-soft: #57524a;
+	--ink-muted: #6f695f;
+	--rule: #e3dccd;
+	--axis: #c9c1b0;
+	--focus: #1a5fd0;
+	--accent: #a93b1f;
+
+	--gen-older: #a39d93;
+	--gen-lost: #fe9074;
+	--gen-greatest: #ec785b;
+	--gen-silent: #d56448;
+	--gen-boomers: #bf4f34;
+	--gen-genx: #a93b1f;
+	--gen-millennials: #932605;
+	--gen-genz: #781800;
+	--gen-genalpha: #5b1100;
+
+	--measure: 36rem;
+	--gutter: 16px;
+	--step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.9rem);
+	--step-0: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+	--step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+	--step-2: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem);
+	--step-3: clamp(2.2rem, 1.6rem + 3vw, 4.2rem);
+	--step-4: clamp(3rem, 2rem + 6vw, 7rem);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--bg: #15140f;
+		--surface: #1d1b16;
+		--ink: #f2ede3;
+		--ink-soft: #b9b2a5;
+		--ink-muted: #8f887b;
+		--rule: #34302a;
+		--axis: #4a453c;
+		--focus: #8ab4ff;
+		--accent: #ec785b;
+
+		--gen-older: #6b665e;
+		--gen-lost: #932605;
+		--gen-greatest: #a93b1f;
+		--gen-silent: #bf4f34;
+		--gen-boomers: #d56448;
+		--gen-genx: #ec785b;
+		--gen-millennials: #fe9074;
+		--gen-genz: #feb19e;
+		--gen-genalpha: #fed0c4;
+	}
+}
+
+:root[data-theme='dark'] {
+	--bg: #15140f;
+	--surface: #1d1b16;
+	--ink: #f2ede3;
+	--ink-soft: #b9b2a5;
+	--ink-muted: #8f887b;
+	--rule: #34302a;
+	--axis: #4a453c;
+	--focus: #8ab4ff;
+	--accent: #ec785b;
+
+	--gen-older: #6b665e;
+	--gen-lost: #932605;
+	--gen-greatest: #a93b1f;
+	--gen-silent: #bf4f34;
+	--gen-boomers: #d56448;
+	--gen-genx: #ec785b;
+	--gen-millennials: #fe9074;
+	--gen-genz: #feb19e;
+	--gen-genalpha: #fed0c4;
+}
+
+/*
+ * Mark edges. The ramp's palest steps sit below 3:1 against the page (WCAG
+ * 1.4.11), so outlines and lines are drawn in the mark's colour mixed 20%
+ * towards ink: computed to clear 3:1 for every step in both themes, while
+ * fills keep the ramp. Set --c on the mark.
+ */
+:root {
+	--edge-mix: 20%;
+}
+
+/* Period type cues: one variable face (Fraunces) leaned towards each era. */
+.era {
+	font-family: var(--font-display);
+	font-optical-sizing: auto;
+}
+.era-1920 {
+	font-weight: 300;
+	font-style: italic;
+	font-variation-settings:
+		'SOFT' 0,
+		'WONK' 1;
+	letter-spacing: 0.02em;
+}
+.era-1940 {
+	font-weight: 650;
+	font-variation-settings:
+		'SOFT' 30,
+		'WONK' 0;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+.era-1960 {
+	font-weight: 850;
+	font-variation-settings:
+		'SOFT' 100,
+		'WONK' 1;
+}
+.era-1980 {
+	font-weight: 900;
+	font-variation-settings:
+		'SOFT' 0,
+		'WONK' 0;
+	letter-spacing: -0.02em;
+}
+.era-2000 {
+	font-family: var(--font-ui);
+	font-weight: 600;
+	text-transform: lowercase;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-size: var(--step-0);
+	line-height: 1.55;
+	overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--font-display);
+	line-height: 1.05;
+	font-weight: 700;
+	margin: 0 0 0.5em;
+}
+
+a {
+	color: inherit;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.prose {
+	max-width: var(--measure);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+section.chapter {
+	padding-block: 4rem;
+	/* Off-screen chapters skip style, layout and paint until they near the
+	   viewport: the page has thousands of chart elements. */
+	content-visibility: auto;
+	contain-intrinsic-size: auto 1600px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.001ms !important;
+		animation-delay: 0ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.001ms !important;
+		scroll-behavior: auto !important;
+	}
+}

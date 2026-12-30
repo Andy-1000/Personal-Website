@@ -1,0 +1,11 @@
+id,year,label,value,unit,source,page,note
+oed2_raw,2004,OED2 entries with a Shakespeare first citation,2079,lexemes,"Crystal, The Stories of English (2004), as reported by Brewer, Shakespeare Survey 64",347-348,Searching the OED2 CD-ROM
+oed2_clean,2004,"OED2, minus malapropisms and nonsense words",2035,lexemes,"Crystal 2004, via Brewer, Shakespeare Survey 64",348,
+crystal_estimate,2004,Crystal's estimate of genuine coinages,1700,lexemes,"Crystal 2004, via Brewer, Shakespeare Survey 64",349,"300 used only by Shakespeare + ~1,100 not reused for 25 years + half of ~640 taken up quickly"
+brewer_sample_oed2,2010,"OED2, entries M to rotness",406,entries,"Brewer, Shakespeare Survey 64",352,Like-for-like stretch of the alphabet
+brewer_sample_oed3,2010,"OED3 (revised), entries M to rotness",263,entries,"Brewer, Shakespeare Survey 64",352,About a third antedated
+brewer_projection,2011,Brewer's projection once OED3 is finished,1200,lexemes,"Brewer, Shakespeare Survey 64",352,A projection from the sample
+crystal_2017_first,2017,Entries where Shakespeare is the first recorded user (OED July 2017),2158,entries and senses,"Crystal, Entries in the OED where Shakespeare is the first recorded user (CUP, 2018)",,407 used only by Shakespeare + 1751 used later by others (parsed counts)
+crystal_2017_antedated,2017,Earlier usage found since 2000 (OED July 2017),373,entries and senses,"Crystal, CUP 2018",,Parsed count; the PDF states 349
+eto_2019,2019,OED3 tally of words first used by Shakespeare,1467,words,"Brewer, Examining the OED (Shakespeare page)",,As of June 2019
+quotations_shakespeare,2011,OED quotations from Shakespeare,33000,quotations,"Brewer, Shakespeare Survey 64",346,OED2 Online; next is Walter Scott at just over 15000

@@ -1,0 +1,23 @@
+author,measure,value,approx,source,page,note
+Shakespeare,first citations (words),2035,false,"Crystal 2004 via Brewer, Shakespeare Survey 64",348,OED2
+Philemon Holland,first citations (words),1000,true,"Brewer, Shakespeare Survey 64",348,OED2 Online (March 2011); a translator from classical sources
+Thomas Browne,first citations (words),830,true,"Brewer, Shakespeare Survey 64",348,OED2 Online (March 2011)
+Henry More,first citations (words),690,true,"Brewer, Shakespeare Survey 64",348,OED2 Online (March 2011)
+John Milton,first citations (words),650,true,"Brewer, Shakespeare Survey 64",348,OED2 Online (March 2011)
+Ben Jonson,first citations (words),560,true,"Brewer, Shakespeare Survey 64",348,OED2 Online (March 2011)
+Philip Sidney,first citations (words),400,true,"Brewer, Shakespeare Survey 64",348,OED2 Online (March 2011)
+Shakespeare,first citations (senses),8207,false,"Brewer, Shakespeare Survey 64",351,OED Online Dec 2010 (OED2 + revised OED3)
+Philemon Holland,first citations (senses),2456,false,"Brewer, Shakespeare Survey 64",351,Dec 2010
+Walter Scott,first citations (senses),2267,false,"Brewer, Shakespeare Survey 64",351,Dec 2010
+John Milton,first citations (senses),2149,false,"Brewer, Shakespeare Survey 64",351,Dec 2010
+Thomas Carlyle,first citations (senses),1830,false,"Brewer, Shakespeare Survey 64",351,Dec 2010
+Ben Jonson,first citations (senses),1742,false,"Brewer, Shakespeare Survey 64",351 n16,Dec 2010
+Edmund Spenser,first citations (senses),1709,false,"Brewer, Shakespeare Survey 64",351 n16,Dec 2010
+Thomas Browne,first citations (senses),1640,false,"Brewer, Shakespeare Survey 64",351 n16,Dec 2010
+Shakespeare,quotations,33000,true,"Brewer, Shakespeare Survey 64",346,OED2 Online
+Walter Scott,quotations,15000,true,"Brewer, Shakespeare Survey 64",346,just over 15000
+John Milton,quotations,11500,true,"Brewer, Shakespeare Survey 64",346,given as 11-12000 for Milton and Chaucer
+Geoffrey Chaucer,quotations,11500,true,"Brewer, Shakespeare Survey 64",346,given as 11-12000 for Milton and Chaucer
+John Dryden,quotations,8000,true,"Brewer, Shakespeare Survey 64",346,
+Charles Dickens,quotations,7000,true,"Brewer, Shakespeare Survey 64",346,
+Alfred Tennyson,quotations,6000,true,"Brewer, Shakespeare Survey 64",346,

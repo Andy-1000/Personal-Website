@@ -1,0 +1,16 @@
+ERRORS
+
+WARNINGS
+spiffing: GDoS 1879 vs Merriam-Webster 1979
+cool: GDoS 1876 vs Merriam-Webster 1968
+gear: GDoS 1962 vs Merriam-Webster 1851
+hang-loose: GDoS 1847 vs Merriam-Webster 1955
+geek: GDoS 1957 vs Merriam-Webster 1911
+not-joke: GDoS 1899 vs Merriam-Webster 1947
+wicked: GDoS 1842 vs Merriam-Webster 1960
+fam: GDoS 1972 vs Merriam-Webster 1990
+ghosting: GDoS 2015 vs Merriam-Webster 1919
+the-ick: GDoS 1997 vs Merriam-Webster 1967
+guys: GDoS 1979 vs Merriam-Webster 1886
+hang-out: GDoS 1831 vs Merriam-Webster 1893
+gobsmacked: GDoS 1936 vs Merriam-Webster 1956

@@ -1,0 +1,298 @@
+term_id,ngram_quality,ngram_window_start,ngram_note,wikt_quality
+bees-knees,low,,apostrophe-free spelling only; the possessive cannot be queried,
+cats-pajamas,contaminated,,no English Fiction series for the apostrophe-free spelling,
+cats-whiskers,low,,apostrophe-free spelling; very rare,
+swell,,,,
+ritzy,clean,,,
+ducky,clean,,"queried as ""just ducky""",
+baloney,contaminated,,the sausage (bologna) is common in fiction,
+hooey,clean,,,
+applesauce,,,,
+horsefeathers,low,,,
+real-mccoy,clean,,,
+giggle-water,low,,,
+flapper,clean,,,
+sheik,,,,
+jalopy,clean,,,
+hotsy-totsy,clean,,,
+copacetic,clean,,,
+make-whoopee,clean,,,
+big-cheese,clean,,,
+know-onions,low,,,
+doozy,clean,,,
+spiffy,clean,,,
+nifty,clean,,,
+lousy,,,,
+cooties,clean,,WWI peak then a second life as a playground word,
+cushy,clean,,,
+scram,contaminated,,unexplained 2020-22 spike; also SCRAM (reactor shutdown),
+kiddo,clean,,,
+attaboy,clean,,,
+phony,clean,,,
+bump-off,clean,,"queried as ""bumped off""",
+gun-moll,clean,,,
+speakeasy,clean,,,
+heebie-jeebies,clean,,,
+dumb-dora,clean,,,
+sugar-daddy,clean,,,
+gold-digger,clean,1910,literal gold miners before 1910,
+blind-date,clean,,,
+skidoo,clean,,,
+hep,contaminated,,"marching-chant ""hep"" and other uses",
+spiffing,low,,,
+bonzer,low,,,
+fair-dinkum,clean,,,
+strewth,clean,,,
+hepcat,low,,,
+jive,,,,
+in-the-groove,contaminated,,"literal grooves (records, machining)",
+groovy,clean,,,
+cool,clean,,"proxy phrase ""really cool""; captures the approving sense and the intensifier",
+dig,,,,
+square,,,,
+killer-diller,low,,,
+hubba-hubba,low,,,
+snafu,clean,,,
+fubar,clean,,,
+gremlin,contaminated,,Gremlins (1984 film) and the AMC car,
+gung-ho,clean,,,
+jitterbug,clean,,,
+zoot-suit,clean,,,
+dreamboat,clean,,,
+eager-beaver,clean,,,
+a-gas,contaminated,,"""what a gas"" is literal before 1950 (gaslight)",
+goon,contaminated,,,
+drip,,,,
+chick,,,,
+daddy-o,clean,,,
+pad,,,,
+bread,,,,
+sad-sack,clean,,,
+hip,,,,
+hipster,clean,,two lives: 1950s jazz hipsters and 2010s hipsters,
+jeepers-creepers,clean,,,
+bobby-soxer,clean,,,
+nerd,clean,,,
+wig-out,low,,"queried as ""wigged out""",
+flip-your-lid,low,,"queried as ""flipped his lid""",
+go-ape,low,,"queried as ""went ape""",
+living-end,clean,,,
+made-in-the-shade,low,,,
+later-alligator,low,,,
+bitchin,clean,1955,one-year spike in 1958 removed by the spike filter; older 'bitching' (complaining) before the mid-1950s,
+beatnik,clean,,,
+rat-fink,low,,,
+the-pits,contaminated,,"literal pits (mines, fruit)",
+for-kicks,clean,,,
+far-out,,,,
+outta-sight,low,,,
+right-on,,,,
+bummer,clean,1950,older sense (a loafer or forager) before 1950,
+freak-out,clean,,"queried as ""freaked out""",
+uptight,clean,,,
+the-man,,,,
+fuzz,,,,
+fab,contaminated,,,
+gear,,,,
+boss,,,,
+hang-ten,contaminated,,,
+wipeout,clean,,,
+can-you-dig-it,clean,,,
+sock-it-to-me,clean,,,
+hippie,clean,,,
+flower-power,clean,,,
+funky,clean,,,
+soul-brother,clean,,,
+groupie,clean,,one-year spike in the mid-1960s removed by the spike filter,
+hang-loose,contaminated,,literal hanging loose,
+mellow-out,clean,,,
+dyn-o-mite,low,,,
+jive-turkey,low,,,
+foxy,contaminated,,"older ""cunning"" sense",
+keep-on-truckin,low,,,
+boogie,,,,
+bad,,,,
+chill-out,clean,,,
+bogus,,,,
+rad,,,,
+tubular,,,,
+gnarly,clean,1970,"""gnarled"" sense before 1970",
+grody,low,,,
+gag-me,low,,,
+barf,clean,,,
+dweeb,clean,,,
+airhead,clean,,,
+geek,clean,,,
+dude,clean,,,
+awesome,clean,,the older awe-inspiring sense is a flat baseline below the slang rise,
+bodacious,clean,,,
+party-on,contaminated,,,
+not-joke,,,,
+talk-to-the-hand,low,,,ok
+as-if,,,,
+duh,clean,1940,unrelated older uses before 1940,
+psych,,,,
+eat-my-shorts,low,,,
+cowabunga,low,,,ok
+yuppie,clean,,,
+veg-out,low,,,
+to-the-max,clean,,,
+wicked,,,,
+hella,contaminated,,brand and surname uses before 1990,
+my-bad,,,,
+word,,,,
+def,,,,
+dope,,,,
+fly,,,,
+fly-girl,contaminated,,,
+homeboy,clean,,,ok
+homie,clean,,,ok
+diss,clean,,"queried as ""dissed""",
+wack,contaminated,,whack / wacky,
+illin,contaminated,,,
+bust-a-move,low,,,
+props,,,,
+phat,contaminated,,,
+da-bomb,low,,,ok
+all-that,low,,,
+bling,contaminated,,,
+player-hater,low,,,ok
+holla,contaminated,,"older ""holla"" (hollo)",ok
+fo-shizzle,low,,,ok
+off-the-hook,,,,
+off-the-chain,contaminated,,literal chains,
+benjamins,low,,"queried as ""all about the Benjamins""",
+boo,,,,
+booyah,low,,,ok
+newbie,clean,,,ok
+noob,clean,,,ok
+pwned,low,,,ok
+leet,contaminated,,,
+woot,contaminated,,,ok
+lol,clean,,,ok
+omg,clean,,,ok
+brb,low,,,ok
+rofl,low,,,ok
+epic-fail,clean,,,ok
+ftw,contaminated,,,ok
+emo,contaminated,,,ok
+bromance,clean,,,ok
+frenemy,clean,,,ok
+totes,,,,
+amazeballs,low,,,ok
+cray,,,,ok
+yolo,contaminated,,"Yolo County, California",ok
+swag,,,,
+bae,contaminated,,surname,ok
+on-fleek,low,,,ok
+turnt,contaminated,,"dialect spelling of ""turned"" in older fiction",ok
+lit,,,,
+ratchet,,,,
+basic,,,,
+thirsty,,,,
+salty,,,,
+throw-shade,low,2000,,ok
+spill-the-tea,contaminated,,literal spilt tea,ok
+read,,,,
+realness,contaminated,,"general sense of ""realness""",
+voguing,low,,,
+yas,contaminated,,,ok
+slay,,,,
+werk,contaminated,,"German ""Werk""",
+snatched,,,,
+fierce,,,,
+woke,low,,"proxy phrase ""stay woke""",
+squad-goals,low,,,
+savage,,,,
+extra,,,,
+bruh,clean,,,ok
+fam,contaminated,,,
+lowkey,low,,,ok
+no-cap,contaminated,,,ok
+bet,,,,
+periodt,contaminated,,,ok
+stan,contaminated,,,ok
+simp,contaminated,,,ok
+sus,contaminated,,,ok
+vibe-check,low,,,ok
+ok-boomer,contaminated,,no English Fiction series,
+big-mood,contaminated,,,ok
+its-giving,,,,
+bussin,contaminated,,,ok
+rizz,,,,ok
+delulu,low,,,ok
+gyatt,,,,ok
+skibidi,,,,ok
+sigma,,,,
+mid,,,,
+ate,,,,
+understood-the-assignment,contaminated,,literal homework,
+main-character,low,,,
+situationship,low,,,ok
+sheesh,clean,,,ok
+glow-up,contaminated,,,ok
+flex,,,,
+goat,contaminated,,the animal,
+deadass,low,,,ok
+finna,contaminated,,,ok
+bougie,contaminated,,"French ""bougie"" (candle) and the medical instrument",ok
+ghosting,contaminated,,image ghosting and other senses,
+yeet,contaminated,,,ok
+the-ick,contaminated,,,
+touch-grass,contaminated,,literal,ok
+ratio,,,,
+based,,,,
+cheugy,low,,,ok
+poggers,contaminated,,no series,ok
+npc,,,,
+aura,,,,
+brain-rot,contaminated,,literal,ok
+mewing,,,,ok
+fanum-tax,,,,
+six-seven,,,,ok
+cooked,,,,
+crash-out,,,,ok
+glazing,,,,
+unc,,,,ok
+slaps,,,,
+hits-different,contaminated,,,
+vsco-girl,low,,,
+karen,,,,
+cringe,,,,
+cringey,low,,,ok
+thicc,low,,,ok
+smol,contaminated,,,ok
+doggo,,,,ok
+hangry,clean,2000,rare unrelated uses before 2000,ok
+adulting,clean,,,ok
+fomo,low,,,ok
+humblebrag,low,,,ok
+photobomb,low,,,ok
+selfie,clean,,,ok
+mansplain,low,,"queried as ""mansplaining""",ok
+twerk,clean,,"queried as ""twerking""",ok
+poser,,,,
+ok,clean,,"proxy spelling ""okay"" (the capitalised ""OK"" also matches Oklahoma)",
+guys,clean,,"proxy phrase ""you guys""",
+kid,clean,,includes young goats and kid leather,
+buddy,clean,,,
+hang-out,contaminated,,"literal hanging out (washing, windows)",
+arvo,low,,,
+bogan,contaminated,,surname,
+daggy,low,,,
+deadset,,,,
+no-worries,clean,,"includes some literal ""no worries""",
+rack-off,contaminated,,,
+shell-be-right,,,,
+sickie,low,,,
+chockers,low,,,
+devo,,,,ok
+brill,,,,
+minging,low,1980,unrelated older uses before 1980,ok
+chav,low,2000,,ok
+innit,clean,,,ok
+peng,,,,ok
+mandem,low,,,ok
+bruv,clean,,,ok
+naff,clean,1960,,
+gobsmacked,clean,,,

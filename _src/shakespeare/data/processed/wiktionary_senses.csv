@@ -1,0 +1,56 @@
+page,revid,timestamp,pos,n,depth,labels,gloss,quotes_shakespeare
+uncomfortable,90537227,2026-05-08T19:03:03Z,Adjective,1,1,,Not comfortable; causing discomfort.,False
+uncomfortable,90537227,2026-05-08T19:03:03Z,Adjective,2,1,,Experiencing discomfort physically.,False
+uncomfortable,90537227,2026-05-08T19:03:03Z,Adjective,3,1,,Experiencing discomfort mentally and emotionally.,False
+uncomfortable,90537227,2026-05-08T19:03:03Z,Adjective,3,2,,Uneasy or anxious.,False
+uncomfortable,90537227,2026-05-08T19:03:03Z,Adjective,3,2,,Put off or disgusted.,False
+addiction,92140213,2026-08-23T19:50:27Z,Noun,1,1,medicine,"A state that is characterized by compulsive drug use or compulsive engagement in rewarding behavior, despite negative consequences.Angres DH, Bettinardi-Angres K (October 2008). ""The disease of addiction: origins, treatment, and recovery"". Dis Mon 54 (10): 696–721. doi:10.1016/j.disamonth.2008.07.002. pmid:18790142.Malenka RC, Nestler EJ, Hyman SE (2009). ""Chapter 15: Reinforcement and Addictive Disorders"". In Sydor A, Brown RY. Molecular Neuropharmacology: A Foundation for Clinical Neuroscience (2nd ed.). New York: McGraw-Hill Medical. pp. 364–365, 375. . ""The defining feature of addiction is compulsive, out-of-control drug use, despite negative consequences. ...compulsive eating, shopping, gambling, and sex–so-called “natural addictions”– Indeed, addiction to both drugs and behavioral rewards may arise from similar dysregulation of the mesolimbic dopamine system.""",False
+addiction,92140213,2026-08-23T19:50:27Z,Noun,2,1,,The state of being addicted; devotion; inclination.,False
+addiction,92140213,2026-08-23T19:50:27Z,Noun,3,1,,"A habit or practice that damages, jeopardizes or shortens one's life but when ceased causes trauma.",False
+addiction,92140213,2026-08-23T19:50:27Z,Noun,4,1,,A pathological relationship to mood altering experience that has life damaging consequences.,True
+advertising,93056143,2026-09-30T00:51:12Z,Noun,1,1,,Communication whose purpose is to influence potential customers about products and services.,False
+advertising,93056143,2026-09-30T00:51:12Z,Noun,2,1,,The industry or profession made up of such communications.,False
+advertising,93056143,2026-09-30T00:51:12Z,Verb,1,1,,,False
+compulsive,91124852,2026-06-07T23:02:21Z,Adjective,1,1,,Uncontrolled or reactive and irresistible.,False
+compulsive,91124852,2026-06-07T23:02:21Z,Adjective,2,1,,Having power to compel; exercising or applying compulsion.,False
+compulsive,91124852,2026-06-07T23:02:21Z,Noun,1,1,,One who exhibits compulsive behaviours.,False
+bedroom,93386578,2026-10-03T19:57:37Z,Noun,1,1,,"A room in a house, apartment, hotel or other dwelling where a bed is kept for sleeping.",False
+bedroom,93386578,2026-10-03T19:57:37Z,Noun,2,1,euphemism,The location of sexual activity.,False
+bedroom,93386578,2026-10-03T19:57:37Z,Noun,3,1,obsolete,The room atop of a bed suitable for sleeping on.,False
+informal,93145148,2026-09-30T20:44:53Z,Adjective,1,1,,Not formal or ceremonious.,False
+informal,93145148,2026-09-30T20:44:53Z,Adjective,2,1,,Not in accord with the usual regulations.,False
+informal,93145148,2026-09-30T20:44:53Z,Adjective,3,1,,Suited for everyday use.,False
+informal,93145148,2026-09-30T20:44:53Z,Adjective,4,1,of language,"Reflecting everyday, non-ceremonious usage.",False
+informal,93145148,2026-09-30T20:44:53Z,Adjective,5,1,gardening,Not organized; not structured or planned.,False
+hint,92988744,2026-09-29T09:12:37Z,Noun,1,1,,A clue.,False
+hint,92988744,2026-09-29T09:12:37Z,Noun,2,1,,An implicit suggestion that avoids a direct statement.,False
+hint,92988744,2026-09-29T09:12:37Z,Noun,3,1,,"A small, barely detectable amount.",False
+hint,92988744,2026-09-29T09:12:37Z,Noun,4,1,computing,"Information in a computer-based font that suggests how the outlines of the font's glyphs should be distorted in order to produce, at specific sizes, a visually appealing pixel-based rendering; an instance of hinting.",False
+hint,92988744,2026-09-29T09:12:37Z,Noun,5,1,databases,"An instruction to the database engine as to how a query should be executed, for example whether to use an index or not.",False
+hint,92988744,2026-09-29T09:12:37Z,Noun,6,1,obsolete,An opportunity; occasion; fit time.,True
+hint,92988744,2026-09-29T09:12:37Z,Verb,1,1,intransitive,To imply without a direct statement; to provide a clue.,False
+hint,92988744,2026-09-29T09:12:37Z,Verb,2,1,transitive,To bring to mind by a slight mention or remote allusion; to suggest in an indirect manner.,False
+hint,92988744,2026-09-29T09:12:37Z,Verb,3,1,transitive,To develop and add hints to a font.,False
+hint,92988744,2026-09-29T09:12:37Z,Verb,4,1,"transitive, nonstandard",To give (a person) a hint; to tip off.,False
+fashionable,92064730,2026-08-19T02:22:17Z,Adjective,1,1,,Characteristic of or influenced by a current popular trend or style; in fashion; in vogue.,False
+fashionable,92064730,2026-08-19T02:22:17Z,Adjective,2,1,,Established or favoured by custom or use; current; prevailing at a particular time.,False
+fashionable,92064730,2026-08-19T02:22:17Z,Adjective,3,1,archaic,genteel; well-bred,True
+fashionable,92064730,2026-08-19T02:22:17Z,Noun,1,1,,A fashionable person; a fop.,False
+excitement,92644769,2026-09-13T02:39:42Z,Noun,1,1,uncountable,The state of being excited (emotionally aroused).,False
+excitement,92644769,2026-09-13T02:39:42Z,Noun,2,1,countable,Something that excites.,False
+retirement,91812048,2026-08-05T23:29:20Z,Noun,1,1,,An act of retiring; withdrawal.,False
+retirement,91812048,2026-08-05T23:29:20Z,Noun,2,1,uncountable,The state of being retired; seclusion.,False
+retirement,91812048,2026-08-05T23:29:20Z,Noun,3,1,"now, rare",A place of seclusion or privacy; a retreat.,False
+retirement,91812048,2026-08-05T23:29:20Z,Noun,4,1,,"The state of having permanently left one's employment, now especially at reaching pensionable age; the portion of one's life after retiring from one's career.",False
+retirement,91812048,2026-08-05T23:29:20Z,Noun,5,1,,The act of leaving one's career or employment permanently.,False
+rendezvous,91447906,2026-07-02T00:57:39Z,Noun,1,1,,A meeting or date.,False
+rendezvous,91447906,2026-07-02T00:57:39Z,Noun,2,1,,An agreement to meet at a certain place and time.,False
+rendezvous,91447906,2026-07-02T00:57:39Z,Noun,3,1,,"A place appointed for a meeting, or at which persons customarily meet.",False
+rendezvous,91447906,2026-07-02T00:57:39Z,Noun,4,1,military,"The appointed place for troops, or for the ships of a fleet, to assemble; also, a place for enlistment.",False
+rendezvous,91447906,2026-07-02T00:57:39Z,Noun,5,1,rocketry,A set of orbital maneuvers during which two spacecraft arrive at the same orbit and approach to a very close distance.,False
+rendezvous,91447906,2026-07-02T00:57:39Z,Noun,6,1,obsolete,A retreat or refuge.,True
+rendezvous,91447906,2026-07-02T00:57:39Z,Verb,1,1,intransitive,To meet at an agreed time and place.,False
+savagery,91987631,2026-08-14T11:10:32Z,Noun,1,1,uncountable,Savage or brutal behaviour; barbarity.,False
+savagery,91987631,2026-08-14T11:10:32Z,Noun,2,1,countable,A violent act of cruelty.,False
+savagery,91987631,2026-08-14T11:10:32Z,Noun,3,1,,Savages collectively; the world of savages.,False
+savagery,91987631,2026-08-14T11:10:32Z,Noun,4,1,uncountable,Wild growth of plants.,False

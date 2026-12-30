@@ -1,0 +1,257 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sans {
+  font-family: var(--sans);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Chart text: UI sans, small, in text tokens (never the series colour). */
+.chart-label {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  fill: var(--ink-2);
+}
+
+.mark-shakespeare {
+  fill: var(--shakespeare);
+}
+.mark-antedated {
+  fill: var(--antedated);
+}
+.mark-disputed {
+  fill: none;
+  stroke: var(--disputed);
+  stroke-dasharray: 2 1.5;
+}
+
+.section {
+  padding: 5rem var(--gutter);
+}
+.section-break {
+  padding-top: 6rem;
+}
+
+.prose {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.kicker {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Every chart has a plain-text summary under it. */
+details.summary {
+  max-width: var(--measure);
+  margin: 1rem auto 0;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+details.summary summary {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Visual language (agreed in step 5, used by every section) ---- */
+
+/* Section opener: kicker, serif headline, dek. */
+.section-head {
+  max-width: var(--measure);
+  margin: 0 auto 2rem;
+  padding: 0 var(--gutter);
+}
+.section-head h2 {
+  font-size: clamp(1.9rem, 5.2vw, 2.9rem);
+  margin: 0.35rem 0 0.75rem;
+  text-wrap: balance;
+}
+.section-head .dek {
+  font-size: clamp(1.1rem, 2.6vw, 1.3rem);
+  color: var(--ink-2);
+  margin: 0;
+}
+
+/* Figures: title and subtitle above, legend and source below. */
+.fig {
+  margin: 0;
+  min-width: 0;
+}
+.fig-title {
+  display: block;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.fig-sub {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  margin-top: 0.15rem;
+  line-height: 1.4;
+}
+.fig-body {
+  margin-top: 0.9rem;
+}
+.fig-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-top: 0.75rem;
+}
+.fig-source {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  margin: 0.6rem 0 0;
+  line-height: 1.45;
+}
+.fig-source a {
+  color: inherit;
+}
+
+/* Annotation voice inside charts: italic serif, never the series colour. */
+.anno {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.85rem;
+  fill: var(--ink-2);
+  color: var(--ink-2);
+}
+.anno-line {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  fill: none;
+}
+
+/* Inline keys in running text, matching the chart marks. */
+.k-first,
+.k-earlier {
+  border-radius: 2px;
+  padding: 0 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.k-first {
+  background: var(--shakespeare-soft);
+  box-shadow: inset 0 -2px 0 var(--shakespeare);
+}
+.k-earlier {
+  background: var(--antedated-soft);
+  box-shadow: inset 0 -2px 0 var(--antedated);
+}
+.k-disputed {
+  text-decoration: underline dashed var(--disputed);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+}
+
+/* Quotations: Shakespeare's line and earlier printed passages. */
+.quote {
+  font-family: var(--serif);
+  font-style: italic;
+  margin: 0;
+}
+.quote mark {
+  font-style: normal;
+  font-weight: 600;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 0.1em;
+}
+.quote.earlier mark {
+  background: var(--antedated-soft);
+  box-shadow: inset 0 -2px 0 var(--antedated);
+}
+.quote.shakespeare mark {
+  background: var(--shakespeare-soft);
+  box-shadow: inset 0 -2px 0 var(--shakespeare);
+}
+.cite {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Sections without sticky graphics skip layout and paint until they're near
+   the screen. The size is a guess the browser replaces once it has drawn them. */
+.lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1400px;
+}

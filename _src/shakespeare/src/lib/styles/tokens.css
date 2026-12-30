@@ -1,0 +1,111 @@
+/*
+  Design tokens. The two story colours are validated as a categorical pair
+  (dataviz skill, validate_palette.js) against these exact surfaces, light and dark:
+    --shakespeare  first recorded in Shakespeare
+    --antedated    an earlier use exists
+  "Disputed" is deliberately not a hue: it uses muted ink with a dashed edge, so
+  an unresolved case never looks like either answer.
+*/
+/*
+  Metric-matched fallbacks, so the page doesn't reflow when the web fonts
+  arrive. Values from the font files: Newsreader avg. width 0.428 em vs Georgia
+  0.446 (96.1%); IBM Plex Sans 0.454 vs Arial 0.447 (101.6%). Ascent and descent
+  are the web font's, divided by the size adjustment.
+*/
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 96.1%;
+  ascent-override: 76.5%;
+  descent-override: 27.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Newsreader Fallback';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 96.1%;
+  ascent-override: 76.5%;
+  descent-override: 27.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 101.6%;
+  ascent-override: 100.9%;
+  descent-override: 27.1%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+  --page: #faf8f4;
+  --surface: #faf8f4;
+  --surface-2: #f2efe8;
+  --ink: #1d1b18;
+  --ink-2: #4f4c46;
+  --ink-3: #6b6862;      /* smallest text that still clears 4.5:1 on --page */
+  --rule: #e2ded4;
+  --grid: #e8e4da;
+  --axis: #b9b5aa;
+
+  --shakespeare: #2a78d6;
+  --shakespeare-soft: #cde2fb;
+  --antedated: #eb6834;
+  --antedated-soft: #fbdccf;
+  --disputed: #898781;
+  --focus: #1c5cab;
+  --link: #1c5cab;
+
+  --serif: 'Newsreader Variable', 'Newsreader Fallback', Georgia, serif;
+  --sans: 'IBM Plex Sans', 'Plex Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --step-bg: rgba(250, 248, 244, 0.94);
+  --measure: 34rem;
+  --gutter: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --page: #171614;
+    --surface: #171614;
+    --surface-2: #211f1c;
+    --ink: #f3f1ec;
+    --ink-2: #c9c6be;
+    --ink-3: #a9a59c;
+    --rule: #34322e;
+    --grid: #2c2a27;
+    --axis: #4a4843;
+    --shakespeare: #3987e5;
+    --shakespeare-soft: #1c3a5e;
+    --antedated: #d95926;
+    --antedated-soft: #4a2617;
+    --disputed: #898781;
+    --focus: #86b6ef;
+    --link: #86b6ef;
+    --step-bg: rgba(23, 22, 20, 0.94);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #171614;
+  --surface: #171614;
+  --surface-2: #211f1c;
+  --ink: #f3f1ec;
+  --ink-2: #c9c6be;
+  --ink-3: #a9a59c;
+  --rule: #34322e;
+  --grid: #2c2a27;
+  --axis: #4a4843;
+  --shakespeare: #3987e5;
+  --shakespeare-soft: #1c3a5e;
+  --antedated: #d95926;
+  --antedated-soft: #4a2617;
+  --disputed: #898781;
+  --focus: #86b6ef;
+  --link: #86b6ef;
+  --step-bg: rgba(23, 22, 20, 0.94);
+}

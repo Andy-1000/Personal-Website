@@ -1,0 +1,155 @@
+title: Did Shakespeare Really Invent That?
+dek: He’s credited with hundreds of everyday words. Then the dictionary started reading everyone else.
+byline: Andy Sansness
+dateline: October 2026
+teaser: lonely | laughing stock | swagger | excitement | manager | salad days | eye-ball | truth will out | dwindle | critic
+
+{hook}
+kicker: You speak Shakespeare
+paragraph: It was a [[gloomy]] Monday. [[Lonely|lonely]] and a little [[uncomfortable]], I [[swaggered|swagger]] into the office with my [[luggage]], hoping my [[manager]] wouldn’t make me a [[laughing stock]]. In my [[salad days]] I’d have silenced the [[critics|critic]] in [[one fell swoop]]. Now I just [[eyeballed|eye-ball]] the inbox, felt my [[excitement]] [[dwindle]], and remembered that [[truth will out]].
+[.steps]
+reveal: 0
+text: Here’s an ordinary paragraph of modern English. Nothing about it sounds like 1600.
+reveal: 7
+text: But going by the lists that do the rounds every April, around his birthday, Shakespeare gave us a lot of it.
+reveal: all
+text: Every <span class="k-first">highlighted</span> word or phrase is credited to him somewhere popular: a list of words he invented, or Wiktionary. That’s 14 in four sentences.
+[]
+{}
+
+{famous}
+kicker: The famous number
+title: Where “1,700 words” comes from
+[.steps]
+show: crystal_estimate
+text: The claim usually goes like this: Shakespeare invented about 1,700 words.
+show: oed2_raw
+text: The number has a real source. The linguist David Crystal searched the second edition of the <em>Oxford English Dictionary</em> for every word whose earliest quotation came from Shakespeare. He found 2,079.
+show: oed2_clean
+text: He set aside malapropisms and nonsense words, the kind Shakespeare gives his clowns, which left 2,035.
+show: crystal_estimate
+text: Then he estimated how many Shakespeare had really coined: the words nobody else used for 25 years, plus half of those other writers picked up quickly. That’s where 1,700 comes from.
+show: crystal_estimate
+text: Notice what it counts: quotations in a dictionary, not inventions. So how would anyone know who invented a word?
+[]
+{}
+
+{where}
+kicker: Where the words came from
+title: Every play has them
+[.steps]
+focus:
+text: Each dot is one entry for which the OED, as of 2017, names Shakespeare as the first recorded user. The plays and poems run in the order he wrote them.
+focus: LL
+text: <em>Love’s Labour’s Lost</em>, an early comedy about young men showing off with words, has the most for its length: about 40 for every 1,000 lines.
+focus: Ham
+text: <em>Hamlet</em> has the most of any play: 153.
+focus: TC KL Mac
+text: The plays that follow it are dense with them too: <em>Troilus and Cressida</em>, <em>King Lear</em>, <em>Macbeth</em>.
+focus: antedated
+text: <span class="k-earlier">Orange</span> dots are entries where an earlier use had already been found by 2017. They turn up in every period of his career.
+[]
+{}
+
+{how}
+kicker: How he made them
+title: Mostly from parts English already had
+[.steps]
+group: all
+text: Most of these words weren’t conjured from nothing. They were built from parts English already had.
+group: suffix
+text: The biggest group adds an ending to a word: <em>-less</em>, <em>-ful</em>, <em>-ment</em>, <em>-ness</em>, <em>-able</em>.
+group: prefix
+text: Others add a beginning: <em>un-</em>, <em>dis-</em>, <em>be-</em>, <em>out-</em>, <em>over-</em>. Plenty do both.
+group: compound
+text: Some glue two words together.
+group: conversion
+text: And some put an old word to a new job: a noun used as a verb, or a familiar word given a new sense.
+[]
+note: The groups are assigned by a rule from each word’s spelling (does it start with <em>un-</em>, does it end in <em>-less</em>?), not checked one by one, so treat them as approximate.
+{}
+
+{survivors}
+kicker: The survivors, the dead and the zombies
+title: Some thrived, some died, some came back
+intro: What happened to the words after him? Each card has two small charts with separate scales. On the left, how often the word appears in books printed from 1550 to 1700. On the right, how often it appears in Google Books from 1820 to now. The 1700s are left blank: no open source is reliable enough to measure them.
+{}
+
+{shift}
+kicker: Same word, different meaning
+title: The words survived. The meanings moved.
+intro: Some of his words are still everyday English, but he wouldn’t recognise what we do with them. Tap a card to see what the word means now.
+{}
+
+{antedating}
+kicker: The plot twist
+title: Then the dictionary started reading everyone else
+dek: The famous number comes from a dictionary that read Shakespeare far more closely than the people around him. Since 2000 it has been catching up.
+[.steps]
+show: count1
+text: In 1989 the second edition of the <em>Oxford English Dictionary</em> quoted Shakespeare as the first user of 2,035 words, by David Crystal’s count. Its entries then stood, unrevised, until 2000.
+show: count2
+text: In 2000 the OED began its first full revision, with something its first editors never had: thousands of early books, transcribed and searchable. By June 2019 Shakespeare’s tally had fallen to <strong>1,467</strong>.
+show: count3
+text: The revision isn’t finished. In the stretch of the alphabet it had reached by 2010, <em>M</em> to <em>rotness</em>, about a third of his firsts were gone. Charlotte Brewer, who studies the OED’s history, projects about 1,200 by the end.
+show: sample
+text: We took 400 entries from Crystal’s list, checked each against the OED as it stands today, and searched 60,000 early printed books for older uses. <span class="k-first">%n_first%</span> are still first recorded in Shakespeare. <span class="k-earlier">%n_earlier%</span> have an earlier use, and most of the rest are disputed or not yet settled.
+show: dating
+text: Dozens are disputed rather than lost. The OED dates a quotation by the edition it’s printed in. Thomas Nashe printed <em>swagger</em> in 1599; <em>A Midsummer Night’s Dream</em> was written years earlier but not printed until 1600, so the dictionary gives the word to Nashe.
+show: gaps
+text: The earlier uses aren’t near misses. The typical gap is about 30 years, and some words were in use more than a century before Shakespeare was born.
+show: passages
+terms: truth will out | infinite variety
+text: Even phrases people quote as his were in print first. <em>Truth will out</em> appears in a 1559 poem about the Duke of Clarence, and Thomas Hoby wrote of <em>infinite variety</em> in his 1561 translation of Castiglione.
+show: passages
+terms: laughing stock | eaten out of house and home
+text: <em>Laughing stock</em> is in an English prayer book from 1534, and the OED now traces it to around 1518. <em>Eaten out of house and home</em> turns up in a 1578 tract against moneylenders.
+show: passages
+terms: invitation | impede
+text: Our search also turned up uses the dictionary doesn’t record. The OED’s earliest <em>invitation</em> is Shakespeare’s, in 1602; we found it in a book printed around 1563, and John Knox wrote <em>impeded</em> in 1556. We count these as possible, not proven, until they’re checked against the OED’s full entries.
+[]
+backHead: Back to that paragraph
+back: Here it is again, coloured by what the record says now. <span class="k-first">Blue</span> is still first recorded in Shakespeare, <span class="k-earlier">orange</span> was in use earlier, and a <span class="k-disputed">dashed underline</span> means disputed or not yet settled.
+{}
+
+{compare}
+kicker: Special, or just well read?
+title: Was he special, or just read more closely?
+intro: The OED quotes Shakespeare about 33,000 times, more than twice as often as any other writer. More quotations mean more chances to be first. So we also counted another way: one rule, applied to five writers of his time, in the same 60,000 books.
+[.paras]
+* On the dictionary’s count, nobody comes close to Shakespeare. On ours, he doesn’t stand out. Thomas Nashe, a pamphleteer famous for his wild vocabulary, prints far more new words that other writers went on to use.
+* Dating Shakespeare’s plays by when they were written rather than when they were printed roughly doubles his rate, close to Spenser’s. The ranges are wide and they overlap, so the fairest reading is that he was one inventive writer among several, and the one the dictionary read most closely.
+[]
+{}
+
+{survives}
+kicker: What survives
+title: The words that are still his
+intro: After all that, some words still begin with him, as far as anyone can find. These are the ones in our sample still in use today, where the claim is for the word itself rather than a new sense of an older one.
+{}
+
+{paste}
+kicker: How much Shakespeare do you speak?
+title: Check your own writing
+intro: Paste a paragraph of your own. It’s checked in your browser and never leaves this page. The checker only looks for words and phrases a spelling can safely stand for, so it skips words where Shakespeare’s claim is for one sense of an older word.
+{}
+
+{explore}
+kicker: Explore every word
+title: All 400 entries
+intro: Every word and phrase in our sample, with what the evidence says today. Search, or filter by play.
+{}
+
+{method}
+kicker: How we did this
+title: Methods and sources
+[.paras]
+* <strong>The list.</strong> David Crystal’s tables of every OED entry where Shakespeare was the first recorded user, as of July 2017: 2,531 entries, including 373 that had already been antedated. From these we drew 400 to check in depth: every entry that appears on a popular “Shakespeare invented” list, a random sample spread across common, rare and obsolete words, and 84 well-known phrases.
+* <strong>The dictionary today.</strong> For each of the 400 we read the OED’s public factsheet in October 2026: its current earliest evidence and whether the entry has been revised. The factsheet covers the whole entry, not each sense, so when Shakespeare is credited with a new sense of an older word, an earlier date elsewhere in the entry may be about another sense. We mark those as disputed.
+* <strong>Earlier uses.</strong> We searched the 60,326 books in EEBO-TCP, transcriptions of English books printed up to 1700, for every word and phrase, allowing for old spellings (<em>vnbosomd</em>, <em>inuitation</em>). A match counts only if a person has read it in context and it’s the same word in the same sense, printed before Shakespeare began the play. Most matches are other words or other senses. Dates and ESTC numbers come from each book’s catalogue record; a date in brackets is the cataloguer’s inference. Where we found a use earlier than the OED’s own evidence, we call it possible until it can be checked against the full entry.
+* <strong>Dates.</strong> Play dates are ranges from Crystal’s <em>Shakespeare’s Words</em>. The OED dates Shakespeare by the edition it quotes, so a later edition can lose to another writer printed in between. We call those disputed, not antedated.
+* <strong>Frequency.</strong> 1550–1700: matches per million words in EEBO-TCP, by decade, not reviewed by hand. 1820–2022: Google Books Ngram (English, 2024 data), smoothed. “Common today” uses Robyn Speer’s wordfreq.
+* <strong>The comparison.</strong> For Shakespeare, Marlowe, Jonson, Nashe and Spenser, we counted words that first appear in EEBO-TCP in one of the writer’s own books and were later used by at least two other books. A person sorted samples of 40 per writer into genuine words, misprints, foreign words and names, and each rate is scaled by its share of genuine words. The ranges allow for both how much the rate moves between random samples of each writer’s text and the uncertainty in that share.
+* <strong>Limits.</strong> EEBO-TCP is print only and covers a selection of books; speech and manuscripts leave no trace in it. Our sample over-represents famous words. Quotations from Shakespeare follow the Folger edition, which modernises spelling.
+[]
+{}

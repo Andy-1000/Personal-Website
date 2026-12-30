@@ -1,0 +1,232 @@
+title: Bussin' to Groovy
+dek: How slang is born, spread and killed, across a century of generations.
+byline: Andy Sansness
+
+
+{quiz}
+label: 08
+title: Your turn: a confession
+intro: Ten words. For each one, tell us honestly: does it come out of your mouth?
+[.ids]
+* hooey
+* jalopy
+* groovy
+* bummer
+* dweeb
+* homie
+* epic-fail
+* on-fleek
+* no-cap
+* rizz
+[]
+use: I say it
+ironic: Only ironically
+never: Never
+skip: Skip the quiz
+done: That's all ten. Your result is just below.
+privacy: Your answers stay in this browser tab. Nothing is saved or sent anywhere.
+{}
+
+{river}
+label: 01
+title: A century of slang
+intro: Every dot is a word, placed in the year it went mainstream. The colour deepens with each generation: the generation that was 15 to 24 at the time.
+listToggle: Show every word as a table
+hint: Every dot is a word, placed in the year it went mainstream. Hover or tap a dot to explore.
+[.steps]
+kicker: A century of slang
+era:
+text: Here are {count} words from the last century and a bit, each placed in the year it went mainstream. The colour deepens with each generation: the one that was 15 to 24 at the time.
+from: 1900
+to: 2026
+highlight:
+
+kicker: The Roaring Twenties
+era: 1920
+text: Flappers, speakeasies and a run of words for nonsense, from hooey to horsefeathers.
+from: 1905
+to: 1940
+highlight: flapper, speakeasy, hooey
+
+kicker: Swing and the war
+era: 1940
+text: The jitterbug filled the dance halls, and the war added its own vocabulary. Snafu started as a soldiers' acronym; zoot suit began as Black American slang.
+from: 1935
+to: 1958
+highlight: snafu, jitterbug, zoot-suit
+
+kicker: Peace, love and bummers
+era: 1960
+text: Groovy came from jazz, bummer from the drug scene, hippie from the counterculture. But of the words from these years whose source is documented, the biggest group came from Black American speech.
+from: 1955
+to: 1980
+highlight: groovy, hippie, bummer
+
+kicker: Totally tubular
+era: 1980
+text: Yuppies, dweebs and disses. In the 1980s and 90s, Black American speech and campus slang were again the biggest documented sources.
+from: 1976
+to: 2005
+highlight: yuppie, dweeb, diss
+
+kicker: Then the internet
+era: 2000
+text: Then the internet arrived. The 2010s have more words in our collection than any other decade, though that partly reflects how quickly dictionaries now record new slang.
+from: 2000
+to: 2026
+highlight: yolo, on-fleek, rizz
+[]
+{}
+
+{anatomy}
+label: 02
+title: Anatomy of a word: groovy
+dek: One word's whole life, from a jazz musician's word list to your parents' vocabulary, traced through a century of novels.
+tableToggle: Show groovy's frequency by decade
+[.steps]
+text: Groovy started in jazz. To be "in the groove" was to be playing well, probably after a needle sitting snugly in a record's groove. Green's Dictionary of Slang finds groovy in a 1937 list of musicians' words.
+phase: origin
+
+text: For twenty years it barely registers in books.
+phase: quiet
+
+text: Then the 1960s happened. In {peakYear}, groovy was more common in novels than at any time before or since.
+phase: peak
+
+text: By {fallYear} it had become the thing your parents said, and its frequency in novels was down by {fallPct}%.
+phase: decline
+
+text: Then it crept back. By {reviveYear} it was {reviveX} times as common as at its low, though still only {reviveShare}% of its peak.
+phase: revival
+
+text: A warning about data. In all English books, not just novels, groovy keeps climbing until {allPeak}. That isn't a second revival: much of it is Groovy, a programming language, which novels rarely mention. That's one reason we count slang in fiction.
+phase: trap
+[]
+{}
+
+{origins}
+label: 03
+title: Where slang comes from
+intro: A word's first appearance in print is rarely its first use. These are the communities that dictionaries and other cited sources name as the source of the words in our collection, or, where the coiners are lost, the scene that made a word catch on.
+note: African American Vernacular English (AAVE) is a full dialect with its own grammar, not "slang". But many words that crossed from it into general use were later treated as slang, and the credit often went elsewhere, as the story of on fleek below shows.
+[.stories]
+title: Dig, jive, far out
+text: Green's Dictionary of Slang labels a long run of mid-century words as originally Black American usage, many of them carried into the mainstream by jazz musicians and their fans.
+ids: dig, jive, square, daddy-o, zoot-suit, far-out, hipster
+sources: Green's Dictionary of Slang, dig|https://greensdictofslang.com/entry/3lqt5la; Green's Dictionary of Slang, jive|https://greensdictofslang.com/entry/sj32kmi
+
+title: Shade, reading, realness
+text: Ballroom culture, the Black and Latino LGBTQ+ scene in New York, gave mainstream English a whole critical vocabulary. The 1990 documentary Paris Is Burning carried much of it to a wider audience.
+ids: throw-shade, read, realness, voguing, slay
+sources: Paris Is Burning (Wikipedia)|https://en.wikipedia.org/wiki/Paris_Is_Burning_(film); Green's Dictionary of Slang, shade|https://greensdictofslang.com/entry/4czv4kq
+
+title: On fleek
+text: In June 2014, Kayla Newman, a Chicago-area teenager, posted a six-second Vine about her eyebrows. By October, IHOP was tweeting about pancakes on fleek. In 2017 she said she had never been paid or credited for the phrase, and crowdfunded her own beauty line.
+ids: on-fleek
+sources: Newsweek|https://www.newsweek.com/meet-chicago-teen-behind-fleek-311031; IHOP on X|https://x.com/IHOP/status/524606157110120448; The FADER, March 2017|https://www.thefader.com/2017/03/09/peaches-monroee-beauty-industry-interview
+[]
+legendLikely: Likely: hedged in the source, or where the word caught on
+unknownRow: General slang
+tableToggle: List every word by source community
+{}
+
+{cringe}
+label: 04
+title: The cringe pipeline
+intro: Slang tends to travel the same road: a subculture coins it, teenagers adopt it, everyone hears it, brands and parents use it, and it's over.
+[.stages]
+* Coined
+* Goes viral
+* Everyone's looking it up
+* Brands and dictionaries
+* Cringe
+[]
+lookups: The tell-tale sign of the middle stage is a surge of people looking a word up. When the people searching for a word are the people who don't know it, it has left home.
+{}
+
+{dying}
+label: 05
+title: Is slang dying faster?
+intro: It feels as if words now burn out in months. To find out, we drew the life of every word we could measure.
+tableToggle: Show every word's life as a table
+[.steps]
+text: Each line is one word in novels. It starts the year the word took off and ends the year it faded, when it fell below a quarter of its peak and stayed there. A line with an arrow is still going.
+view: books
+focus:
+
+text: Words that took off before 1940 were built to last. Only {old20}% had faded within 20 years, and {oldAlive} of the {oldN} are still going.
+view: books
+focus: 1900–39
+
+text: Words from 1940 to 1969 did much the same: {mid20}% faded within 20 years.
+view: books
+focus: 1940–69
+
+text: And words from the 1970s, 80s and 90s? {new20}% faded within 20 years, and {newAlive} of {newN} are still going. In novels, slang isn't dying faster. If anything, it lasts longer.
+view: books
+focus: 1970–99
+
+text: Part of that is because novels got chattier: "yeah" is {yeahX} times as common in fiction as it was around 1950, which keeps casual words in print. Allow for that, and every group's lines get shorter, but the newest words still last longest: {adjOld20}%, {adjMid20}% and {adjNew20}% faded within 20 years.
+view: adjusted
+focus:
+
+text: Online, it's a different picture. These lines are internet-era words, measured by how often people search for them. Searches for OK boomer faded {okb} after it took off; on fleek lasted {fleek}. A quarter of these words faded within five years.
+view: online
+focus:
+
+text: But that's partly the ruler. Searches measure curiosity, not use: once everyone knows rizz, nobody needs to look it up. Words fade from search long before they fade from speech.
+view: online
+focus:
+[]
+verdict: So is slang dying faster? In print, no. Online, words seem to burn out quickly, but we can't separate that from what searches measure.
+{}
+
+{immortals}
+label: 06
+title: The immortals
+intro: Some words refuse to die. The ones that last seem to share three habits.
+[.habits]
+* They're short and flexible: cool can be an adjective, an interjection, a verb.
+* Their meaning bleaches out until they just mean "good" or "yes".
+* They stop belonging to any one group.
+[]
+[.ids]
+* ok
+* cool
+* dude
+* guys
+* kid
+* awesome
+[]
+{}
+
+{age}
+label: 09
+title: Your linguistic age
+none: You didn't say yes to any of our words. Either you're a sophisticated adult who speaks only in complete sentences, or you skipped the quiz. Either way: respect.
+result: Your slang is roughly from {year}.
+explain: That's the middle of the years the words you use went mainstream.
+ironic: You use {n} of them ironically, which is exactly how slang ends.
+share: Download your card
+{}
+
+{explorer}
+label: 07
+title: Look up any word
+intro: Search the {count} words in our collection.
+placeholder: Try groovy, rizz or swell
+empty: That one's not in our collection. We only include words we could date and source, so newer and more regional slang is under-represented.
+{}
+
+{method}
+label: Methods
+title: How we did this
+[.paras]
+* First appearances come from Green's Dictionary of Slang, cross-checked against Merriam-Webster, or, for a few words, a documented first use. We record the year of the earliest citation of the specific slang sense, and link to it.
+* Frequency curves for older words come from the Google Books Ngram Viewer's English Fiction corpus (2024 dataset, to 2022), smoothed over five years. Books lag speech, skew formal and Western, and get chattier over time.
+* For internet-era words we use Google Trends (search interest, captured by hand) and Wiktionary pageviews (lookups). Both measure people looking a word up, not using it.
+* Many slang words share their spelling with an ordinary word ("lit", "salty", "far out"). We don't show curves for those: counting them would measure the ordinary word.
+* Generations are marketing labels with fuzzy edges. We assign each word to the generation aged 15 to 24 when it went mainstream.
+* The full method, its limitations and every source are on the methodology page.
+[]
+{}

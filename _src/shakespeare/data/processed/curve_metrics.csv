@@ -1,0 +1,401 @@
+core_id,kind,headword,status_auto,trajectory,share_now,peak_year,recent_per_million,status_auto_phrase
+k001,word,advertising,common,past its peak,0.215,1925.0,16.220316932318013,
+k002,word,bed-room,common,thriving,0.977,2019.0,26.445832178870894,
+k003,word,combustious,extinct,too rare,,1878.0,0.0004283856780591677,
+k004,word,compact,common,declining,0.558,1958.0,9.83358151101718,
+k005,word,cubiculo,extinct,revived,0.211,1974.0,0.004614212219776481,
+k006,word,emulate,common,thriving,0.99,2020.0,1.7087018984664368,
+k007,word,encave,extinct,faded,0.044,1826.0,0.0007909605206045389,
+k008,word,equivocal,uncommon,declining,0.304,1823.0,0.8086705935855809,
+k009,word,expedience,archaic,faded,0.248,1820.0,0.09069445724985137,
+k010,word,fit,common,declining,0.697,1820.0,48.88174026047073,
+k011,word,fleshment,extinct,faded,0.057,1826.0,0.0009071605671512328,
+k012,word,gratulate,extinct,faded,0.052,1820.0,0.019023425164993446,
+k013,word,hob nob,archaic,thriving,0.958,2014.0,0.03887537648739059,
+k014,word,immoment,extinct,faded,0.044,1823.0,0.0007095619352498472,
+k015,word,informal,common,thriving,0.866,2005.0,15.612397393983523,
+k016,word,jaded,uncommon,revived,0.784,1839.0,0.5478252429469421,
+k017,word,multitudinous,archaic,faded,0.215,1847.0,0.20734005278660872,
+k018,word,niggard,archaic,faded,0.061,1826.0,0.028466793812378238,
+k019,word,overmounting,extinct,too rare,,1824.0,0.00013919938509146523,
+k020,word,rendezvous,common,revived,0.543,1820.0,1.6133909026745141,
+k021,word,savagery,uncommon,thriving,0.98,2020.0,0.7682422361598995,
+k022,word,sessa,archaic,thriving,0.833,1996.0,0.08806306057984603,
+k023,word,sleided,extinct,faded,0.053,1838.0,0.0007029136114312939,
+k024,word,supervise,common,declining,0.379,1946.0,1.8244128245563198,
+k025,word,suppliant,archaic,faded,0.104,1825.0,0.1817076504834897,
+k026,word,surety,uncommon,faded,0.053,1932.0,1.0775884981763413,
+k027,word,unowed,extinct,faded,0.09,1826.0,0.0012263814052823618,
+k028,word,wealsman,extinct,too rare,,1925.0,0.0001085544128545668,
+k029,word,yravish,extinct,too rare,,1895.0,1.129337942606945e-05,
+k030,word,abrook,extinct,faded,0.092,1824.0,0.0008590826184110001,
+k031,word,admittance,uncommon,faded,0.229,1825.0,0.9169814941811794,
+k032,word,amazement,common,revived,0.959,1840.0,3.1678147463520823,
+k033,word,amazement,common,revived,0.959,1840.0,3.1678147463520823,
+k034,word,amazement,common,revived,0.959,1840.0,3.1678147463520823,
+k035,word,amazing,common,thriving,0.961,2022.0,21.004331695379747,
+k036,word,arch-villain,archaic,revived,0.968,2022.0,0.0056643177370752085,
+k037,word,aroint,extinct,faded,0.052,1828.0,0.0036099746295557844,
+k038,word,arouse,uncommon,declining,0.514,1925.0,1.7038663103073788,
+k039,word,assailable,extinct,faded,0.07,1820.0,0.018675462471612336,
+k040,word,assassination,common,revived,0.99,2018.0,3.483309114038491,
+k041,word,awakening,common,thriving,0.975,2022.0,4.669903027831879,
+k042,word,bail,common,past its peak,0.153,1821.0,3.2451552343429855,
+k043,word,bandit,common,thriving,0.929,2022.0,1.2897572705394822,
+k044,word,based,common,thriving,0.974,2022.0,325.3020376864125,
+k045,word,beggared,archaic,faded,0.167,1846.0,0.05202528545640572,
+k046,word,billet,uncommon,declining,0.31,1825.0,0.45821227839804024,
+k047,word,blood-stained,uncommon,thriving,0.979,2015.0,0.39522704146921495,
+k048,word,bonded,common,declining,0.281,1940.0,3.7687805699284858,
+k049,word,brood,common,past its peak,0.219,1920.0,1.5280328704569968,
+k050,word,budge,common,thriving,0.973,2019.0,1.7382733543680473,
+k051,word,camping,common,thriving,0.754,2005.0,3.5256753768394056,
+k052,word,casing,common,past its peak,0.069,1908.0,1.6774747864101158,
+k053,word,censuring,archaic,faded,0.1,1820.0,0.10294978830148113,
+k054,word,champion,common,declining,0.276,1923.0,6.203852875047693,
+k055,word,charmingly,uncommon,declining,0.337,1878.0,0.382766672971796,
+k056,word,Cimmerian,archaic,revived,0.482,1826.0,0.11139966334811069,
+k057,word,circummure,extinct,too rare,,1835.0,4.5157680112623e-05,
+k058,word,circumstantial,common,declining,0.503,1821.0,1.1327214087808457,
+k059,word,cloud-capped,unrated,faded,0.134,1855.0,0.011677867400947811,
+k060,word,cold-blooded,archaic,thriving,0.969,2019.0,0.023374222787343746,
+k061,word,collected,common,declining,0.682,1935.0,31.39832433024948,
+k062,word,companion,common,revived,0.546,1839.0,14.185874191179842,
+k063,word,competency,common,thriving,0.881,1981.0,3.733481587426743,
+k064,word,comply,common,declining,0.529,1996.0,9.131505907200577,
+k065,word,compromise,common,thriving,0.845,1853.0,10.759111196826863,
+k066,word,compulsive,common,thriving,0.934,2013.0,2.376468984821578,
+k067,word,compunctious,extinct,faded,0.051,1825.0,0.00929994610227719,
+k068,word,condoling,archaic,faded,0.108,1823.0,0.014057820563878609,
+k069,word,countless,common,thriving,0.907,2022.0,9.00452859387002,
+k070,word,courtship,common,thriving,0.962,2014.0,1.5640987104897746,
+k071,word,cow,common,past its peak,0.239,1920.0,7.709108635917811,
+k072,word,craven,common,past its peak,0.205,1842.0,0.9518075776890865,
+k073,word,critic,common,thriving,0.794,1825.0,6.046272462168281,
+k074,word,crushed,common,declining,0.729,1913.0,8.4505030741866,
+k075,word,culled,uncommon,declining,0.406,1928.0,0.430083776301049,
+k076,word,curl,common,thriving,0.987,2019.0,4.007507517226044,
+k077,word,daff,archaic,revived,0.321,1823.0,0.04126607217047607,
+k078,word,dauntless,uncommon,faded,0.185,1822.0,0.24750261534700613,
+k079,word,dawn,common,thriving,0.982,2019.0,14.464886560293118,
+k080,word,death’s face,unrated,no curve,,,,
+k081,word,deracinate,extinct,faded,0.166,1823.0,0.005916205985181944,
+k082,word,design,common,declining,0.711,1987.0,134.98337805034998,
+k083,word,design,common,declining,0.711,1987.0,134.98337805034998,
+k084,word,dishearten,archaic,faded,0.165,1826.0,0.035850459828654785,
+k085,word,disliking,uncommon,revived,0.691,1826.0,0.23839373677891906,
+k086,word,dislocate,uncommon,thriving,0.889,1854.0,0.13170635300430167,
+k087,word,dispose,common,past its peak,0.207,1827.0,2.767596082309254,
+k088,word,dobbin,uncommon,faded,0.185,1851.0,0.17992830208309746,
+k089,word,drab,common,declining,0.502,1928.0,0.9243742967925822,
+k090,word,dropped,common,thriving,0.976,2019.0,41.33802854179103,
+k091,word,drug,common,thriving,0.752,1993.0,66.23282631217216,
+k092,word,dwindle,uncommon,declining,0.529,1838.0,0.29590797086254117,
+k093,word,earthbound,uncommon,thriving,0.941,2014.0,0.21293033667518782,
+k094,word,elbow,common,thriving,0.979,2019.0,10.567864629061011,
+k095,word,emulate,common,thriving,0.99,2020.0,1.7087018984664368,
+k096,word,end,common,thriving,0.981,1902.0,281.50398494066246,
+k097,word,end-all,unrated,thriving,0.984,2020.0,0.11139510592856477,
+k098,word,ensconce,archaic,declining,0.289,1838.0,0.02142673023990821,
+k099,word,entrance,common,thriving,0.849,1842.0,26.47585998955893,
+k100,word,epileptic,uncommon,declining,0.535,1904.0,1.1165026956305724,
+k101,word,eventful,common,past its peak,0.203,1847.0,0.6227234841116314,
+k102,word,exacting,uncommon,faded,0.229,1948.0,0.9297809170777382,
+k103,word,exalted,common,past its peak,0.171,1820.0,3.189514962476103,
+k104,word,excitement,common,revived,0.821,1846.0,16.929932966673697,
+k105,word,exposure,common,thriving,0.782,1989.0,35.45868726193306,
+k106,word,exposure,common,thriving,0.782,1989.0,35.45868726193306,
+k107,word,eye-ball,common,thriving,0.772,1897.0,0.8360195171814265,
+k108,word,fap,uncommon,declining,0.593,1996.0,0.3482813869539435,
+k109,word,farm-house,common,thriving,0.981,2019.0,2.0981116282386276,
+k110,word,fashionable,common,declining,0.323,1826.0,3.252758046912163,
+k111,word,festinate,extinct,faded,0.092,1823.0,0.0020060362481387484,
+k112,word,film,common,thriving,0.822,1957.0,65.98171467348327,
+k113,word,fixture,common,declining,0.283,1948.0,1.517598724132263,
+k114,word,flap-dragon,unrated,faded,0.062,1824.0,0.0013055902717447332,
+k115,word,flawed,common,thriving,0.978,2013.0,2.9501512541774133,
+k116,word,fortune-teller,archaic,revived,0.833,1823.0,0.030693748051015268,
+k117,word,forward,common,thriving,0.973,2022.0,99.86147463342019,
+k118,word,foul-mouthed,archaic,revived,0.896,2013.0,0.013148817857872724,
+k119,word,freezing,common,declining,0.533,1946.0,6.94431514084706,
+k120,word,frugal,common,declining,0.313,1822.0,0.7383079395073544,
+k121,word,full circle,unrated,declining,0.722,1956.0,0.030234009818289054,
+k122,word,Galloway,common,past its peak,0.234,1904.0,0.9645590840490215,
+k123,word,girded,archaic,faded,0.232,1826.0,0.3638588812540644,
+k124,word,glaze,common,declining,0.599,1953.0,1.6420184221210832,
+k125,word,gloomy,common,past its peak,0.249,1825.0,3.571068547980616,
+k126,word,gnarled,uncommon,thriving,0.982,2019.0,0.728597107341189,
+k127,word,gossip,common,revived,0.981,2019.0,6.0917402800540055,
+k128,word,gossip,common,revived,0.981,2019.0,6.0917402800540055,
+k129,word,grafter,archaic,faded,0.104,1909.0,0.023097956159713606,
+k130,word,grovel,uncommon,revived,0.775,1826.0,0.1966007024400973,
+k131,word,guiltily,archaic,thriving,0.986,2019.0,0.4796428109523146,
+k132,word,gust,common,declining,0.602,1820.0,2.0391366233160797,
+k133,word,hint,common,revived,0.976,2022.0,13.596390615046218,
+k134,word,hint,common,revived,0.976,2022.0,13.596390615046218,
+k135,word,hunchbacked,archaic,thriving,0.927,2022.0,0.08083839456510256,
+k136,word,hurry,common,thriving,0.912,2022.0,14.88783671632632,
+k137,word,hurry,common,thriving,0.912,2022.0,14.88783671632632,
+k138,word,ignobly,archaic,faded,0.126,1822.0,0.023636194333362393,
+k139,word,impartial,common,past its peak,0.217,1820.0,2.1385237243265465,
+k140,word,impartial,common,past its peak,0.217,1820.0,2.1385237243265465,
+k141,word,impose,common,declining,0.661,2000.0,8.377113787649826,
+k142,word,impede,common,revived,0.592,1833.0,1.8739162188641245,
+k143,word,inauspicious,uncommon,declining,0.356,1826.0,0.2746686361410067,
+k144,word,indistinguishable,common,thriving,0.942,2013.0,1.7679448686969135,
+k145,word,inlay,uncommon,faded,0.236,1908.0,0.263978284772981,
+k146,word,instalment,common,past its peak,0.127,1931.0,0.5241788086363108,
+k147,word,insteep,extinct,faded,0.009,1825.0,9.558172829604583e-05,
+k148,word,interpose,archaic,faded,0.048,1821.0,0.17983233956391648,
+k149,word,inventory,common,declining,0.5,1983.0,14.713350092622825,
+k150,word,investment,common,declining,0.577,1994.0,58.54714338890139,
+k151,word,invitation,common,thriving,0.975,2022.0,10.643146097704964,
+k152,word,inviting,common,thriving,0.969,2022.0,6.2383812227118085,
+k153,word,invulnerable,uncommon,revived,0.556,1822.0,0.3463216130539237,
+k154,word,Jack-a-Lent,unrated,faded,0.067,1823.0,0.0017850548678088884,
+k155,word,jaunce,extinct,faded,0.083,1823.0,0.0005089326655417781,
+k156,word,joinder,archaic,faded,0.187,1937.0,0.2449669247589492,
+k157,word,lack-lustre,uncommon,thriving,0.908,2004.0,0.25997558917439934,
+k158,word,laughable,common,revived,0.753,1822.0,0.7339484104917915,
+k159,word,leer,uncommon,declining,0.585,1823.0,0.44795779062609814,
+k160,word,lengthened,uncommon,faded,0.177,1847.0,0.8946670519843769,
+k161,word,list,common,thriving,0.751,1922.0,84.94842985923117,
+k162,word,lob,uncommon,revived,0.566,1823.0,0.4116768454608295,
+k163,word,lustrous,uncommon,declining,0.355,1927.0,0.49815380277762333,
+k164,word,majestic,common,declining,0.389,1824.0,2.4807343537158744,
+k165,word,manager,common,declining,0.292,1950.0,33.00977144703654,
+k166,word,militarist,uncommon,declining,0.473,1919.0,0.1501456852893296,
+k167,word,mimic,common,thriving,0.974,2021.0,3.366380159915139,
+k168,word,monster,common,revived,0.932,2022.0,11.627138594804201,
+k169,word,montant,extinct,faded,0.012,1907.0,0.014889415903343584,
+k170,word,monumental,common,thriving,0.976,2021.0,2.7848578745270913,
+k171,word,multitudinous,archaic,faded,0.215,1847.0,0.20734005278660872,
+k172,word,neglect,common,past its peak,0.248,1825.0,8.584439735503935,
+k173,word,neglect,common,past its peak,0.248,1825.0,8.584439735503935,
+k174,word,Nessus,archaic,revived,0.889,1838.0,0.12349335568734299,
+k175,word,noiseless,uncommon,faded,0.207,1907.0,0.2798403893472523,
+k176,word,obscene,common,declining,0.72,1970.0,1.5150113491096961,
+k177,word,obsequiously,archaic,declining,0.442,1841.0,0.059130865822255164,
+k178,word,outdare,extinct,faded,0.049,1826.0,0.0006797076204829999,
+k179,word,outgrow,uncommon,thriving,0.957,2013.0,0.23757737573071314,
+k180,word,overbeat,extinct,thriving,0.836,2014.0,0.00998853408405026,
+k181,word,overleaven,extinct,too rare,,1800.0,1.7337906284276006e-05,
+k182,word,overname,extinct,faded,0.072,1823.0,0.0006236822681568444,
+k183,word,overscutched,extinct,too rare,,1829.0,0.0002495158762765015,
+k184,word,pacing,common,thriving,0.977,2016.0,4.527836721665741,
+k185,word,pajock,extinct,faded,0.118,1882.0,0.0009148329411720613,
+k186,word,pander,uncommon,declining,0.36,1850.0,0.17368491932179264,
+k187,word,parallel,common,thriving,0.832,1991.0,32.89538565103911,
+k188,word,partner,common,thriving,0.894,2005.0,32.496512291061485,
+k189,word,pelting,uncommon,revived,0.56,1841.0,0.32679106180821815,
+k190,word,perusal,uncommon,faded,0.058,1826.0,0.6180140519618238,
+k191,word,plantage,extinct,revived,0.426,1852.0,0.014984773102910687,
+k192,word,plat,common,past its peak,0.064,1892.0,0.4388836360546926,
+k193,word,port,common,declining,0.358,1906.0,31.83662155897609,
+k194,word,pudency,extinct,faded,0.098,1823.0,0.0022148786732630044,
+k195,word,puke,common,thriving,0.974,2019.0,0.6299072708992881,
+k196,word,quill,common,declining,0.41,1820.0,1.0587487958555775,
+k197,word,rant,common,past its peak,0.205,1821.0,1.1968602932734345,
+k198,word,rascally,archaic,faded,0.17,1840.0,0.10507470001031027,
+k199,word,reclusive,uncommon,thriving,0.984,2019.0,0.3375811925276917,
+k200,word,reeling ripe,unrated,too rare,,1801.0,0.0001712572865637807,
+k201,word,relume,extinct,faded,0.07,1826.0,0.005572733553262099,
+k202,word,repine,archaic,faded,0.035,1823.0,0.06183815313628994,
+k203,word,retired,common,declining,0.343,1820.0,10.396290401229729,
+k204,word,retirement,common,declining,0.323,1954.0,11.666884772235964,
+k205,word,rouse,common,past its peak,0.246,1820.0,1.5484973243658045,
+k206,word,sacked,common,thriving,0.824,1884.0,0.9344479628137226,
+k207,word,sainted,uncommon,faded,0.14,1843.0,0.13824617189905908,
+k208,word,sanctimonious,uncommon,thriving,0.902,1854.0,0.1763440366370217,
+k209,word,sanctuarize,extinct,faded,0.141,1823.0,0.000959767302959047,
+k210,word,sate,uncommon,faded,0.185,1825.0,0.5721710182979463,
+k211,word,savagery,uncommon,thriving,0.98,2020.0,0.7682422361598995,
+k212,word,scandal,common,thriving,0.924,1821.0,5.3353723634685934,
+k213,word,scrippage,extinct,faded,0.035,1823.0,0.0005759208370620383,
+k214,word,scuffle,uncommon,revived,0.598,1825.0,0.48848364478382145,
+k215,word,sea-like,unrated,faded,0.172,1852.0,0.011065394049832034,
+k216,word,sentinel,common,declining,0.731,1885.0,2.3275429299474126,
+k217,word,shag,common,thriving,0.923,2015.0,0.4248323832722889,
+k218,word,sheet,common,declining,0.431,1927.0,26.78130097858106,
+k219,word,sheeted,uncommon,declining,0.607,1838.0,0.1403983128644981,
+k220,word,sheltered,common,declining,0.556,1850.0,2.603720198224302,
+k221,word,shifted,common,thriving,0.978,2022.0,20.06412977606422,
+k222,word,shrivel,uncommon,declining,0.719,1890.0,0.23202255727827753,
+k223,word,skim-milk,unrated,faded,0.013,1895.0,0.009040887529940256,
+k224,word,slab,common,declining,0.542,1959.0,4.263831874524136,
+k225,word,sleave,archaic,faded,0.126,1823.0,0.005536389287991161,
+k226,word,sliver,uncommon,revived,0.939,2022.0,1.3774228692828814,
+k227,word,slope,common,declining,0.58,1983.0,15.76228352617899,
+k228,word,sneak-up,unrated,faded,0.235,1841.0,0.0011754821317710995,
+k229,word,soliciting,common,declining,0.309,1821.0,0.725160329090313,
+k230,word,sprightly,uncommon,faded,0.086,1823.0,0.2710143938086662,
+k231,word,squabble,uncommon,declining,0.664,1844.0,0.2708716347332718,
+k232,word,stringless,archaic,faded,0.039,1930.0,0.012531757704898477,
+k233,word,submerge,uncommon,thriving,0.985,2019.0,0.3378675447057722,
+k234,word,swagger,common,revived,0.973,2020.0,0.6625276850469319,
+k235,word,swagger,common,revived,0.973,2020.0,0.6625276850469319,
+k236,word,swagger,common,revived,0.973,2020.0,0.6625276850469319,
+k237,word,tardily,archaic,faded,0.118,1838.0,0.04489493240188158,
+k238,word,tardiness,uncommon,declining,0.631,1872.0,0.3384297454223084,
+k239,word,tetchy,archaic,revived,0.986,2016.0,0.06569714732819476,
+k240,word,thick-sighted,unrated,faded,0.103,1820.0,0.0006900008563646974,
+k241,word,time-honoured,unrated,declining,0.476,1869.0,0.4938038690766207,
+k242,word,tithed,archaic,faded,0.242,1821.0,0.041873155601744594,
+k243,word,torture,common,revived,0.981,2020.0,10.10908763826113,
+k244,word,torture,common,revived,0.981,2020.0,10.10908763826113,
+k245,word,transcendence,uncommon,thriving,0.966,2021.0,2.5439625356282747,
+k246,word,tranquil,common,declining,0.257,1839.0,1.584493014905597,
+k247,word,trash,common,thriving,0.953,2022.0,6.71800574373509,
+k248,word,twin-born,unrated,faded,0.078,1838.0,0.00586412621760013,
+k249,word,unbosom,extinct,faded,0.051,1826.0,0.011001541710183721,
+k250,word,uncle,common,revived,0.949,2022.0,29.701011074580087,
+k251,word,uncomfortable,common,thriving,0.947,2022.0,13.456539237453965,
+k252,word,undistinguished,uncommon,declining,0.393,1825.0,0.18042015740172418,
+k253,word,undress,uncommon,revived,0.984,2019.0,1.063904612519373,
+k254,word,uneducated,common,declining,0.627,1846.0,0.9247815694890527,
+k255,word,unfirm,extinct,faded,0.081,1823.0,0.003432664937887131,
+k256,word,unfool,extinct,faded,0.024,1826.0,0.00035604643625758436,
+k257,word,unforfeited,extinct,faded,0.054,1827.0,0.0016561453393577896,
+k258,word,unshunned,extinct,too rare,,1800.0,0.0005534277380987718,
+k259,word,unvarnished,uncommon,revived,0.544,1838.0,0.18462076830511046,
+k260,word,unyielding,uncommon,thriving,0.908,1851.0,0.9185610619355522,
+k261,word,upstairs,common,thriving,0.981,2019.0,12.333867246883472,
+k262,word,varied,common,declining,0.531,1957.0,13.889728026628134,
+k263,word,vast,common,declining,0.484,1849.0,25.01327905707123,
+k264,word,vaulting,uncommon,declining,0.428,1874.0,0.3300067007716567,
+k265,word,vaunt,archaic,faded,0.1,1826.0,0.06897274995761038,
+k266,word,waned,uncommon,thriving,0.982,2019.0,0.898014834035954,
+k267,word,watch-dog,common,thriving,0.782,2002.0,0.5828845914546132,
+k268,word,well-conceited,unrated,too rare,,1840.0,6.236032176754057e-05,
+k269,word,whisper,common,revived,0.954,2022.0,11.07289366863995,
+k270,word,zany,uncommon,revived,0.751,1999.0,0.1497227864744044,
+k271,word,abode,common,past its peak,0.132,1825.0,2.380600655240567,
+k272,word,accuse,common,declining,0.352,1820.0,2.331242248576615,
+k273,word,Acheron,uncommon,revived,0.468,1824.0,0.12923131102347482,
+k274,word,acutely,common,thriving,0.983,2016.0,2.463942731900648,
+k275,word,added,common,thriving,0.812,1953.0,86.83530971153198,
+k276,word,addiction,common,thriving,0.972,2022.0,8.057601120093487,
+k277,word,affrighted,archaic,faded,0.065,1820.0,0.13316033027318058,
+k278,word,alarm,common,declining,0.514,1820.0,12.563296737947738,
+k279,word,ballad,common,declining,0.323,1863.0,1.664305098403318,
+k280,word,defeated,common,declining,0.484,1820.0,9.438839487785344,
+k281,word,fathered,uncommon,thriving,0.955,2014.0,0.6201654906556886,
+k282,word,figo,uncommon,thriving,0.925,2022.0,0.17121554626853275,
+k283,word,generous,common,declining,0.434,1820.0,11.019053473704764,
+k284,word,hell-born,unrated,faded,0.109,1822.0,0.007584972018959829,
+k285,word,homo,common,thriving,0.963,2022.0,4.049004226322744,
+k286,word,intercepter,extinct,revived,0.032,1911.0,0.0018966655125803034,
+k287,word,lonely,common,thriving,0.982,2019.0,10.426174565481006,
+k288,word,luggage,common,thriving,0.986,2019.0,3.8013716479046167,
+k289,word,madcap,uncommon,faded,0.151,1958.0,0.13330794901462995,
+k290,word,marketable,common,declining,0.326,1934.0,0.8823125213497374,
+k291,word,metamorphize,extinct,too rare,,2022.0,0.0020040640314779312,
+k292,word,moonbeam,uncommon,declining,0.616,1844.0,0.13340463779140666,
+k293,word,mountaineer,uncommon,declining,0.474,1826.0,0.2387277772408769,
+k294,word,negotiate,common,thriving,0.911,2005.0,6.618970419980386,
+k295,word,neighbouring,common,declining,0.48,1820.0,9.576334088906568,
+k296,word,outbreak,common,thriving,0.761,1942.0,7.621845968377137,
+k297,word,out-burn,unrated,too rare,,1843.0,0.00028297782476635613,
+k298,word,overhang,uncommon,thriving,0.906,1955.0,0.6920261879095335,
+k299,word,paternal,common,declining,0.408,1820.0,2.517298315685146,
+k300,word,peeping,uncommon,declining,0.469,1839.0,0.7117859676789886,
+k301,word,premeditated,uncommon,revived,0.492,1820.0,0.46990663628287965,
+k302,word,push,common,thriving,0.969,2022.0,29.498902005478755,
+k303,word,regreet,extinct,faded,0.036,1823.0,0.0016135753514584517,
+k304,word,regreet,extinct,faded,0.036,1823.0,0.0016135753514584517,
+k305,word,retirement,common,declining,0.323,1954.0,11.666884772235964,
+k306,word,retirement,common,declining,0.323,1954.0,11.666884772235964,
+k307,word,screw,common,past its peak,0.227,1872.0,7.472677129665394,
+k308,word,silliness,uncommon,revived,0.979,2019.0,0.3183539519363565,
+k309,word,surfeited,archaic,faded,0.134,1825.0,0.03577149451042955,
+k310,word,unlink,archaic,declining,0.646,2008.0,0.04082374842340197,
+k311,word,unreal,common,thriving,0.982,2019.0,1.7659711870079107,
+k312,word,well-saying,unrated,too rare,,1821.0,0.00035084610390534454,
+k313,word,worthless,common,declining,0.422,1864.0,3.124148110877911,
+k314,word,yellow,common,declining,0.571,1926.0,35.99619255880305,
+k315,word,questioning,,thriving,0.979,2021.0,10.71915168893156,
+k316,word,summit,,declining,0.468,1838.0,8.060160757203828,
+k317,phrase,one fell swoop,,revived,0.879,2022.0,0.30629771637091796,common
+k318,phrase,salad days,,declining,0.641,1958.0,0.03314630387177275,uncommon
+k319,phrase,green-eyed monster,,revived,0.53,1830.0,0.003605240187116998,archaic
+k320,phrase,into thin air,,thriving,0.906,2022.0,0.5316632136352812,common
+k321,phrase,pound of flesh,,declining,0.656,1885.0,0.11839028171787419,common
+k322,phrase,primrose path,,declining,0.26,1938.0,0.02180795239531408,uncommon
+k323,phrase,dogs of war,,declining,0.426,1859.0,0.046567088074923185,uncommon
+k324,phrase,sea change,,thriving,0.841,2006.0,0.24558399413197876,common
+k325,phrase,mortal coil,,revived,0.516,1838.0,0.06438368276018291,common
+k326,phrase,strange bedfellows,,thriving,0.94,2004.0,0.08385624886792994,common
+k327,phrase,sound and fury,,thriving,0.904,1951.0,0.08121406532305905,common
+k328,phrase,cakes and ale,,faded,0.239,1869.0,0.022953248123794984,uncommon
+k329,phrase,Greek to me,,thriving,0.974,2014.0,0.029581954953759176,uncommon
+k330,phrase,gild the lily,,faded,0.069,1842.0,0.002633950857335726,archaic
+k331,phrase,protest too much,,thriving,0.976,2019.0,0.053591988725260054,common
+k332,phrase,with bated breath,,revived,0.807,1883.0,0.1982090339146085,common
+k333,phrase,to the manner born,,faded,0.13,1884.0,0.01732412693552024,uncommon
+k334,phrase,milk of human kindness,,faded,0.153,1824.0,0.03352676459936546,uncommon
+k335,phrase,beast with two backs,,revived,0.967,2013.0,0.010444755896114877,uncommon
+k336,phrase,the world's mine oyster,,too rare,,1874.0,0.00011648831725608044,archaic
+k337,phrase,eaten out of house and home,,declining,0.373,1868.0,0.050017005431921696,common
+k338,phrase,the worm will turn,,faded,0.135,1876.0,0.0035551122761802445,archaic
+k339,phrase,the better part of valour,,declining,0.358,1855.0,0.02841456740341683,uncommon
+k340,phrase,hoist with his own petard,,declining,0.627,1879.0,0.0312318638676784,uncommon
+k341,phrase,my kingdom for a horse,,declining,0.258,1823.0,0.010394970026243733,uncommon
+k342,phrase,brevity is the soul of wit,,faded,0.144,1829.0,0.011906388519642569,uncommon
+k343,phrase,all the world's a stage,,revived,0.979,2019.0,0.013506747576289002,uncommon
+k344,phrase,thereby hangs a tale,,faded,0.164,1878.0,0.009000239739251348,uncommon
+k345,phrase,what's done is done,,thriving,0.97,2019.0,0.20972022801929793,common
+k346,phrase,what's in a name,,no curve,,,,extinct
+k347,phrase,very like a whale,,faded,0.087,1850.0,0.004123286873828486,archaic
+k348,phrase,cruel to be kind,,declining,0.296,1876.0,0.002397034272027393,archaic
+k349,phrase,poisoned chalice,,declining,0.48,1839.0,0.0332320168050515,uncommon
+k350,phrase,more sinned against than sinning,,faded,0.191,1865.0,0.018747413366073523,uncommon
+k351,phrase,all's well that ends well,,revived,0.513,1885.0,0.16408457312495905,common
+k352,phrase,a plague on both your houses,,no curve,,,,extinct
+k353,phrase,slings and arrows,,thriving,0.931,2013.0,0.062133666442823476,common
+k354,phrase,something is rotten in the state of Denmark,,no curve,,,,extinct
+k355,phrase,the course of true love,,faded,0.134,1862.0,0.025678557696428433,uncommon
+k356,phrase,there's the rub,,faded,0.241,1847.0,0.004851297100150198,archaic
+k357,phrase,to thine own self be true,,thriving,0.907,2013.0,0.03847517623901606,uncommon
+k358,phrase,uneasy lies the head,,declining,0.367,1864.0,0.01261241442231456,uncommon
+k359,phrase,suit the action to the word,,no curve,,,,extinct
+k360,phrase,more honoured in the breach,,faded,0.109,1822.0,0.010742757052852048,uncommon
+k361,phrase,out-paramour the Turk,,no curve,,,,extinct
+k362,phrase,beggar all description,,faded,0.1,1820.0,0.001233860711519208,archaic
+k363,phrase,bitter cold,,thriving,0.982,2014.0,0.28053555578815703,common
+k364,phrase,a Daniel come to judgement,,too rare,,1804.0,0.0007583620558783422,archaic
+k365,phrase,cold fish,,thriving,0.94,2015.0,0.05420903583745057,common
+k366,phrase,laughing stock,,thriving,0.983,2015.0,0.143378412961314,common
+k367,phrase,wild-goose chase,,thriving,0.968,2019.0,0.16792838589780798,common
+k368,phrase,break the ice,,thriving,0.978,2022.0,0.2126355812940607,common
+k369,phrase,heart of gold,,thriving,0.967,2022.0,0.19860717988045773,common
+k370,phrase,fair play,,declining,0.441,1920.0,0.573097799582041,common
+k371,phrase,neither here nor there,,thriving,0.972,2020.0,0.21441417398602308,common
+k372,phrase,send him packing,,revived,0.971,2019.0,0.02147719706116838,uncommon
+k373,phrase,set my teeth on edge,,revived,0.962,2019.0,0.1394606940446734,common
+k374,phrase,good riddance,,thriving,0.974,2019.0,0.28091121034032673,common
+k375,phrase,love is blind,,revived,0.938,1823.0,0.056266912330793506,common
+k376,phrase,in a pickle,,faded,0.153,1827.0,0.004940068098081146,archaic
+k377,phrase,the be-all and end-all,,thriving,0.984,2014.0,0.02798148334304945,uncommon
+k378,phrase,too much of a good thing,,thriving,0.935,2010.0,0.13508359500554942,common
+k379,phrase,wear my heart upon my sleeve,,faded,0.157,1823.0,0.002302284016209022,archaic
+k380,phrase,the game's afoot,,thriving,0.953,2020.0,0.011706622293078395,uncommon
+k381,phrase,foregone conclusion,,thriving,0.878,1874.0,0.2993809715230375,common
+k382,phrase,the naked truth,,declining,0.364,1821.0,0.07881036814295916,common
+k383,phrase,seen better days,,revived,0.958,2022.0,0.29838936834759855,common
+k384,phrase,dead as a doornail,,thriving,0.969,2015.0,0.029465305568729394,uncommon
+k385,phrase,in my mind's eye,,no curve,,,,extinct
+k386,phrase,budge an inch,,revived,0.882,2022.0,0.05696347295464435,common
+k387,phrase,elbow room,,declining,0.43,1949.0,0.07144425412386468,common
+k388,phrase,fancy-free,,revived,0.276,1949.0,0.03956719021695754,uncommon
+k389,phrase,heart's content,,no curve,,,,extinct
+k390,phrase,short shrift,,thriving,0.827,2005.0,0.16685534085653098,common
+k391,phrase,tower of strength,,declining,0.303,1866.0,0.05933926179027202,common
+k392,phrase,truth will out,,declining,0.7,1877.0,0.022377989993167813,uncommon
+k393,phrase,as good luck would have it,,faded,0.131,1830.0,0.006662352973994812,uncommon
+k394,phrase,pomp and circumstance,,declining,0.471,1838.0,0.11934998834237445,common
+k395,phrase,a sorry sight,,thriving,0.78,1824.0,0.03578081250428869,uncommon
+k396,phrase,come full circle,,thriving,0.964,2014.0,0.24972133843810876,common
+k397,phrase,what the dickens,,revived,0.589,1901.0,0.02337892433638966,uncommon
+k398,phrase,fast and loose,,declining,0.331,1873.0,0.10713592998824394,common
+k399,phrase,infinite variety,,faded,0.218,1832.0,0.1948418049410941,common
+k400,phrase,brave new world,,thriving,0.978,2004.0,0.3895991517221046,common

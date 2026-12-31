@@ -30,7 +30,8 @@ export class Sound {
     this.tone = a.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 15000; this.tone.Q.value = 0.6; this.music = G(0.72, this.tone); this.tone.connect(lim); this.fx = G(0.8, lim);
     this.make(a); const verb = a.createConvolver(); verb.buffer = this.S.hall; verb.connect(lim); this.wet = G(0.42, verb); this.mwet = G(0.40, verb);
     const loop = (buf, f, q) => { const s = a.createBufferSource(), b = a.createBiquadFilter(), g = G(0, lim); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(g); s.start(); return { s, b, g }; };
-    this.wings = loop(this.S.flutter, 1300, 0.5); this.rush = loop(this.S.noise, 900, 0.7); this.wind = loop(this.S.noise, 500, 0.9); this.next = a.currentTime + 0.08; this.step = 0;
+    this.wings = loop(this.S.flutter, 1300, 0.5); this.rush = loop(this.S.noise, 900, 0.7); this.wind = loop(this.S.noise, 500, 0.9); this.wet_ = loop(this.S.noise, 2900, 0.35); this.spin = loop(this.S.noise, 240, 0.9);
+    { const o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = G(0, lim), t = a.createOscillator(), tg = a.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 74; o2.frequency.value = 37; f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 1.2; t.frequency.value = 18; tg.gain.value = 9; t.connect(tg); tg.connect(o.frequency); o.connect(f); o2.connect(f); f.connect(g); for (const q of [o, o2, t]) q.start(); this.prop = { o, o2, g }; } this.next = a.currentTime + 0.08; this.step = 0;
   }
 
   /* every instrument is a short recording, drawn by arithmetic */
@@ -105,9 +106,12 @@ export class Sound {
   }
 
   phrase(inst, notes, gap, v, t0, hold = 1.6) { const L = LAND[this.land || 0], sc = L.minor ? MIN : MAJ; notes.forEach((d, i) => this.note(inst, L.root + (L.up || 0) + deg(sc, d), t0 + i * gap, gap * hold, v, (i / notes.length - 0.5) * 0.8)); }
-  sfx(n, x = 0) {
+  rain(k) { if (this.a) this.wet_.g.gain.setTargetAtTime(k * 0.10, this.a.currentTime, 0.4); }
+  whirl(k) { if (this.a) this.spin.g.gain.setTargetAtTime(k * 0.55, this.a.currentTime, 0.2); }
+  motor(k, p = 1) { if (!this.a) return; const t = this.a.currentTime; this.prop.g.gain.setTargetAtTime(k * k * 0.075, t, 0.12); this.prop.o.frequency.setTargetAtTime(74 * p, t, 0.15); this.prop.o2.frequency.setTargetAtTime(37 * p, t, 0.15); }
+  sfx(n, x = 0, y = 0) {
     const a = this.a; if (!a) return; const t = a.currentTime + 0.003, W = this.wet, r = Math.random(), L = LAND[this.land || 0], ago = t - (this.last[n] || -9); const P = (...k) => this.play(...k);
-    const gap = { join: 0.06, lost: 0.07, tick: 0.035, splash: 0.12, leaves: 0.07, skim: 0.2, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05 }[n]; if (gap && ago < gap) return; this.last[n] = t;
+    const gap = { join: 0.06, lost: 0.07, tick: 0.035, splash: 0.12, leaves: 0.07, skim: 0.2, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05, eat: 0.03, scream: 0.6, caw: 0.15, deep: 0.8 }[n]; if (gap && ago < gap) return; this.last[n] = t;
     switch (n) {
       case 'join': { const k = x < 16 ? x - 1 : 9 + ((x * 5) % 7), m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.20, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); if (r < 0.5) P('chirp', t, 0.07, 0.85 + Math.random() * 0.5, this.fx, r * 2 - 0.5, W); break; }
       case 'lost': P('pip', t, 0.13, 0.75 + r * 0.5, this.fx, r - 0.5, W); break;
@@ -120,6 +124,14 @@ export class Sound {
       case 'leaves': P('brush', t, 0.30, 0.8 + r * 0.5, this.fx, r - 0.5); break;
       case 'skim': this.phrase('celesta', [Math.min(15, x)], 0.08, 0.22, t); break;
       case 'honk': P('chirp', t, 0.10, 0.22 + r * 0.05, this.fx, x, W); break; case 'gull': P('cry', t, 0.07, 1.5 + r * 0.4, this.fx, x, W); break; case 'call': P('chirp', t, 0.06, 0.8 + r * 0.7, this.fx, x, W); P('chirp', t + 0.11, 0.05, 0.9 + r * 0.7, this.fx, x, W); break;
+      case 'eat': { const k = Math.min(14, x), m = 60 + (L.root % 12) + PENTA[k % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 93) q -= 12; P('ting', t, 0.10, 0.9 + k * 0.05, this.fx, r - 0.5, W); this.play('celesta', t, 0.22, 2 ** ((q - 76) / 12), this.fx, r - 0.5, W); break; }
+      case 'aim': this.phrase('harp', [1, 5], 0.10, 0.20, t); break; case 'won': this.phrase('celesta', [5, 8, 10, 12, 15], 0.08, 0.36, t); this.phrase('horn', [1, 5, 8], 0.11, 0.5, t, 3); break;
+      case 'caw': P('cry', t, 0.20, 0.42 + r * 0.05, this.fx, r - 0.5, W); break; case 'scream': P('cry', t, 0.46, 0.60 + r * 0.05, this.fx, r - 0.5, W); P('cry', t + 0.42, 0.34, 0.56, this.fx, 0.2 - r * 0.4, W); break;
+      case 'honks': for (let i = 0; i < 9; i++) P('chirp', t + i * 0.16 + Math.random() * 0.1, 0.09, 0.19 + Math.random() * 0.07, this.fx, Math.random() * 1.4 - 0.7, W); break;
+      case 'deep': this.sweep(t, 1.4, 70, 190, 0.55); P('drum', t, 0.5, 0.55, this.fx, 0, W); break; case 'breach': P('splash', t, 1.0, 0.55 + r * 0.1, this.fx, r - 0.5, W); P('thud', t, 0.7, 0.6); break; case 'blow': this.sweep(t, 1.5, 1500, 420, 0.34 * (x || 1)); break;
+      case 'whale': { const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 900; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(330, t + 1.1); o.frequency.exponentialRampToValueAtTime(190, t + 1.9); o.frequency.exponentialRampToValueAtTime(260, t + 2.7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.5); g.gain.linearRampToValueAtTime(0.10, t + 1.9); g.gain.linearRampToValueAtTime(0, t + 2.9); o.connect(f); f.connect(g); g.connect(this.fx); g.connect(this.wet); o.start(t); o.stop(t + 3); break; }
+      case 'crackle': for (let i = 0; i < 9; i++) P('shake', t + i * 0.13 + Math.random() * 0.05, 0.10 + i * 0.05, 0.5 + Math.random() * 0.5, this.fx, r - 0.5, W); break;
+      case 'thunder': { const d = t + (y || 0), v = Math.max(0.15, x || 0.4); if (v > 0.6) P('brush', d, 0.9 * v, 0.55, this.fx, 0, W); this.sweep(d, 0.5, 900, 120, 0.6 * v); this.sweep(d + 0.25, 2.4, 170, 55, 0.95 * v); P('drum', d, 0.8 * v, 0.42, this.fx, 0, W); P('drum', d + 0.32, 0.45 * v, 0.36, this.fx, 0, W); break; }
       case 'hoop': this.phrase('celesta', [Math.min(12, x), Math.min(12, x) + 4], 0.08, 0.40, t); break;
       case 'clean': this.phrase('celesta', [1, 5, 8].map((d) => d + Math.min(4, x - 1)), 0.08, 0.40, t); break;
       case 'squeeze': this.sweep(t, 0.30, 400, 2000, 0.16); break; case 'spread': this.sweep(t, 0.42, 1500, 420, 0.17); break;

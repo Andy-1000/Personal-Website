@@ -1,7 +1,7 @@
 // How birds fly: one by one, and together.
 import { SPECIES, FLOCKERS } from './species.js';
 import { land } from './land.js';
-export const KINDS = [...FLOCKERS, 'falcon'], SP = KINDS.map((k) => SPECIES[k]);
+export const KINDS = [...FLOCKERS, 'falcon', 'eagle', 'white'], SP = KINDS.map((k) => SPECIES[k]), OF = FLOCKERS.length, K = Object.fromEntries(KINDS.map((k, i) => [k, i]));
 const PI2 = Math.PI * 2, cl = (x, a, b) => (x < a ? a : x > b ? b : x), sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 // small birds really beat their wings faster than a screen can show: slowed a little, so that it reads as flying and not as a shiver
 const BEAT = SP.map((s) => Math.min(s.freq, 2.6 + s.freq * 0.24));
@@ -45,12 +45,15 @@ const RS = SP.map((s) => Math.min(2.4, 0.95 + s.size * 1.0));
 // the first so many of these always fill the ball evenly, however many there are, so nobody is born on top of a neighbour
 { let s = 20477, m = 0; const R = () => { s = (s * 48271) % 2147483647; return s / 2147483647; }, q = (n, a) => (0.5 + n * a) % 1; for (let i = 0; i < HOME; i++) { let x, y, z; do { m++; x = q(m, 0.8191725134) * 2 - 1; y = q(m, 0.6710436067) * 2 - 1; z = q(m, 0.5497004779) * 2 - 1; } while (x * x + y * y + z * z > 1); BX[i] = x + (R() - 0.5) * 0.03; BY[i] = y + (R() - 0.5) * 0.03; BZ[i] = z + (R() - 0.5) * 0.03; R1[i] = R(); R2[i] = R(); } }
 const CS = 2.4, GX = 46, GY = 26, GZ = 46, head = new Int32Array(GX * GY * GZ), HN = 1024, LAG = 130;
+const CROW = K.crow;
 export class Flock extends Birds {
-  constructor(cap) { super(cap); this.next = new Int32Array(cap); this.lead = { x: 0, y: 30, z: 0, vx: 0, vy: 0, vz: -27, yaw: 0, pitch: 0, roll: 0, v: 27 }; this.hist = new Float64Array(HN * 3); this.hi = 0; this.P = new Float64Array(LAG * 3); this.R = new Float64Array(LAG * 2); this.q = 0; this.qh = new Float32Array(LAG); this.ns = 0; this.waves = []; this.calm = 2; this.hawks = []; this.f = 0; this.extra = 0; this.eye = null; this.cx = 0; this.cy = 0; this.cz = 0; this.bloom = 0; this.held = 0; this.used = new Uint8Array(HOME); this.lo = 0; this.hf = new Float64Array(HN); this.fr = 0; this.lift = 0; this.gl = 0; this.off = [0, 0, 0]; }
+  constructor(cap) { super(cap); this.next = new Int32Array(cap); this.lead = { x: 0, y: 30, z: 0, vx: 0, vy: 0, vz: -27, yaw: 0, pitch: 0, roll: 0, v: 27 }; this.hist = new Float64Array(HN * 3); this.hi = 0; this.P = new Float64Array(LAG * 3); this.R = new Float64Array(LAG * 2); this.q = 0; this.qh = new Float32Array(LAG); this.ns = 0; this.waves = []; this.calm = 2; this.hawks = []; this.f = 0; this.extra = 0; this.eye = null; this.cx = 0; this.cy = 0; this.cz = 0; this.bloom = 0; this.held = 0; this.used = new Uint8Array(HOME); this.lo = 0; this.hf = new Float64Array(HN); this.fr = 0; this.lift = 0; this.gl = 0; this.off = [0, 0, 0]; this.gift = new Float32Array(KINDS.length); this.trust = 1; this.foe = null; }
   // each takes the lowest place going free, so the company stays evenly filled
   add(...v) { const i = super.add(...v); if (i >= 0) { while (this.used[this.lo]) this.lo++; this.used[this.id[i] = this.lo] = 1; } return i; }
   drop(i) { const id = this.id[i]; this.used[id] = 0; if (id < this.lo) this.lo = id; super.drop(i); }
   get count() { return this.n + this.extra + 1; }   // and you
+  // every kind brings something, and more of them bring more of it, up to half a dozen or so
+  tally() { const g = this.gift, c = new Uint16Array(g.length); for (let i = 0; i < this.n; i++) c[this.k[i]]++; for (let k = 0; k < g.length; k++) g[k] = 1 - Math.exp(-c[k] / 3); }
   // sizes the rest of the game asks about
   get wide() { return 0.5 + 1.04 * Math.max(1, this.ns) ** 0.385; }
   get deep() { return 0.8 + this.wide * 0.72; }
@@ -82,7 +85,7 @@ export class Flock extends Birds {
     const hk = []; for (const h of this.hawks) if (Math.hypot(h.x - this.cx, h.y - this.cy, h.z - this.cz) < W * 2.2 + 14) { hk.push(h); if (!h.seen) { h.seen = true; this.ripple(h.x, h.y, h.z, 1.2); } }
     // who is near whom
     const ox0 = this.cx - GX * CS / 2, oy0 = this.cy - GY * CS / 2, oz0 = this.cz - GZ * CS / 2, next = this.next; head.fill(-1); for (let i = 0; i < n; i++) { const gx = ((this.x[i] - ox0) / CS) | 0, gy = ((this.y[i] - oy0) / CS) | 0, gz = ((this.z[i] - oz0) / CS) | 0; if (gx < 0 || gy < 0 || gz < 0 || gx >= GX || gy >= GY || gz >= GZ) continue; const c = (gz * GY + gy) * GX + gx; next[i] = head[c]; head[c] = i; }
-    let sx = 0, sy = 0, sz = 0;
+    let sx = 0, sy = 0, sz = 0; const foe = this.foe && Math.hypot(this.foe.x - L.x, this.foe.z - L.z) < 130 ? this.foe : null;
     for (let i = 0; i < n; i++) {
       const id = this.id[i], r1 = R1[id], r2 = R2[id], x = this.x[i], y = this.y[i], z = this.z[i], big = SP[this.k[i]].size;
       const ax = BX[id], ay = BY[id], az = BZ[id], bx = ax * c1 - ay * s1, by = ax * s1 + ay * c1; let u = bx * c2 - az * s2, w = bx * s2 + az * c2, v = by; if (big > 1) { const f = 0.90 / Math.sqrt(u * u + v * v + w * w + 0.02); u *= f; v *= f * 0.8; w *= f; }   // the large ones keep to the outside
@@ -91,6 +94,7 @@ export class Flock extends Birds {
       let bk = -((x - L.x) * L.vx + (y - L.y) * L.vy + (z - L.z) * L.vz) / speed; const q = this.qh[bk < 0 ? 0 : bk > 108 ? 108 : bk | 0], soft = 1 - q, tr = Rt * Math.sqrt(r2) * (big > 1 ? 1.5 : 1), td = 1.2 + r1 * Lt, sw = this.t * 5 - td * 0.5 + az * 9, ox = oxw + (Math.cos(sw) * tr - oxw) * q, oy = oyw + (Math.sin(sw) * tr - oyw) * q, od = Math.max(0.8, odw + (td - odw) * q);
       // the place it is making for, and how fast that place is moving
       const lifted = this.lift * soft, h = Math.min(LAG - 3.01, od), a = h | 0, f = h - a, a3 = a * 3, a2 = a * 2, X0 = P[a3] + R[a2] * ox, Z0 = P[a3 + 2] + R[a2 + 1] * ox, X1 = P[a3 + 3] + R[a2 + 2] * ox, Z1 = P[a3 + 5] + R[a2 + 3] * ox; let X = X0 + (X1 - X0) * f, Z = Z0 + (Z1 - Z0) * f; let Y = P[a3 + 1] + (P[a3 + 4] - P[a3 + 1]) * f + oy + lifted; let pvx = (X0 - X1) * speed, pvy = (P[a3 + 1] - P[a3 + 4]) * speed, pvz = (Z0 - Z1) * speed;
+      const crow = foe && this.k[i] === CROW; if (crow) { const a = this.t * (2.1 + r1) + r2 * 6.3, r = 2.2 + r1 * 3.4; X = foe.x + Math.cos(a) * r; Y = foe.y + 1.2 + Math.sin(a * 1.7) * 1.8; Z = foe.z + Math.sin(a) * r; pvx = foe.vx; pvy = foe.vy; pvz = foe.vz; }
       if ((i + this.f) % 6 === 0 || this.g[i] < -90) { this.gs[i] = Math.max(0, land(x + this.vx[i] * 0.22, z + this.vz[i] * 0.22)); if (this.g[i] < -90) this.g[i] = this.gs[i]; } this.g[i] += (this.gs[i] - this.g[i]) * Math.min(1, dt * 8); const fl = this.g[i] + 1.0; if (Y < fl + 3) Y = fl + 0.4 + 2.6 * Math.exp((Y - fl - 3) / 2.6);
       const j = (this.j[i] = Math.min(1, this.j[i] + dt * 0.55)), g = 0.10 + 0.90 * j * j, kk = (6.5 + (26 + 24 * r2 + 60 * q) * q) * g, dm = (4.6 * soft + 1.75 * Math.sqrt(kk) * q) * (0.45 + 0.55 * j);
       let dx = X - x, dy = Y - y, dz = Z - z; const dl = Math.sqrt(dx * dx + dy * dy + dz * dz), lim = 9 + 9 * j; if (dl > lim) { const c = lim / dl; dx *= c; dy *= c; dz *= c; } let fx = dx * kk + (pvx - this.vx[i]) * dm, fy = dy * kk + (pvy - this.vy[i]) * dm, fz = dz * kk + (pvz - this.vz[i]) * dm;
@@ -104,7 +108,7 @@ export class Flock extends Birds {
       if (this.eye) { const ex = x - this.eye.x, ey = y - this.eye.y, ez = z - this.eye.z, d2 = ex * ex + ey * ey + ez * ez, rr = 2.6 + big * 2.6; if (d2 < rr * rr) { const d = Math.sqrt(d2) + 0.1, ff = (1 - d / rr) * 170 / d; fx += ex * ff; fy += ey * ff; fz += ez * ff; } }   // never in the way of the view
       if (y < fl + 1.5) fy += (fl + 1.5 - y) * 40;
       const fm = Math.sqrt(fx * fx + fy * fy + fz * fz), mxA = 70 + 175 * q; if (fm > mxA) { const c = mxA / fm; fx *= c; fy *= c; fz *= c; } { const e = Math.min(1, dt * (14 + 90 * q)); fx = this.px[i] += (fx - this.px[i]) * e; fy = this.py[i] += (fy - this.py[i]) * e; fz = this.pz[i] += (fz - this.pz[i]) * e; }
-      let nx = this.vx[i] + fx * dt, ny = this.vy[i] + fy * dt, nz = this.vz[i] + fz * dt; const vv = Math.sqrt(nx * nx + ny * ny + nz * nz), top = speed * 1.45 + 14 + (1 - j) * 12; if (vv > top) { const c = top / vv; nx *= c; ny *= c; nz *= c; } this.vx[i] = nx; this.vy[i] = ny; this.vz[i] = nz; this.x[i] += nx * dt; this.y[i] += ny * dt; this.z[i] += nz * dt;
+      let nx = this.vx[i] + fx * dt, ny = this.vy[i] + fy * dt, nz = this.vz[i] + fz * dt; const vv = Math.sqrt(nx * nx + ny * ny + nz * nz), top = speed * 1.45 + 14 + (1 - j) * 12 + (crow ? 16 : 0); if (vv > top) { const c = top / vv; nx *= c; ny *= c; nz *= c; } this.vx[i] = nx; this.vy[i] = ny; this.vz[i] = nz; this.x[i] += nx * dt; this.y[i] += ny * dt; this.z[i] += nz * dt;
       if (this.y[i] < fl - 0.3) { this.y[i] = fl - 0.3; if (this.vy[i] < 0) this.vy[i] = 0; }
       if (solids) solids(this, i);
       this.wing(i, dt, fx - 0, fy, fz, 0.10 + q * 0.5 + (1 - j) * 0.35 + (speed > 32 ? 0.15 * (1 - many) : 0) - 0.10 * many, q, beat, many > 0.02 ? (this.sd[i] * 6.3 + 90) * (1 - many) + (u * 1.7 + w * 2.6 + v) * many * 1.5 + this.sd[i] * 0.9 : null); this.dk[i] = 0.12 * m; sx += x; sy += y; sz += z;

@@ -8,13 +8,14 @@ const deg = (sc, d) => sc[((d - 1) % 7 + 7) % 7] + 12 * Math.floor((d - 1) / 7);
 const A = [[1, '5 - 3 - 5 - 8 -'], [5, '7 - - 5 2 - - -'], [6, '8 - 7 - 8 - 10 -'], [4, '9 - 8 - 6 - - -'], [1, '5 - 8 - 9 - 10 -'], [3, '9 - - 7 5 - - -'], [4, '6 - 8 - 7 - 6 -'], [5, '5 - - - - - . .']];
 const B = [[6, '10 - - 9 10 - 12 -'], [4, '11 - 10 - 8 - - -'], [1, '10 - - 8 10 - 12 -'], [5, '12 - - 11 9 - - -'], [6, '10 - 12 - 13 - 12 -'], [4, '13 - - 12 10 - 8 -'], [2, '9 - 10 - 11 - 13 -'], [5, '12 - - - - - . .']];
 const SONG = [...A, ...A, ...B, ...B].map(([c, m]) => ({ c, m: m.split(' ') }));
-const LAND = [
+const LAND = [   // farmland, forest, city, canyon, sea, mountains, wetland
   { root: 62, lead: 'flute', comp: 'harp', arp: [0, 1, 2, 3, 4, 3, 2, 1], bass: 'x.......x.....x.' },
+  { root: 67, lead: 'violin', comp: 'harp', arp: [0, 2, 1, 3, 2, 4, 3, 1], bass: 'x.......x.......', up: -5 },
   { root: 65, lead: 'piano', comp: 'pizz', arp: [0, 2, 1, 2, 3, 2, 1, 2], bass: 'x.....x...x.....' },
   { root: 57, lead: 'guitar', comp: 'guitar', arp: [0, 2, 3, 2, 1, 3, 2, 3], bass: 'x.....x.x.....x.', up: 12 },
   { root: 60, lead: 'violin', comp: 'harp', arp: [0, 1, 2, 3, 4, 5, 4, 2], bass: 'x.........x.....' },
   { root: 63, lead: 'celesta', comp: 'piano', arp: [0, 2, 3, 4, 3, 2, 1, 2], bass: 'x.......x.......' },
-  { root: 57, lead: 'horn', comp: 'pizz', arp: [0, 0, 2, 0, 3, 0, 2, 1], bass: 'x..x..x.x..x..x.', minor: true, up: 12 },
+  { root: 55, lead: 'flute', comp: 'guitar', arp: [0, 3, 2, 1, 3, 2, 4, 2], bass: 'x.........x.....', up: 12 },
 ];
 
 export class Sound {
@@ -51,8 +52,6 @@ export class Sound {
     let v = 0; S.pip = mk(0.16, (t) => { v += (2500 - 4200 * t) / R; return (sin(v) + 0.2 * sin(2 * v)) * ex(-t * 14) * Math.min(1, t * 160) * 0.5; });
     // a falcon: a hoarse whistle that breaks and falls
     { let ph = 0, n1 = 0; S.cry = mk(1.05, (t) => { const k = t / 1.05, f = 2050 + 780 * Math.min(1, t * 14) - 1150 * k ** 1.6 + 60 * sin(31 * t); ph += f / R; n1 += (rnd() - n1) * 0.5; const rough = 0.62 + 0.38 * sin(72 * t + 0.6 * sin(9 * t)); return Math.tanh((sin(ph) + 0.45 * sin(2 * ph) + 0.2 * sin(3 * ph) + n1 * 0.4) * rough * 1.1) * Math.min(1, t * 30) * (1 - k) ** 0.8 * 0.5; }); }
-    // the airship complaining
-    { let g = 0, y = 0; S.groan = mk(2.2, (t) => { const f = 74 - 17 * t + 5 * sin(2.3 * t); g += f / R; let s = 0; for (let k = 1; k < 9; k++) s += sin(g * k * (1 + k * 0.002)) / k * (0.6 + 0.4 * sin(1.7 * k * t)); y += (s - y) * 0.16; return y * Math.min(1, t * 6) * Math.min(1, (2.2 - t) * 1.4) * 0.62; }); }
     const PART = [1, 1.47, 2.09, 2.56, 3.19, 4.07, 5.43]; S.clang = mk(1.9, (t) => { let s = 0; for (let i = 0; i < 7; i++) s += sin(392 * PART[i] * t + i * 0.3) * ex(-t * (2.2 + i * 1.5)) / (1 + i * 0.45); return (s * 0.30 + rnd() * ex(-t * 26) * 0.30) * Math.min(1, t * 900); }); S.ting = mk(0.5, (t) => (sin(1244 * t) + 0.45 * sin(2660 * t) * ex(-t * 9) + 0.2 * sin(4100 * t) * ex(-t * 18)) * ex(-t * 11) * Math.min(1, t * 900) * 0.4);
     let g = 0, gn = 0; S.thud = mk(0.4, (t) => { g += (58 + 70 * ex(-t * 34)) / R; gn += (rnd() - gn) * 0.10; return (sin(g) * ex(-t * 11) + gn * 1.2 * ex(-t * 20)) * Math.min(1, t * 500); });
     let y = 0; S.splash = mk(1.1, (t) => { y += (rnd() - y) * (0.6 * ex(-t * 3.4) + 0.02); return y * Math.min(1, t * 40) * ex(-t * 3.6) * 1.2; });
@@ -78,18 +77,18 @@ export class Sound {
   }
 
   update(G, dt) {
-    const a = this.a; if (!a || a.state !== 'running' && !this.offline) return; const now = a.currentTime, f = G.flock, play = G.state === 'play', white = G.world.white;
-    this.G = G; const calm = G.state === 'over' || (play && G.scale < 0.6); const cut = calm ? 900 : play ? 14000 * (1 - f.q) ** 2 + 1000 : 14000; this.tone.frequency.setTargetAtTime(cut, now, 0.06);
+    const a = this.a; if (!a || a.state !== 'running' && !this.offline) return; const now = a.currentTime, f = G.flock, play = G.state === 'play', white = 0;
+    this.G = G; const calm = false; const cut = calm ? 900 : play ? 14000 * (1 - f.q) ** 2 + 1000 : 14000; this.tone.frequency.setTargetAtTime(cut, now, 0.06);
     // a big flock turning sounds like surf
-    const sp = Math.min(1, Math.hypot(f.lead.vx, f.lead.vy) / 28), al = Math.min(1, f.waves.reduce((s, w) => s + w.k * Math.max(0, 1 - w.r / 20), 0)), big = Math.min(1, Math.sqrt(f.ns) / 26);
+    const sp = Math.min(1, Math.abs(f.lead.yr || 0) / 1.4 + Math.max(0, f.lead.v - 34) / 50), al = Math.min(1, f.waves.reduce((s, w) => s + w.k * Math.max(0, 1 - w.r / 20), 0)), big = Math.min(1, Math.sqrt(f.ns) / 26);
     this.wings.g.gain.setTargetAtTime(play ? (0.015 + 0.075 * big) * (0.4 + 0.6 * sp) * (1 - f.q * 0.7) : 0, now, 0.10); this.rush.g.gain.setTargetAtTime(play ? big * (0.02 + 0.13 * sp + 0.06 * al) * (1 - f.q * 0.4) : 0, now, 0.14); this.rush.b.frequency.setTargetAtTime(520 + 900 * sp + 300 * al, now, 0.12);
-    this.wind.g.gain.setTargetAtTime(play ? 0.014 + f.q * 0.09 : 0.006, now, 0.09); this.wind.b.frequency.setTargetAtTime(380 + f.q * 900, now, 0.12);
+    this.wind.g.gain.setTargetAtTime(play ? 0.014 + f.q * 0.05 + 0.13 * Math.min(1, Math.max(0, f.lead.v - 28) / 36) : 0.006, now, 0.09); this.wind.b.frequency.setTargetAtTime(380 + f.q * 500 + 1100 * Math.min(1, Math.max(0, f.lead.v - 28) / 36), now, 0.12);
     if (this.next < now - 0.25) this.next = now + 0.05;
-    while (this.next < now + 0.16) { this.tick(this.next, G, white > 0.55); this.next += 60 / ((G.stage === 'chase' && play ? 124 : 104) + Math.min(14, (G.lap || 0) * 3)) / 4; this.step++; }
+    while (this.next < now + 0.16) { this.tick(this.next, G, white > 0.55); this.next += 60 / ((G.storm > 0 && play ? 124 : 104)) / 4; this.step++; }
   }
   tick(t, G, white) {
-    const st = this.step % 16, bar = (this.step >> 4) % SONG.length, { c, m } = SONG[bar], L = LAND[G.land] || LAND[0], sc = L.minor ? MIN : MAJ, root = L.root, n = G.flock.ns, over = G.state !== 'play', up = L.up || 0;
-    if (st === 0) this.lv = over ? 1 : n < 28 ? 0 : n < 90 ? 1 : n < 220 ? 2 : n < 450 ? 3 : 4; const lv = this.lv || 0, nt = (d) => root + deg(sc, d), M = this.music, hush = white ? 0.6 : 1, bar4 = 60 / 104 * 4;
+    const st = this.step % 16, bar = (this.step >> 4) % SONG.length, { c, m } = SONG[bar], L = LAND[(this.land = st === 0 && !(bar & 1) || this.land === undefined ? G.land : this.land)] || LAND[0], sc = L.minor ? MIN : MAJ, root = L.root, n = G.flock.ns, over = G.state !== 'play', up = L.up || 0;
+    if (st === 0) this.lv = over ? 1 : G.storm > 0 ? 4 : n < 24 ? 0 : n < 80 ? 1 : n < 260 ? 2 : n < 800 ? 3 : 4; const lv = this.lv || 0, nt = (d) => root + deg(sc, d), M = this.music, hush = white ? 0.6 : 1, bar4 = 60 / 104 * 4;
     t += Math.random() * 0.008;   // hands, not a machine
     if (L.bass[st] === 'x' && !(white && st) && !(over && st)) { let b = nt(st > 8 && L.bass[8] !== 'x' ? c + 4 : c) - 24; while (b > 49) b -= 12; while (b < 34) b += 12; this.note('bass', b, t, 0.3, (lv ? 0.52 : 0.40) * hush); }
     // the rolling figure
@@ -100,29 +99,32 @@ export class Sound {
     if (st % 2 === 0 && lv >= 1 && !white) { const x = m[st >> 1]; if (x !== '.' && x !== '-') { let hold = 1; for (let i = (st >> 1) + 1; i < 8 && m[i] === '-'; i++) hold++; const k = nt(+x) + up, len = hold * 0.27, inst = over ? 'piano' : L.lead; this.note(inst, k, t, len, lv >= 2 ? 0.40 : 0.32, -0.12); if (lv >= 3) this.note('violin', nt(+x - 2) + up, t, len, 0.22, 0.35); if (lv >= 4) { this.note('celesta', k + (k > 74 ? 0 : 12), t, len, 0.12, -0.4); this.note('horn', nt(+x) + up, t, len, 0.18, 0.1); } } }
     if (white || over) return;
     // a light hand on the drums
-    const chase = G.stage === 'chase', fill = bar % 8 === 7 && st >= 8; if (lv >= 1 && (st === 0 || (st === 8 && lv >= 2) || (chase && (st === 6 || st === 12)) || (lv >= 4 && st === 10))) this.play('drum', t, (st ? 0.42 : 0.56) * (chase ? 1.15 : 1), 1, M);
+    const chase = G.storm > 0, fill = bar % 8 === 7 && st >= 8; if (lv >= 1 && (st === 0 || (st === 8 && lv >= 2) || (chase && (st === 6 || st === 12)) || (lv >= 4 && st === 10))) this.play('drum', t, (st ? 0.42 : 0.56) * (chase ? 1.15 : 1), 1, M);
     if (lv >= 2 && (st === 4 || st === 12)) this.play('brush', t, 0.42, 1, M, 0.1, this.mwet); if (lv >= 1) this.play('shake', t, (st % 4 === 2 ? 0.26 : 0.10) * (lv >= 3 ? 1.1 : 0.8), 1, M, 0.35);
     if (lv >= 3 && fill && st % 2 === 0) this.play('drum', t, 0.34 + (st - 8) * 0.03, 1.7 - (st - 8) * 0.06, M, (st - 11) * 0.12, this.mwet); if (bar % 8 === 7 && st === 6 && lv >= 2) this.play('swell', t, 0.42, 1, M, 0, this.mwet);
   }
 
-  phrase(inst, notes, gap, v, t0, hold = 1.6) { const L = LAND[this.G?.land || 0], sc = L.minor ? MIN : MAJ; notes.forEach((d, i) => this.note(inst, L.root + (L.up || 0) + deg(sc, d), t0 + i * gap, gap * hold, v, (i / notes.length - 0.5) * 0.8)); }
+  phrase(inst, notes, gap, v, t0, hold = 1.6) { const L = LAND[this.land || 0], sc = L.minor ? MIN : MAJ; notes.forEach((d, i) => this.note(inst, L.root + (L.up || 0) + deg(sc, d), t0 + i * gap, gap * hold, v, (i / notes.length - 0.5) * 0.8)); }
   sfx(n, x = 0) {
-    const a = this.a; if (!a) return; const t = a.currentTime + 0.003, W = this.wet, r = Math.random(), L = LAND[this.G?.land || 0], ago = t - (this.last[n] || -9); const P = (...k) => this.play(...k);
-    const gap = { join: 0.045, lost: 0.07, tick: 0.035, splash: 0.12, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05 }[n]; if (gap && ago < gap) return; this.last[n] = t;
+    const a = this.a; if (!a) return; const t = a.currentTime + 0.003, W = this.wet, r = Math.random(), L = LAND[this.land || 0], ago = t - (this.last[n] || -9); const P = (...k) => this.play(...k);
+    const gap = { join: 0.06, lost: 0.07, tick: 0.035, splash: 0.12, leaves: 0.07, skim: 0.2, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05 }[n]; if (gap && ago < gap) return; this.last[n] = t;
     switch (n) {
-      case 'join': { const k = Math.min(x, 20) - 1, m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.20, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); if (r < 0.5) P('chirp', t, 0.07, 0.85 + Math.random() * 0.5, this.fx, r * 2 - 0.5, W); break; }
+      case 'join': { const k = x < 16 ? x - 1 : 9 + ((x * 5) % 7), m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.20, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); if (r < 0.5) P('chirp', t, 0.07, 0.85 + Math.random() * 0.5, this.fx, r * 2 - 0.5, W); break; }
       case 'lost': P('pip', t, 0.13, 0.75 + r * 0.5, this.fx, r - 0.5, W); break;
       case 'warn': P('cry', t, 0.16, 1.05 + r * 0.1, this.fx, r - 0.5, W); break;
       case 'cry': P('cry', t, 0.42, 0.92 + r * 0.08, this.fx, 0, W); break;
       case 'stoop': this.sweep(t, 0.55, 380, 2100, 0.30); break; case 'toss': P('cry', t, 0.14, 1.25 + r * 0.15, this.fx, r - 0.5, W); this.sweep(t, 0.4, 500, 1500, 0.10); break;
       case 'bonk': P('thud', t, 0.95, 0.95 + r * 0.15); this.sweep(t, 0.25, 1800, 500, 0.12); break;
       case 'tick': P('ting', t, 0.20, 0.75 + x * 0.5 + r * 0.04, this.fx, r - 0.5, W); break;
-      case 'smash': P('clang', t, x > 1 ? 0.62 : 0.48, x > 1 ? 0.74 : 1, this.fx, 0, W); P('drum', t, 1, 0.9, this.fx, 0, W); P('cymbal', t, 0.5, 1, this.fx, 0, W); for (let i = 0; i < 9; i++) P('chirp', t + 0.15 + i * 0.05, 0.08, 0.8 + Math.random() * 0.6, this.fx, Math.random() * 1.6 - 0.8, W); this.phrase('harp', [1, 2, 3, 5, 6, 8, 9, 10, 12], 0.045, 0.34, t + 0.05); this.sweep(t + 0.05, 1.1, 500, 1500, 0.22); break;
+      case 'storm': P('cymbal', t, 0.55, 1, this.fx, 0, W); P('drum', t, 1, 0.9, this.fx, 0, W); for (let i = 0; i < 12; i++) P('chirp', t + 0.15 + i * 0.07, 0.08, 0.8 + Math.random() * 0.6, this.fx, Math.random() * 1.6 - 0.8, W); this.phrase('harp', [1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15], 0.045, 0.34, t + 0.05); this.phrase('horn', [1, 5, 8, 10], 0.24, 0.75, t + 0.1, 2.6); this.phrase('violin', [8, 10, 12, 15], 0.24, 0.5, t + 0.1, 2.6); this.sweep(t, 1.6, 400, 2200, 0.22); break;
+      case 'new': this.phrase('celesta', [5, 8, 10, 12, 15], 0.09, 0.36, t); this.phrase('harp', [1, 5, 8, 12], 0.09, 0.24, t); break;
+      case 'leaves': P('brush', t, 0.30, 0.8 + r * 0.5, this.fx, r - 0.5); break;
+      case 'skim': this.phrase('celesta', [Math.min(15, x)], 0.08, 0.22, t); break;
+      case 'honk': P('chirp', t, 0.10, 0.22 + r * 0.05, this.fx, x, W); break; case 'gull': P('cry', t, 0.07, 1.5 + r * 0.4, this.fx, x, W); break; case 'call': P('chirp', t, 0.06, 0.8 + r * 0.7, this.fx, x, W); P('chirp', t + 0.11, 0.05, 0.9 + r * 0.7, this.fx, x, W); break;
       case 'hoop': this.phrase('celesta', [Math.min(12, x), Math.min(12, x) + 4], 0.08, 0.40, t); break;
       case 'clean': this.phrase('celesta', [1, 5, 8].map((d) => d + Math.min(4, x - 1)), 0.08, 0.40, t); break;
       case 'squeeze': this.sweep(t, 0.30, 400, 2000, 0.16); break; case 'spread': this.sweep(t, 0.42, 1500, 420, 0.17); break;
       case 'splash': P('splash', t, 0.5, 0.85 + r * 0.25, this.fx, r - 0.5); break;
-      case 'groan': P('groan', t, 0.50, 0.95 + r * 0.1, this.fx, 0, W); break; case 'sink': P('groan', t, 0.55, 0.72, this.fx, 0, W); this.sweep(t, 2.4, 2200, 300, 0.20); break;
       case 'mile': this.phrase('celesta', [5, 8, 10, 12], 0.10, 0.34, t); break; case 'land': this.sweep(t, 2.0, 300, 2600, 0.10); this.phrase('harp', [1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15], 0.075, 0.30, t); break; case 'drop': P('cymbal', t, 0.55, 1, this.fx, 0, W); P('drum', t, 0.8, 0.9, this.fx, 0, W); break;
       case 'fanfare': this.phrase('horn', [1, 5, 8, 10], 0.24, 0.75, t + 0.05, 2.6); this.phrase('violin', [8, 10, 12, 15], 0.24, 0.6, t + 0.05, 2.6); this.phrase('harp', [1, 3, 5, 8, 10, 12, 15], 0.07, 0.34, t + 0.2); break;
       case 'over': this.phrase('piano', [8, 7, 5, 3, 1], 0.34, 0.45, t); break;

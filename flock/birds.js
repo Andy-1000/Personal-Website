@@ -1,225 +1,110 @@
-// Flight. The flock moves the way starlings do. The leader's path is remembered,
-// so a turn runs back through it like a wave. Each bird keeps a loose place in a
-// shape that is always stretching, bending and pinching, and inside that it minds
-// its seven nearest neighbours: match them, don't touch them. Alarms ripple out
-// from wherever something happened. Squeezing pours the whole thing into a rope.
-import { T, build, loft, bend, rgb } from './kit.js';
+// Birds in the air. One draw per kind and level of detail; the wingbeat is worked
+// out on the graphics card from four numbers each bird carries: where it is in the
+// beat, how hard it is beating, how far its wings are shut, how wide its tail is.
+import { T, share, AIR } from './kit.js';
+import { SPECIES, birdMesh } from './species.js';
 
-export const CAP = 1300, DRAW = 2100;
-const cl = (x, a, b) => (x < a ? a : x > b ? b : x), sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-// fixed character for each bird: two random numbers, and a place in a unit ball
-const R1 = new Float32Array(CAP), R2 = new Float32Array(CAP), BX = new Float32Array(CAP), BY = new Float32Array(CAP), BZ = new Float32Array(CAP);
-{ let a = 7; const rn = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  for (let i = 0; i < CAP; i++) { R1[i] = rn(); R2[i] = rn(); const z = rn() * 2 - 1, h = rn() * 6.2832, q = Math.sqrt(1 - z * z), k = Math.pow(rn(), 0.42) * (rn() < 0.05 ? 1.3 : 1); BX[i] = Math.cos(h) * q * k; BY[i] = Math.sin(h) * q * k; BZ[i] = z * k; } }
-// the neighbour grid
-const CS = 2.2, GX = 26, GY = 16, GZ = 22, head = new Int16Array(GX * GY * GZ), next = new Int16Array(CAP);
-
-// a starling: compact body, short square tail, wings like two sharp triangles
-function birdGeo() {
-  const parts = [], back = (x, y, z, i, nx, ny) => (ny > 0.05 ? '#ffffff' : '#efe6d6');
-  const body = loft([[-0.70, 0.02, 0.004, 0.004], [-0.57, 0.03, 0.028, 0.026], [-0.53, 0.035, 0.062, 0.058], [-0.42, 0.045, 0.092, 0.090], [-0.28, 0.03, 0.105, 0.102], [-0.06, 0, 0.142, 0.128], [0.16, -0.005, 0.120, 0.106], [0.38, 0.01, 0.070, 0.054], [0.54, 0.02, 0.040, 0.018]], 8);
-  const n = body.attributes.normal.array, pos = body.attributes.position.array; parts.push([body, back, { tint: 0 }]);
-  const base = build(parts, ['tint', 'wing']), bn = base.attributes.normal.array, bp = base.attributes.position.array, bt = base.attributes.tint.array;
-  for (let i = 0; i < bt.length; i++) bt[i] = bp[i * 3 + 2] < -0.56 ? 0.35 : Math.max(0.10, Math.min(1, 0.62 + bn[i * 3 + 1] * 1.3));
-  const P = [], N = [], K = [], W = [], Q = [];
-  // each wing: a curved leading edge, the wrist held forward, the hand swept back to a point
-  const ST = [[0, -0.22, 0.24], [0.20, -0.30, 0.22], [0.42, -0.33, 0.17], [0.64, -0.24, 0.17], [0.86, -0.06, 0.22], [1.04, 0.13, 0.30], [1.18, 0.33, 0.38]];
-  const tri = (v, up, dark) => { for (const [x, z] of up > 0 ? v : [v[0], v[2], v[1]]) { P.push(Math.sign(x) * 0.07 + x, 0.055 + up * 0.004, z); N.push(0, up, -0.12); W.push(x); const e = Math.abs(x) / 1.18, d = up > 0 ? 1 - 0.30 * e : 0.95 - 0.35 * e; K.push(d, d * 0.985, d * 0.95); Q.push(up > 0 ? 1 : 0.42); } };
-  for (const sg of [1, -1]) for (let i = 0; i < ST.length - 1; i++) { const [a, l, t] = ST[i], [b, l2, t2] = ST[i + 1], A = [a * sg || 1e-4 * sg, l], B = [b * sg, l2], C = [b * sg, t2], D = [a * sg || 1e-4 * sg, t]; for (const up of [1, -1]) { const v = sg > 0 ? [[A, C, B], [A, D, C]] : [[A, B, C], [A, C, D]]; for (const t3 of v) tri(t3, up); } }
-  for (const sg of [1, -1]) for (const up of [1, -1]) { const v = [[0.03 * sg, 0.40], [0.13 * sg, 0.84], [0.0, 0.79]], o = sg > 0 === up > 0 ? [v[0], v[2], v[1]] : v; for (const [x, z] of o) { P.push(x, 0.02, z); N.push(0, up, 0); W.push(0); const d = up > 0 ? 0.9 : 0.8; K.push(d, d, d); Q.push(up > 0 ? 1 : 0.5); } }
-  const g = new T.BufferGeometry(), cat = (nm, add, k) => { const o = base.attributes[nm].array, a = new Float32Array(o.length + add.length); a.set(o); a.set(add, o.length); g.setAttribute(nm, new T.BufferAttribute(a, k)); };
-  cat('position', P, 3); cat('normal', N, 3); cat('color', K, 3); cat('wing', W, 1); cat('tint', Q, 1);
-  return g;
-}
-
-const mat = bend(new T.MeshLambertMaterial({ vertexColors: true }), (s) => {
-  s.vertexShader = s.vertexShader
-    .replace('void main() {', 'attribute float wing,tint; attribute vec2 flap;\nvoid main() {')
-    .replace('#include <begin_vertex>', `#include <begin_vertex>
-      float w=abs(wing), sg=sign(wing);
-      if(w>.001){ // flap.x is the beat, flap.y folds the wing back for a dive
-        float a=flap.x, f=flap.y, u=w/1.18, bendy=a*(.72+.50*u)+.10*u*(1.-f);
-        transformed.x=sg*(.07+w*mix(cos(bendy),.30,f)); transformed.y+=w*sin(bendy)*(1.-f*.7); transformed.z+=w*f*.80+abs(a)*u*u*.10;
-      }`)
-    .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-      if(abs(wing)>.001){ float b=flap.x*(.72+.5*abs(wing)/1.18); objectNormal=normalize(vec3(-sign(wing)*sin(b)*objectNormal.y,objectNormal.y*cos(b),objectNormal.z)); }`)
-    .replace('#include <color_vertex>', `vColor=color*mix(vec3(1.),instanceColor.xyz,tint);`);
-  s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `{ float nd=length(vHz); if(nd<9.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(3.,9.,nd)) discard; }
-#include <color_fragment>`).replace('/*add*/', `
-      { vec3 V=normalize(vHz); float tr=pow(max(dot(V,uSun),0.),3.); float rim=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
-        outgoingLight+=diffuseColor.rgb*uHor*.16+uGlow*(rim*.16+tr*.05)*(.35+diffuseColor.rgb);
-        // dark feathers carry an oily sheen, green sliding into violet
-        float dk=1.-smoothstep(.03,.22,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))); vec3 Nn=normalize(vNormal), Vn=normalize(vViewPosition), Hn=normalize(Vn+normalize((viewMatrix*vec4(uSun,0.)).xyz)); float fr=1.-abs(dot(Nn,Vn));
-        outgoingLight+=dk*mix(vec3(.05,.16,.15),vec3(.17,.09,.24),smoothstep(.15,.75,fr))*(.25+1.6*pow(max(abs(dot(Nn,Hn)),0.),14.)); }`);
-});
-
-export class Flock {
-  constructor(scene) {
-    const f = () => new Float32Array(CAP);
-    this.x = f(); this.y = f(); this.s = f(); this.vx = f(); this.vy = f(); this.vs = f(); this.j = f(); this.m = f(); this.c = new Float32Array(CAP * 3);
-    this.id = new Int16Array(CAP); this.rl = f(); this.wv = f(); this.nid = 0; this.waves = []; this.calm = 2; this.qh = new Float32Array(64); this.qk = 0;
-    this.tx = f(); this.ty = f();            // text slots, when the birds are writing
-    this.n = 0; this.ns = 0; this.q = 0; this.word = 0; this.wordOn = false;
-    this.lead = { x: 0, y: 9, s: 0, vx: 0, vy: 0, tx: 0, ty: 9 };
-    this.hist = new Float32Array(600 * 3); this.hi = 0; this.hx = new Float32Array(90); this.hy = new Float32Array(90);
-    this.loose = []; this.wild = []; this.hawks = [];
-    this.mesh = new T.InstancedMesh(birdGeo(), mat, DRAW);
-    this.mesh.setColorAt(0, new T.Color(1, 1, 1)); this.mesh.frustumCulled = false; this.mesh.castShadow = true;
-    this.flap = new T.InstancedBufferAttribute(new Float32Array(DRAW * 2), 2); this.flap.setUsage(T.DynamicDrawUsage);
-    this.mesh.geometry.setAttribute('flap', this.flap); this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); this.mesh.instanceColor.setUsage(T.DynamicDrawUsage);
-    scene.add(this.mesh); this.t = 0; this.scale = 1; this.wildC = [1, 1, 1];
-  }
-  reset(n, colors, s = 0) {
-    this.n = 0; this.loose.length = 0; this.wild.length = 0; this.waves.length = 0; this.q = 0; this.qh.fill(0); const L = this.lead; L.s = s; L.vx = L.vy = 0; this.hi = 0;
-    for (let i = 0; i < 600; i++) { this.hist[i * 3] = s - 60 + i * 0.1; this.hist[i * 3 + 1] = L.x; this.hist[i * 3 + 2] = L.y; }
-    this.hi = 0; for (let i = 0; i < n; i++) this.add(L.x + (R1[i] - 0.5) * 8, L.y + (R2[i] - 0.5) * 6, s - 6 - R1[i] * 6, colors[i % colors.length]);
-    this.ns = n;
-  }
-  add(x, y, s, hex, fresh = false) {
-    if (this.n >= CAP) return false; const i = this.n++;
-    this.x[i] = x; this.y[i] = y; this.s[i] = s; this.vx[i] = this.vy[i] = 0; this.vs[i] = 20; this.m[i] = 0; this.j[i] = fresh ? 0 : 1; this.id[i] = this.nid = (this.nid + 1) % CAP; this.rl[i] = this.wv[i] = 0;
-    this.c.set(typeof hex === 'string' ? rgb(hex) : hex, i * 3); return true;
-  }
-  // a knocked bird tumbles off, dizzy, and is gone
-  lose(i, kick = 1, dir = 0) {
-    const n = --this.n;
-    if (this.loose.length < 300) this.loose.push({ x: this.x[i], y: this.y[i], s: this.s[i], vx: (this.x[i] - this.lead.x + (Math.random() - 0.5) * 9) * 1.5 * kick + dir * 14, vy: -3 + Math.random() * 11, vs: 13 + Math.random() * 12, a: Math.random() * 6, w: (Math.random() - 0.5) * 7, t: 0, life: 1.7, g: 7, c: this.c.slice(i * 3, i * 3 + 3), k: 1 });
-    for (const a of [this.x, this.y, this.s, this.vx, this.vy, this.vs, this.j, this.m, this.tx, this.ty, this.id, this.rl, this.wv]) a[i] = a[n];
-    this.c.copyWithin(i * 3, n * 3, n * 3 + 3);
-  }
-  // something happened here: the alarm runs outwards through the birds
-  ripple(x, y, k = 1) { if (this.waves.length < 4) this.waves.push({ x: x - this.lead.x, y: y - this.lead.y, r: 0, k, sg: Math.random() < 0.5 ? -1 : 1 }); }
-  // sizes the rest of the game asks about
-  get wideR() { return 1.5 + 8.2 * (1 - Math.exp(-Math.sqrt(this.ns) / 15)); }
-  get tightR() { return 0.65 + 0.85 * (1 - Math.exp(-this.ns / 320)); }
-  get deep() { return 0.8 + this.wideR * 0.5; }
-  get rope() { return 1.5 + 15 * (1 - Math.exp(-this.ns / 420)); }
-  get reachX() { return (this.wideR * 1.25 + 1.3) * (1 - this.q) + (this.tightR + 1.1) * this.q; }
-  get reachY() { return (this.wideR * 0.72 + 1.6) * (1 - this.q) + (this.tightR + 1.1) * this.q; }
-  get tail() { return (1.5 + this.deep * 2.2) * (1 - this.q) + (1.5 + this.rope) * this.q; }
-  // is any bird within r of this spot?
-  touch(x, y, s, r) {
-    const gx = ((x + 28.6) / CS) | 0, gy = ((y + 2) / CS) | 0, gz = ((this.lead.s - s + 6) / CS) | 0, r2 = r * r;
-    for (let c = Math.max(0, gz - 1); c <= Math.min(GZ - 1, gz + 1); c++) for (let b = Math.max(0, gy - 1); b <= Math.min(GY - 1, gy + 1); b++) for (let a = Math.max(0, gx - 1); a <= Math.min(GX - 1, gx + 1); a++) for (let j = head[(c * GY + b) * GX + a]; j >= 0; j = next[j]) if (j < this.n && (this.x[j] - x) ** 2 + (this.y[j] - y) ** 2 + (this.s[j] - s) ** 2 < r2) return true;
-    return false;
-  }
-
-  write(pts) { // give every bird a point of the lettering
-    const n = this.n, m = pts.length / 2, P = Array.from({ length: m }, (_, i) => i).sort((a, b) => pts[a * 2] - pts[b * 2]), B = Array.from({ length: n }, (_, i) => i).sort((a, b) => this.x[a] - this.x[b]);   // left to right, so nobody crosses the page
-    for (let i = 0; i < n; i++) { const k = P[Math.floor((i / n) * m)] * 2; this.tx[B[i]] = pts[k]; this.ty[B[i]] = pts[k + 1]; } this.wordOn = true; this.wordScale = cl((pts.gap || 1) * 1.02, 0.34, 1.05);
-  }
-
-  update(dt, speed, hold, things) {
-    this.t += dt; const L = this.lead, t = this.t;
-    this.ns += (this.n - this.ns) * (1 - Math.exp(-dt * 5));
-    this.q += ((hold ? 1 : 0) - this.q) * (1 - Math.exp(-dt * (hold ? 11 : 7)));
-    this.word += ((this.wordOn ? 1 : 0) - this.word) * (1 - Math.exp(-dt * (this.wordOn ? 4 : 6)));
-    const w = 10.5; L.vx += ((L.tx - L.x) * w * w - 2 * 0.92 * w * L.vx) * dt; L.vy += ((L.ty - L.y) * w * w - 2 * 0.92 * w * L.vy) * dt;
-    L.vx = cl(L.vx, -46, 46); L.vy = cl(L.vy, -38, 38); L.x += L.vx * dt; L.y += L.vy * dt; L.s += speed * dt;
-    this.hi = (this.hi + 1) % 600; this.hist.set([L.s, L.x, L.y], this.hi * 3);
-    // where the leader was, every half metre back
-    { let k = this.hi, steps = 0; for (let i = 0; i < 90; i++) { const want = L.s - i * 0.5; while (this.hist[k * 3] > want && steps < 598) { k = (k + 599) % 600; steps++; } this.hx[i] = this.hist[k * 3 + 1]; this.hy[i] = this.hist[k * 3 + 2]; } }
-    this.qk = (this.qk + 1) & 63; this.qh[this.qk] = this.q;
-    const n = this.n, ns = Math.max(1, this.ns), W = this.wideR, Rt = this.tightR, Lt = this.rope, wd = this.word, m = sm(10, 130, ns), dp = this.deep;   // m: from a loose handful to a murmuration
-    const near = []; for (const o of things) if (o.dodge && o.s > L.s - 14 && o.s < L.s + 22) near.push(o);
-
-    // the shape, slowly changing its mind
-    const st = 0.5 + 0.5 * Math.sin(t * 0.43), A = W * (1.02 + 0.36 * m * st), B = W * (0.70 - 0.24 * m * st), psi = m * (0.42 * Math.sin(t * 0.31 + 1) + 0.22 * Math.sin(t * 0.53)), cp = Math.cos(psi), sp = Math.sin(psi);
-    const u0 = 0.75 * Math.sin(t * 0.29 + 2), bend1 = 0.46 * Math.sin(t * 0.37 + 0.6), taper = 0.42 * Math.sin(t * 0.23 + 4), tw = 0.55 * Math.sin(t * 0.26), c1 = Math.cos(t * 0.24), s1 = Math.sin(t * 0.24), c2 = Math.cos(t * 0.17), s2 = Math.sin(t * 0.17);
-
-    // ripples: now and then for the joy of it, and whenever a hawk comes close
-    this.calm -= dt; if (this.calm < 0 && m > 0.3) { this.calm = 1.8 + Math.random() * 3; const a = Math.random() * 6.28; this.ripple(L.x + Math.cos(a) * W, L.y + Math.sin(a) * W * 0.7, 0.55 + Math.random() * 0.35); }
-    for (let k = this.waves.length - 1; k >= 0; k--) { const v = this.waves[k]; v.r += dt * 17; if (v.r > W * 3.2) this.waves.splice(k, 1); }
-    const hk = []; for (const h of this.hawks) if (Math.abs(h.s - L.s + 5) < 24 && Math.hypot(h.x - L.x, h.y - L.y) < W * 1.6 + 8) { hk.push(h); if (!h.seen) { h.seen = true; this.ripple(h.x, h.y, 1.1); } }
-
-    // who is near whom
-    head.fill(-1); for (let i = 0; i < n; i++) { const gx = ((this.x[i] + 28.6) / CS) | 0, gy = ((this.y[i] + 2) / CS) | 0, gz = ((L.s - this.s[i] + 6) / CS) | 0; if (gx < 0 || gy < 0 || gz < 0 || gx >= GX || gy >= GY || gz >= GZ) continue; const c = (gz * GY + gy) * GX + gx; next[i] = head[c]; head[c] = i; }
-    const sepR = 0.85 + 1.1 * this.scale, sep2 = sepR * sepR;
-
-    for (let i = 0; i < n; i++) {
-      const id = this.id[i], r1 = R1[id], r2 = R2[id];
-      // drift round inside the ball
-      const ax = BX[id], ay = BY[id], az = BZ[id], bx = ax * c1 - ay * s1, by = ax * s1 + ay * c1; let u = bx * c2 - az * s2, w = bx * s2 + az * c2, v = by;
-      u += 0.10 * Math.sin(v * 3.1 + t * 0.9 + w * 2) * (0.4 + m); v += 0.13 * Math.sin(w * 3.3 + t * 0.8 + u * 2.4); w += 0.12 * Math.sin(u * 2.9 + t * 0.7 + v * 2);
-      u += m * 0.12 * Math.sin(u * 5.6 - t * 1.25);                                          // thick and thin bands, travelling
-      const e = (u - u0) / 0.34, th = (1 + m * taper * u * 1.4) * (1 - m * 0.46 * Math.exp(-e * e)), off = m * W * (bend1 * (u * u - 0.3) + 0.17 * Math.sin(u * 3.1 - t * 1.05));
-      const pu = u * A, pv = v * B * th + off;
-      const oxw = pu * cp - pv * sp, oyw = pu * sp + pv * cp, odw = 0.9 + dp * (1 + 0.92 * (w + m * tw * u * 0.6));
-      const q = this.qh[(this.qk + 64 - Math.min(62, (Math.max(0, L.s - this.s[i]) * 0.55) | 0)) & 63], soft = (1 - q) * (1 - wd);
-      const tr = Rt * Math.sqrt(r2), td = 1.1 + r1 * Lt, sw = t * 5 - td * 0.55 + az * 9;       // the rope twists as it runs
-      const ox = oxw + (Math.cos(sw) * tr - oxw) * q, oy = oyw + (Math.sin(sw) * tr - oyw) * q; let od = Math.max(0.6, odw + (td - odw) * q);
-      const h = Math.min(87.9, od * 2), hi = h | 0, hf = h - hi, x0 = this.hx[hi], y0 = this.hy[hi], x1 = this.hx[hi + 1], y1 = this.hy[hi + 1];
-      let X = x0 + (x1 - x0) * hf + ox, Y = y0 + (y1 - y0) * hf + oy, pvx = (x0 - x1) * 2 * speed * (1 - wd), pvy = (y0 - y1) * 2 * speed * (1 - wd);
-      if (wd > 0.01) { X += (this.wx + this.tx[i] - X) * wd; Y += (this.wy + this.ty[i] - Y) * wd; od += (this.wd + r1 * 0.5 - od) * wd; X += Math.sin(t * 2 + r1 * 9) * 0.10 * wd; Y += Math.sin(t * 2.6 + r2 * 9) * 0.10 * wd; }
-      if (Y < 4 && wd < 0.5) Y = 1.4 + 2.6 * Math.exp((Y - 4) / 2.6);                         // skim the ground, don't pile up on it
-      if (wd < 0.5) { const ex = Math.abs(X) - 11, ey = Y - 16; if (ex > 0) X = Math.sign(X) * (11 + 7 * (1 - Math.exp(-ex / 7))); if (ey > 0) Y = 16 + 5 * (1 - Math.exp(-ey / 5)); }   // and lean back in from the edges
-      const x = this.x[i], y = this.y[i], s = this.s[i], j = (this.j[i] = Math.min(1, this.j[i] + dt * 0.9)), g = 0.3 + 0.7 * j;
-      const kk = (9 + (30 + 26 * r2) * wd + (30 + 26 * r2 + 78 * q) * q) * g, dm = 4.6 * soft + 1.75 * Math.sqrt(kk) * (1 - soft);
-      let fx = (X - x) * kk + (pvx - this.vx[i]) * dm, fy = (Y - y) * kk + (pvy - this.vy[i]) * dm, fs = (L.s - od - s) * kk - (this.vs[i] - speed) * dm;
-      if (soft > 0.25) {
-        // seven neighbours
-        const gx = ((x + 28.6) / CS) | 0, gy = ((y + 2) / CS) | 0, gz = ((L.s - s + 6) / CS) | 0; let k = 0, seen = 0, mx = 0, my = 0, ms = 0, px = 0, py = 0, ps = 0;
-        if (gx > 0 && gy > 0 && gz > 0 && gx < GX - 1 && gy < GY - 1 && gz < GZ - 1) look: for (let c = gz - 1; c <= gz + 1; c++) for (let b = gy - 1; b <= gy + 1; b++) for (let a = gx - 1; a <= gx + 1; a++) for (let o = head[(c * GY + b) * GX + a]; o >= 0; o = next[o]) {
-          if (o === i) continue; const dx = x - this.x[o], dy = y - this.y[o], ds = s - this.s[o], d2 = dx * dx + dy * dy + ds * ds; if (++seen > 60) break look;
-          if (d2 < 4.4 && k < 7) { k++; mx += this.vx[o]; my += this.vy[o]; ms += this.vs[o]; } if (d2 < sep2) { const d = Math.sqrt(d2) + 1e-3, f = (1 - d / sepR) / d; px += dx * f; py += dy * f; ps += ds * f; }
-        }
-        if (k) { const a = 4.2 * soft; fx += (mx / k - this.vx[i]) * a; fy += (my / k - this.vy[i]) * a; fs += (ms / k - this.vs[i]) * a; } const a = 26 * soft; fx += px * a; fy += py * a; fs += ps * a;
-        // part around a tree
-        for (const o of near) { const d = o.s - s; if (d < -o.dodge - 1 || d > 20 || (o.top !== undefined && y > o.top + 0.6)) continue; const dx = x - o.x, mm = o.dodge + 1.3, ad = Math.abs(dx); if (ad < mm) { const T1 = Math.max(0.16, d / speed); fx += (dx < 0 ? -1 : 1) * Math.min(150, (2.6 * (mm - ad)) / (T1 * T1)) * soft; } }
+const SUNLIT = T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=gSun;');
+const POSE = `
+  attribute vec4 aK,aF,aP,iP,iQ,iF,iM; uniform vec3 uSh; uniform vec4 uW,uB;   // arm hand tail-width chord / beat: size, wrist fold, twist, glide droop
+  vec3 qrot(vec4 q,vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
+  vec2 spin(vec2 v,float a){ float c=cos(a),s=sin(a); return vec2(v.x*c-v.y*s,v.x*s+v.y*c); }
+  void pose(inout vec3 p,inout vec3 n){
+    float k=aK.x, sd=aK.y, ph=iF.x, am=iF.y, shut=iF.z, s=sin(ph), c=cos(ph), rise=max(0.,-s), tn=iM.x; rise=rise*rise*(3.-2.*rise);
+    if(k>.5&&k<4.5){
+      float f=clamp(shut+am*rise*uB.y+max(0.,-tn*sd)*.10,0.,1.), f2=f*f;
+      float L1=uW.x*(1.-.62*f), L2=uW.y*(1.-.10*f), a1=-.24-.30*f, a2=mix(.10,1.46,f), al=aF.x, t=aF.y;
+      vec2 d1=vec2(cos(a1),sin(a1)), d2=vec2(cos(a2),sin(a2)), W=d1*L1, q; float ac=k<1.5||(k>2.5&&k<3.5)?mix(a1,(a1+a2)*.5,smoothstep(.45,1.,aK.z)):mix((a1+a2)*.5,a2,smoothstep(0.,.5,aK.z)); vec2 b1=vec2(-sin(ac),cos(ac)), b2=b1; float w=aF.z; vec3 m; vec2 d=d1;
+      if(k<1.5){ q=d1*(aK.z*L1)+b1*al*(1.-.25*f); m=vec3(b1*n.z,n.y).xzy; }
+      else if(k<2.5){ q=d2*(aK.z*L2)+b2*al*(1.-.45*f); m=vec3(b2*n.z,n.y).xzy; }
+      else {
+        float an=k<3.5?mix(a1+aK.w,1.50,f):a2+aK.w*(1.-.93*f); d=vec2(cos(an),sin(an)); vec2 e=vec2(-d.y,d.x), r=k<3.5?d1*(aK.z*L1)+b1*aF.w*(1.-.5*f):d2*(aK.z*L2)+b2*aF.w;
+        q=r+d*al+e*t; float bow=k<3.5?.35:.30+aK.z*.9; w+=al*al*(bow*(am*s*.85*uB.w)+(k<3.5?-.25:.22+.25*aK.z)*(1.-f)) - f*al*.03; w-=t*.10; m=vec3(-e*n.x,n.y).xzy;
       }
-      let al = 0; for (const v2 of this.waves) { const d = (Math.hypot(x - L.x - v2.x, y - L.y - v2.y) - v2.r) / 1.7; if (d < 2.4 && d > -2.4) al += Math.exp(-d * d) * v2.k * v2.sg; }
-      for (const o of hk) { const dx = x - o.x, dy = y - o.y, ds = s - o.s, d = Math.sqrt(dx * dx + dy * dy + ds * ds * 0.5) + 0.1; if (d < 8.5) { const f = (1 - d / 8.5) ** 2 * 120 / d * soft; fx += dx * f; fy += dy * f; al += (1 - d / 8.5) * (dx < 0 ? 1 : -1); } }
-      al *= soft; fy -= Math.abs(al) * 9; this.wv[i] = al;
-      this.rl[i] += (cl(-fx * 0.034 - this.vx[i] * 0.016, -1.25, 1.25) - this.rl[i]) * Math.min(1, dt * 7);
-      this.vx[i] += fx * dt; this.vy[i] += fy * dt; this.vs[i] += fs * dt; this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; this.s[i] += this.vs[i] * dt; if (this.y[i] < 1.1) { this.y[i] = 1.1; if (this.vy[i] < 0) this.vy[i] = 0; }
-    }
-    for (let i = this.loose.length - 1; i >= 0; i--) {
-      const b = this.loose[i]; b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.s += b.vs * dt; b.vy -= (b.g ?? 26) * dt; b.a += b.w * dt;
-      if (b.y < 0.6) { b.y = 0.6; b.vy = Math.abs(b.vy) * 0.4; }
-      if (b.t > b.life) this.loose.splice(i, 1);
-    }
+      m=normalize(m);
+      // the hand trails behind the arm: bent up by the air on the way down, drooping on the way up
+      float A=uB.x*am, f1=A*c+.05-.34*f2+(1.-am)*(1.-f)*.05+tn*sd*.05, fh=A*(cos(ph-.85)-c)*.40-.58*am*rise-(1.-am)*(1.-f)*uW.w*.35, tw=(-.34*s*am*uB.z+.03)*(1.-f);
+      vec3 o=vec3(q.x,w,q.y);
+      if(k>1.5&&!(k>2.5&&k<3.5)){ vec3 h=o-vec3(W.x,0.,W.y); h.zy=spin(h.zy,-tw*1.6); m.zy=spin(m.zy,-tw*1.6); h.xy=spin(h.xy,fh); m.xy=spin(m.xy,fh); o=h+vec3(W.x,0.,W.y); }
+      else { float g=clamp(aK.z,0.,1.); o.zy=spin(o.zy,-tw*g); m.zy=spin(m.zy,-tw*g); }
+      o.xy=spin(o.xy,f1); m.xy=spin(m.xy,f1); o.x+=uSh.x+.052*f2; o.yz+=uSh.yz-vec2(.02*f,.0); o.x*=sd; m.x*=sd; p=o; n=m;
+    } else if(k>4.5){
+      float a=aK.z*uW.z*iF.w; vec2 d=vec2(sin(a),cos(a)); float al=aF.x,t=aF.y; p=vec3(d.x*al-sd*d.y*t,aF.z-abs(a)*al*.05,d.y*al+sd*d.x*t);
+      n=normalize(vec3(sd*n.x*d.y,n.y,0.)); p.zy=spin(p.zy,iM.w+am*s*.06); n.zy=spin(n.zy,iM.w); p.xy=spin(p.xy,tn*.45); n.xy=spin(n.xy,tn*.45); p.z+=aF.w;
+    } else { float hd=smoothstep(-.12,-.45,p.z); p.y+=hd*am*c*.030; p.x+=hd*tn*.05; p.y-=smoothstep(.1,.4,p.z)*am*c*.012; }
+    p.y-=am*c*.042;
   }
+  vec4 birdAt(vec3 p){ return vec4(qrot(iQ,p*iP.w)+iP.xyz,1.); }`;
 
-  // slide everything back towards zero, so a long flight never runs out of numbers
-  rebase(d) { this.lead.s -= d; for (let i = 0; i < this.n; i++) this.s[i] -= d; for (let i = 0; i < 600; i++) this.hist[i * 3] -= d; for (const b of this.loose) b.s -= d; this.wild.length = 0; }
+const FEATHERS = `
+  varying vec4 vPt; varying vec2 vU; varying vec4 vX; uniform vec4 uUnder; vec3 gAdd=vec3(0.); float gIr=0.,gEye=0.; vec2 gBu=vec2(0.);
+  // overlapping feathers: how far towards the edge of the one on top, and which one it is
+  vec4 scale4(vec2 g){ float r=floor(g.y); vec2 f=vec2(fract(g.x+.5*mod(r,2.))-.5,g.y-r); float e=length(f*vec2(1.72,1.)); if(e<1.) return vec4(e,f,r*7.+floor(g.x+.5*mod(r,2.))); r+=1.; f=vec2(fract(g.x+.5*mod(r,2.))-.5,g.y-r); return vec4(length(f*vec2(1.72,1.))*.8,f,r*7.+floor(g.x+.5*mod(r,2.))); }`;
+const PLUMAGE = `
+  { vec3 c=diffuseColor.rgb; float kd=vX.x; bool under=kd>2.5?!gl_FrontFacing:vX.y<0.; float sd01=vX.z;
+    if(kd>.5&&under) c=mix(c,uUnder.rgb,uUnder.a*(kd<2.5?1.:.72));
+    float px=max(fwidth(vU.x),fwidth(vU.y));
+    if(kd<2.5){ float fade=1.-smoothstep(.22,.62,px); if(vPt.x>.02&&fade>0.){ vec4 s=scale4(vU); float r=fract(sin(s.w*12.99+sd01*5.)*437.5), amt=vPt.x*fade;
+        c*=1.+amt*((r-.5)*.22-.30*smoothstep(.55,1.,1.-s.x)*.6+.10*smoothstep(.5,.9,s.x)); c*=1.-.34*amt*smoothstep(.90,1.,s.x)*(1.-vPt.y);
+        float spot=smoothstep(.10,.02,abs(s.y)-.26*(s.z-.50))*smoothstep(.60,.72,s.z)*smoothstep(1.02,.94,s.z); c=mix(c,vec3(.72,.60,.42),spot*min(1.,vPt.y*1.35)*fade*(under?.6:1.));
+        gBu=vec2(s.y*1.4,(s.x-.6)*.55)*amt*.55; }
+      if(vPt.z>.02){ float b=sin(vU.y*3.1416*1.5+sin(vU.x*2.2)*.8); c=mix(c,c*.24,vPt.z*smoothstep(.45,.75,b)*(1.-smoothstep(.3,1.2,px))); } }
+    else { float x=vU.y-2.,u=vU.x,a=abs(u),d2=fwidth(x*120.+a*20.); c*=1.+.13*sin(x*120.+a*20.+sd01*9.)*(1.-smoothstep(1.2,3.,d2)); c*=1.-.30*smoothstep(.72,1.,a)*(1.-vPt.y); c*=.93+.12*smoothstep(-.8,.4,u); float sh=1.-smoothstep(.02,.07,a); c=mix(c,under?c*1.7+.06:c*.62,sh*(1.-smoothstep(.1,.5,fwidth(u)))*.8); if(vPt.z>.02) c=mix(c,vec3(.55,.50,.43),vPt.z*.45*smoothstep(.3,.7,sin(x*44.))*smoothstep(.15,.35,a)*(1.-smoothstep(.3,1.,fwidth(x)*44.))*(under?1.:.45)); }
+    c*=.92+.16*fract(sd01*17.3); c=mix(c,c*.42,vX.w); gIr=min(vPt.w,1.); gEye=step(1.5,vPt.w); diffuseColor.rgb=c; }`;
+const SHEEN = `
+  { vec3 V=normalize(vHz),N=normalize((vec4(normal,0.)*viewMatrix).xyz),H=normalize(uSun-V); float nv=max(0.,dot(N,-V)),fr=pow(1.-nv,4.),nh=max(0.,dot(N,H));
+    if(gEye>.5) outgoingLight=vec3(.012)+uGlow*pow(nh,260.)*5.+around(reflect(V,N))*(.05+.5*fr);
+    else { gIr*=.18+.82*smoothstep(26.,5.,length(vHz)); vec3 ir=mix(vec3(.030,.120,.085),vec3(.075,.050,.095),smoothstep(.30,.95,nh*.6+(1.-nv)*.7)); ir=mix(ir,vec3(.045,.085,.150),smoothstep(.5,.9,fract(vX.z*3.+nv*.8))*.30); outgoingLight+=gIr*ir*(pow(nh,9.)*1.5*gSun+.08*around(reflect(V,N)))+uGlow*pow(nh,30.)*(.05+gIr*.16)*gSun+around(reflect(V,N))*fr*.10;
+      if(vX.x>2.5){ float tr=pow(max(dot(V,uSun),0.),2.); vec3 lit=diffuseColor.rgb*uGlow*gSun; outgoingLight+=lit*mix(vec3(1.),vec3(1.,.93,.84),.5)*(max(0.,-dot(N,uSun))*.55+tr*.7)*.75; } } }`;
 
-  draw(speed) {
-    const M = this.mesh.instanceMatrix.array, K = this.mesh.instanceColor.array, F = this.flap.array, t = this.t, L = this.lead, q = this.q; let k = 0;
-    const put = (x, y, s, yaw, pit, rol, z, r, g, b, fl, tk) => {
-      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), cr = Math.cos(rol), sr = Math.sin(rol), o = k * 16;
-      // R = Ry * Rx * Rz
-      M[o] = (cy * cr + sy * sp * sr) * z; M[o + 1] = cp * sr * z; M[o + 2] = (-sy * cr + cy * sp * sr) * z; M[o + 3] = 0;
-      M[o + 4] = (-cy * sr + sy * sp * cr) * z; M[o + 5] = cp * cr * z; M[o + 6] = (sy * sr + cy * sp * cr) * z; M[o + 7] = 0;
-      M[o + 8] = sy * cp * z; M[o + 9] = -sp * z; M[o + 10] = cy * cp * z; M[o + 11] = 0; M[o + 12] = x; M[o + 13] = y; M[o + 14] = -s; M[o + 15] = 1;
-      K[k * 3] = r; K[k * 3 + 1] = g; K[k * 3 + 2] = b; F[k * 2] = fl; F[k * 2 + 1] = tk; k++;
-    };
-    if (this.showLead !== false) put(L.x, L.y, L.s, cl(-L.vx * 0.016, -0.7, 0.7), cl(L.vy * 0.018, -0.6, 0.6) + 0.34, cl(-L.vx * 0.028, -1, 1), 1.85, 1.14, 1.12, 1.06, Math.sin(t * (10 + L.vy * 0.2)) * 0.62 * (1 - q * 0.8) + 0.12, q);
-    const z0 = this.scale, wd = this.word, dark = 0.70 * sm(16, 220, this.ns) * (1 - wd * 0.7), w0 = this.wildC;   // the more they are, the more they are one thing
-    for (let i = 0; i < this.n; i++) {
-      const id = this.id[i], r1 = R1[id], r2 = R2[id], c = i * 3, vx = this.vx[i], vy = this.vy[i], al = this.wv[i], gl = cl(0.55 + vy * 0.05, 0.2, 1);
-      const gd = cl(0.65 + 1.5 * Math.sin(t * (0.9 + r2 * 0.7) + r1 * 30) + Math.abs(al), 0.10, 1), fl = Math.sin(t * (19 + r1 * 5) + r2 * 40) * (1.25 * gl * gd) * (1 - q * 0.8) + 0.14;
-      const j = this.j[i], pop = j < 1 ? 1 + 0.5 * (1 - j) : 1, wob = Math.sin(t * (0.9 + r2) + r1 * 50) * (0.24 - q * 0.16), lean = wd * (r1 - 0.5) * 0.7, dk = dark * (0.75 + 0.35 * r2), jj = 1 - j * j, sh = 0.85 + 0.3 * r1, cc = (o, d) => { const b = this.c[c + o] * sh; return (b + (d - b) * dk) * (1 - jj) + w0[o] * jj; };
-      put(this.x[i], this.y[i], this.s[i], -Math.atan2(vx, Math.max(8, this.vs[i])) * 1.15 + wob * 0.4 + lean, Math.atan2(vy, Math.max(8, this.vs[i])) * 0.9 + 0.27 * (1 - q * 0.6) + wd * 0.64 + Math.abs(al) * 0.35, cl(this.rl[i] + al * 1.1, -1.5, 1.5) * (1 - wd * 0.7) + wob, (1.24 + r1 * 0.22) * z0 * pop * (1 - wd * 0.30), cc(0, 0.030), cc(1, 0.034), cc(2, 0.046), fl, Math.max(q * (1 - wd), wd * 0.24));
-    }
-    for (const h of this.hawks) put(h.x, h.y, h.s, h.yaw, h.pit, h.rol, h.k, 0.062, 0.066, 0.078, h.flap, h.tuck);
-    for (const b of this.wild) {
-      if (b.s > L.s + 185 || k >= DRAW - 310) continue; const e = cl((L.s + 185 - b.s) / 40, 0, 1);
-      const w = this.wildC; put(b.x, b.y + Math.sin(t * 2.4 + b.p) * 0.25, b.s, 0, 0.12, Math.sin(t * 1.3 + b.p) * 0.12, 1.22 * e, w[0], w[1], w[2], Math.sin(t * 15 + b.p * 3) * 0.62 * cl(0.7 + Math.sin(t * 1.4 + b.p), 0.15, 1) + 0.12, 0);
-    }
-    for (const b of this.loose) { if (k >= DRAW) break; const e = Math.min(1, (b.life - b.t) * 4) * cl(1.9 - (L.s - b.s) * 0.105, 0, 1); put(b.x, b.y, b.s, cl(-b.vx * 0.05, -1.3, 1.3), cl(b.vy * 0.03, -0.5, 0.5) + 0.35, b.g ? Math.sin(b.a) * 0.7 : 0, 1.24 * Math.max(0.42, z0) * b.k * e, b.c[0], b.c[1], b.c[2], Math.sin(t * 19 + b.a) * 0.75, 0); }
-    this.mesh.count = k; this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor.needsUpdate = true; this.flap.needsUpdate = true;
-  }
+const mats = {};
+function material(id) {
+  if (mats[id]) return mats[id]; const sp = SPECIES[id], u = new T.Color(sp.under[0]);
+  const own = { uSh: { value: new T.Vector3(...sp.shoulder) }, uW: { value: new T.Vector4(sp.arm, sp.hand, sp.tail.wide, id === 'gull' || id === 'beeeater' ? 0.6 : 0.15) }, uB: { value: new T.Vector4(sp.amp, sp.size > 1 ? 0.30 : 0.46, 1, sp.size > 1 ? 0.8 : 1) }, uUnder: { value: new T.Vector4(u.r, u.g, u.b, sp.under[1]) } };
+  const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); m.fog = false; m.customProgramCacheKey = () => 'bird';
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, share({}), own);
+    s.vertexShader = 'uniform float uTime; varying vec3 vHz; varying vec2 vWp; varying vec4 vPt; varying vec2 vU; varying vec4 vX;\n' + POSE + '\n' + s.vertexShader
+      .replace('#include <beginnormal_vertex>', `vec3 bp=position,objectNormal=normal; float ny0=normal.y; pose(bp,objectNormal); objectNormal=qrot(iQ,objectNormal);`)
+      .replace('#include <begin_vertex>', `vec3 transformed=birdAt(bp).xyz; vPt=aP; vU=uv; vX=vec4(aK.x,ny0,iM.z,iM.y);`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vHz=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz; vWp=transformed.xz+mod(modelMatrix[3].xz,4096.);`);
+    s.fragmentShader = 'varying vec3 vHz; varying vec2 vWp; float gSun=1.;\n' + AIR + FEATHERS + '\n' + s.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + PLUMAGE)
+      .replace('#include <normal_fragment_maps>', `if(gBu!=vec2(0.)){ vec3 up=abs(normal.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.); vec3 tx=normalize(cross(up,normal)),ty=cross(normal,tx); normal=normalize(normal+tx*gBu.x+ty*gBu.y); }`)
+      .replace('#include <lights_fragment_begin>', 'gSun=cloudShade(vWp);\n' + SUNLIT)
+      .replace('#include <opaque_fragment>', SHEEN + '\noutgoingLight=air(outgoingLight,vHz);\n#include <opaque_fragment>');
+  };
+  const depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); depth.customProgramCacheKey = () => 'birdshade';
+  depth.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uSh: own.uSh, uW: own.uW, uB: own.uB }); s.vertexShader = POSE + '\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 bp=position,bn=normal; pose(bp,bn); vec3 transformed=birdAt(bp).xyz;'); };
+  return (mats[id] = { m, depth });
 }
 
-// lettering, sampled into points that birds can perch on
-const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
-export function lettering(text, n, width, font = "600 200px 'Jost', 'Futura', 'Century Gothic', sans-serif") {
-  cx.font = font; const w = Math.ceil(cx.measureText(text).width) + 20; cv.width = w; cv.height = 260; cx.font = font; cx.textBaseline = 'middle'; cx.fillStyle = '#fff'; cx.fillText(text, 10, 135);
-  const d = cx.getImageData(0, 0, w, 260).data; let area = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) area++;
-  let g = Math.sqrt(area / n), best = [];
-  for (let pass = 0; pass < 7; pass++) { // settle the grid until the count fits
-    const pts = []; let row = 0; for (let y = g / 2; y < 260; y += g, row++) for (let x = g / 2 + (row % 2) * g / 2; x < w; x += g) if (d[((y | 0) * w + (x | 0)) * 4 + 3] > 128) pts.push(x, y);
-    best = pts; const m = pts.length / 2; if (Math.abs(m - n) / n < 0.02) break; g *= Math.sqrt(m / n);
-  }
-  const k = width / w, out = new Float32Array(best.length); for (let i = 0; i < best.length; i += 2) { out[i] = (best[i] - w / 2) * k; out[i + 1] = (130 - best[i + 1]) * k; } out.gap = g * k; return out;
+const shapes = {};
+function shape(id, lod) {
+  return (shapes[id + lod] ??= (() => { const { V, I } = birdMesh(SPECIES[id], lod), f = (a, k) => new T.Float32BufferAttribute(a, k); return { position: f(V.position, 3), normal: f(V.normal, 3), color: f(V.color, 3), aK: f(V.aK, 4), aF: f(V.aF, 4), aP: f(V.aP, 4), uv: f(V.uv, 2), index: V.position.length / 3 > 65535 ? new T.Uint32BufferAttribute(I, 1) : new T.Uint16BufferAttribute(I, 1) }; })());
 }
+
+// a buffer of birds of one kind at one level of detail
+class Batch {
+  constructor(scene, id, lod, cap) {
+    const s = shape(id, lod), g = new T.InstancedBufferGeometry(); for (const k in s) k === 'index' ? g.setIndex(s[k]) : g.setAttribute(k, s[k]);
+    this.cap = cap; this.n = 0; this.a = new Float32Array(cap * 16); this.b = new T.InstancedInterleavedBuffer(this.a, 16); this.b.setUsage(T.DynamicDrawUsage);
+    ['iP', 'iQ', 'iF', 'iM'].forEach((k, i) => g.setAttribute(k, new T.InterleavedBufferAttribute(this.b, 4, i * 4))); g.instanceCount = 0;
+    const { m, depth } = material(id); this.mesh = new T.Mesh(g, m); this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = lod < 2; this.g = g; this.mesh.visible = false; scene.add(this.mesh);
+  }
+  end(o) { this.g.instanceCount = this.n; this.mesh.visible = this.n > 0; if (this.n) { this.b.clearUpdateRanges(); this.b.addUpdateRange(0, this.n * 16); this.b.needsUpdate = true; this.mesh.position.copy(o); } }
+}
+// everything with wings goes through here once a frame
+export class Aviary {
+  constructor(scene) { this.scene = scene; this.b = {}; this.o = new T.Vector3(); this.cam = new T.Vector3(); this.near = 9; this.mid = 40; }
+  begin(cam, near = 9, mid = 40) { this.cam.copy(cam); this.near = near; this.mid = mid; this.o.set(Math.round(cam.x / 512) * 512, 0, Math.round(cam.z / 512) * 512); for (const k in this.b) this.b[k].n = 0; }
+  // size in metres of body; q is the bird's heading as a quaternion
+  put(id, x, y, z, size, qx, qy, qz, qw, phase, amp, shut, spread, turn, dark, seed, pitch) {
+    const dx = x - this.cam.x, dy = y - this.cam.y, dz = z - this.cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) / size, lod = d < this.near ? 0 : d < this.mid ? 1 : 2, k = id + lod;
+    let b = this.b[k]; if (!b) b = this.b[k] = new Batch(this.scene, id, lod, lod === 0 ? 128 : id === 'starling' ? 4096 : 1024); if (b.n >= b.cap) return; const a = b.a, i = b.n++ * 16;
+    a[i] = x - this.o.x; a[i + 1] = y; a[i + 2] = z - this.o.z; a[i + 3] = size; a[i + 4] = qx; a[i + 5] = qy; a[i + 6] = qz; a[i + 7] = qw; a[i + 8] = phase; a[i + 9] = amp; a[i + 10] = shut; a[i + 11] = spread; a[i + 12] = turn; a[i + 13] = dark; a[i + 14] = seed; a[i + 15] = pitch;
+  }
+  end() { for (const k in this.b) this.b[k].end(this.o); }
+}
+export { SPECIES };

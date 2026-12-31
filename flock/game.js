@@ -1,251 +1,194 @@
-import { T, U, SUN, bend, rgb } from './kit.js';
-import { Flock, lettering } from './birds.js';
-import { World, LANDS, X, YMIN, YMAX, layout, airship, home, dart, wall, falcon, cage } from './world.js';
+// Flock. Fly anywhere, gather every bird you meet.
+import { T, U, SUN } from './kit.js';
+import { land, places, at, ih, NAMES } from './land.js';
+import { Ground, Jobs } from './ground.js';
+import { Sky } from './sky.js';
+import { Flora } from './flora.js';
+import { Town } from './town.js';
+import { Aviary } from './birds.js';
+import { Flock, KINDS, SP, put } from './flight.js';
+import { Life, NAMED } from './life.js';
+import { Fx } from './fx.js';
+import { Fauna } from './fauna.js';
 import { Sound } from './audio.js';
 
-const $ = (id) => document.getElementById(id), root = document.documentElement;
-const cl = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id), root = document.documentElement, view = $('view'), PI = Math.PI;
+const cl = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, ease = (r, dt) => 1 - Math.exp(-r * dt), rnd = (a, b) => a + (b - a) * Math.random(), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = touch || Math.min(innerWidth, innerHeight) < 600;
 const store = { get: (k) => { try { return +localStorage.getItem('flock-' + k) || 0; } catch { return 0; } }, set: (k, v) => { try { localStorage.setItem('flock-' + k, v); } catch {} } };
-const FULL = 1200;                               // the sky is only so big
 
-/* ---------- stage */
-let renderer;
-try { renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { root.classList.add('nogl'); throw e; }
-renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.06; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
-const scene = new T.Scene(), cam = new T.PerspectiveCamera(54, 1, 0.5, 520);
-const hemi = new T.HemisphereLight('#fff', '#fff', 1.75), sun = new T.DirectionalLight('#fff', 4.6);
-sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 34, bottom: -34, near: 1, far: 230 }); sun.shadow.bias = -0.0009; sun.shadow.normalBias = 0.09;
-scene.add(hemi, sun, sun.target);
-const flock = new Flock(scene), world = new World(scene, flock); world.hemi = hemi; world.sun = sun;
-const sound = new Sound();
+/* ---------- the stage */
+let renderer; try { renderer = new T.WebGLRenderer({ canvas: view, antialias: true, powerPreference: 'high-performance' }); } catch { root.classList.add('nogl'); throw new Error('no WebGL'); }
+renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.06; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(62, 1, 0.25, 6000), sky = new Sky(scene); let ground, flora, town;
+const jobs = new Jobs({ tile: (d) => ground.take(d), cell: (d) => flora.cell(d), turf: (d) => flora.patch(d) }, small ? 2 : 3);
+ground = new Ground(scene, renderer, jobs, { reach: small ? 2400 : 3400 }); flora = new Flora(scene, renderer, jobs, small ? { reach: 760, mid: 44, far: 120, turf: 50, px: 256 } : {}); town = new Town(scene);
+const av = new Aviary(scene), flock = new Flock(small ? 1100 : 2600), life = new Life(small ? 1300 : 2300), fx = new Fx(scene), fauna = new Fauna(scene, { few: small }), sound = new Sound();
+let gates = []; const cellAt = new Map(), ck = (i, j) => (i + 40000) * 80001 + j; let fresh = false;
+flora.onCell = (c) => { town.solid(c); cellAt.set(ck(c.i, c.j), c); c.gate = []; for (let i = 0; i < c.gates.length; i += 5) c.gate.push({ x: c.gates[i], y: c.gates[i + 1], z: c.gates[i + 2], r: c.gates[i + 3], a: c.gates[i + 4], was: 0 }); fresh = true; };
+flora.offCell = (c) => { cellAt.delete(ck(c.i, c.j)); fresh = true; };
 
-/* ---------- loose bits: feathers, sparks, spray, streaks of air */
-class Bits {
-  constructor(n) {
-    this.n = n; this.a = Array.from({ length: n }, () => ({ t: 9, life: 1 })); this.k = 0;
-    this.mesh = new T.InstancedMesh(new T.CircleGeometry(0.5, 6), bend(new T.MeshBasicMaterial({ side: T.DoubleSide })), n); this.mesh.frustumCulled = false; this.mesh.setColorAt(0, new T.Color()); scene.add(this.mesh); this.d = new T.Object3D(); this.c = new T.Color();
-  }
-  add(x, y, s, vx, vy, vs, color, size = 0.35, life = 0.9, g = 14, kind = 0) { const b = this.a[(this.k = (this.k + 1) % this.n)]; Object.assign(b, { x, y, s, vx, vy, vs, size, life, g, t: 0, kind, r: Math.random() * 6, w: (Math.random() - 0.5) * 14 }); this.c.set(color).toArray(this.mesh.instanceColor.array, this.k * 3); this.mesh.instanceColor.needsUpdate = true; }
-  burst(x, y, s, n, colors, pow = 14, size = 0.45, vs = 0) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, e = Math.random() * 2 - 1, r = Math.sqrt(1 - e * e) * pow * (0.4 + Math.random() * 0.8); this.add(x, y, s, Math.cos(a) * r, Math.sin(a) * r + 4, e * pow + vs, colors[(Math.random() * colors.length) | 0], size * (0.6 + Math.random() * 0.8), 0.7 + Math.random() * 0.9); } }
-  update(dt) {
-    const d = this.d; for (let i = 0; i < this.n; i++) {
-      const b = this.a[i]; b.t += dt; if (b.t > b.life) { d.scale.setScalar(0); d.position.set(0, -50, 0); } else {
-        b.vx *= 1 - dt * 1.4; b.vs *= 1 - dt * 0.6; b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.s += b.vs * dt; const k = Math.min(1, (b.life - b.t) * 4);
-        d.position.set(b.x, b.y, -b.s); if (b.kind === 1) { d.rotation.set(-Math.PI / 2, 0, 0); d.scale.set(0.022, 9 * k, 1); } else { d.rotation.set(b.r + b.w * b.t, b.r * 2 + b.w * b.t * 0.7, b.r); d.scale.set(b.size * k * 0.30, b.size * k * 1.15, 1); }
-      } d.updateMatrix(); d.matrix.toArray(this.mesh.instanceMatrix.array, i * 16);
-    } this.mesh.instanceMatrix.needsUpdate = true;
-  }
-}
-const bits = new Bits(420), GOLD = ['#f3d394', '#d8a24a', '#fff4dc'], DOWN = ['#f4eee2', '#d9d3c6', '#8d929b'];
+const G = (window.G_ = { state: 'title', paused: false, hold: false, sx: 0, sy: 0, mx: 0, my: 0, t: 0, flow: 0, storm: 0, need: 1, combo: 0, comboT: 0, kinds: store.get('kinds'), best: store.get('best'), peak: 0, flown: 0, land: 0, flock, manual: false, fov: 62, back: 9, skim: 0, landT: 0, shake: 0, slow: 1, f: 0, odd: false, told: new Set() });
+const L = flock.lead, P = new T.Vector3(), Q = new T.Vector3(), camP = new T.Vector3(), camL = new T.Vector3();
 
-// the leader's scarf, so you can always find yourself
-const SC = 16, scarfG = new T.BufferGeometry(); scarfG.setAttribute('position', new T.BufferAttribute(new Float32Array(SC * 6), 3)); { const ix = []; for (let i = 0; i < SC - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); scarfG.setIndex(ix); }
-const scarf = new T.Mesh(scarfG, bend(new T.MeshBasicMaterial({ color: '#b8202e', side: T.DoubleSide }))); scarf.frustumCulled = false; scene.add(scarf);
-function drawScarf() {
-  const p = scarfG.attributes.position.array, L = flock.lead; for (let i = 0; i < SC; i++) { const o = 0.7 + i * 0.36, h = o * 2, k = h | 0, f = h - k, x = lerp(flock.hx[k], flock.hx[k + 1], f), y = lerp(flock.hy[k], flock.hy[k + 1], f) + 0.10 + Math.sin(flock.t * 16 - i * 0.8) * 0.05 * i * 0.5, w = 0.075 * (1 - i / SC * 0.7); p.set([x + Math.sin(flock.t * 13 - i) * 0.02 * i, y + w, -(L.s - o), x + Math.sin(flock.t * 13 - i) * 0.02 * i, y - w, -(L.s - o)], i * 6); }
-  scarfG.attributes.position.needsUpdate = true;
-}
+/* ---------- solid things */
+let last = null, lk = NaN;
+function boxesAt(x, z) { const i = Math.floor(x / 128), j = Math.floor(z / 128), k = ck(i, j); if (k !== lk) { lk = k; last = cellAt.get(k) || null; } if (!last || !last.solid || !last.solid.size) return null; return last.solid.get((Math.floor((z - last.z) / 16) + 8) * 32 + Math.floor((x - last.x) / 16) + 8) || null; }
+// slide a bird out of a wall by the nearest way
+function wall(b, i) { const x = b.x[i], z = b.z[i], q = boxesAt(x, z); if (!q) return; const y = b.y[i]; for (const o of q) { if (y > o[1] + o[4] + 0.6 || y < o[1] - 0.8) continue; const dx = x - o[0], dz = z - o[2], u = dx * o[6] - dz * o[7], v = dx * o[7] + dz * o[6], a = o[3] + 0.7 - Math.abs(u), c = o[5] + 0.7 - Math.abs(v); if (a < 0 || c < 0) continue; const up = o[1] + o[4] + 0.6 - y; if (up < Math.min(a, c) && up < 3) { b.y[i] += up; if (b.vy[i] < 0) b.vy[i] = 1; } else if (o[8] && y < o[1] + 0.5) { b.y[i] = o[1] - 0.8; if (b.vy[i] > 0) b.vy[i] = -1; } else { let nx, nz; if (a < c) { const s = Math.sign(u) || 1; nx = s * o[6]; nz = -s * o[7]; b.x[i] += nx * a; b.z[i] += nz * a; } else { const s = Math.sign(v) || 1; nx = s * o[7]; nz = s * o[6]; b.x[i] += nx * c; b.z[i] += nz * c; } const d = b.vx[i] * nx + b.vz[i] * nz; if (d < 0) { b.vx[i] -= nx * d * 1.3; b.vz[i] -= nz * d * 1.3; } } return; } }
+const inside = (x, y, z, m) => { const q = boxesAt(x, z); if (q) for (const o of q) { if (y > o[1] + o[4] + m || y < o[1] - m) continue; const dx = x - o[0], dz = z - o[2]; if (Math.abs(dx * o[6] - dz * o[7]) < o[3] + m && Math.abs(dx * o[7] + dz * o[6]) < o[5] + m) return o; } return null; };
 
-/* ---------- the run */
-const G = {
-  flock, world, lead: flock.lead, state: 'title', t: 0, scale: 1, shake: 0, freed: 0, best: store.get('best'), bestFlock: 0, count: 0, lap: 0, order: [0, 1, 2, 3, 4], k: 0, land: 0, s0: 0, end: 1e9,
-  hold: false, aim: [0, 0], speed: 14, combo: 0, comboT: 0, gain: 0, gainT: 0, loss: 0, lossT: 0, rnd: Math.random, peak: 0,
-  sfx: (n, ...a) => sound.sfx(n, ...a),
-  warn(t) { sound.sfx('warn'); },
-  splash(x, s) { for (let i = 0; i < 16; i++) bits.add(x + (Math.random() - 0.5) * 5, 0.4, s + (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 12, 8 + Math.random() * 14, 0, i % 3 ? '#f2f6f6' : '#a9c4ca', 0.5, 0.9, 26); if (Math.abs(s - flock.lead.s) < 70) sound.sfx('splash'); },
-  hoop(t) { G.chain = (G.chain || 0) + 1; join(5 + 2 * Math.min(5, G.chain), t.x, t.y, t.s, true); sound.sfx('hoop', G.chain); bits.burst(t.x, t.y, t.s, 16, GOLD, 9, 0.32, 24); },
+/* ---------- words on the screen */
+const queue = []; let qT = 0; function big(html, cls = 'big', ms = 2300) { if (queue.length < 4) queue.push([html, cls, ms]); }
+function say(html, cls = '', ms = 1100) { const d = document.createElement('div'); d.className = 'say ink ' + cls; d.innerHTML = html; $('says').append(d); setTimeout(() => d.remove(), ms); return d; }
+let hintT = 0; function hint(text, s = 4) { $('hint').textContent = text; $('hint').classList.add('on'); hintT = s; }
+const nice = (n) => Math.round(n).toLocaleString('en-US');
+const STEPS = [[25, 'A handful'], [50, 'A flock'], [100, 'A hundred birds'], [250, 'A cloud of birds'], [500, 'A murmuration'], [1000, 'A thousand birds'], [2000, 'Two thousand'], [3500, 'The sky is yours'], [5000, 'Five thousand birds'], [10000, 'Ten thousand birds']];
+
+/* ---------- what happens */
+let run = 0, runT = 0, runEl = null;
+life.on = (e, a, g, x, y, z) => {
+  if (e === 'join') { G.combo++; G.comboT = 1.6; run++; runT = 0.9; feed(0.30 / Math.max(26, 14 + flock.count * 0.22)); sound.sfx('join', G.combo); if (!(G.kinds >> a & 1)) { G.kinds |= 1 << a; const n = bits(G.kinds); $('kinds').textContent = n; big(`${cap(NAMED[a])}<small>${n === 8 ? 'You have flown with all eight kinds' : `kind ${n} of 8`}</small>`, 'big kind', 2300); sound.sfx('new'); } }
+  else if (e === 'stolen') { G.down = 0.5; sound.sfx('lost'); if (!G.told.has('eat')) { G.told.add('eat'); hint('A bigger flock will draw your birds away. Pull clear, or dart straight through it.', 6); } }
+  else if (e === 'hawk') { if (!G.told.has('hawk')) { G.told.add('hawk'); hint(touch ? 'Falcon above. Hold Dart as it dives.' : 'Falcon above. Hold to dart as it dives.', 6.5); } }
+  else if (e === 'cry') sound.sfx('cry'); else if (e === 'stoop') { sound.sfx('stoop'); G.warn = 1.6; }
+  else if (e === 'missed') { feed(0.22); say('Missed!', 'clean'); sound.sfx('clean', 4); flock.ripple(a.x, a.y, a.z, 1); }
+  else if (e === 'struck') { const n = Math.min(90, Math.round(flock.n * rnd(0.10, 0.15))); if (n > 1) { const d = Array.from({ length: flock.n }, (_, i) => [(flock.x[i] - a.x) ** 2 + (flock.y[i] - a.y) ** 2 + (flock.z[i] - a.z) ** 2, i]).sort((p, q) => p[0] - q[0]).slice(0, n).map((q) => q[1]); life.splinter(flock, d, a.x, a.y, a.z); for (let i = 0; i < 16; i++) fx.put(5, a.x + rnd(-1, 1), a.y + rnd(-1, 1), a.z + rnd(-1, 1), a.vx * 0.2 + rnd(-5, 5), rnd(-1, 5), a.vz * 0.2 + rnd(-5, 5), rnd(2, 4), rnd(0.12, 0.22), 0.95, 0.26, 0.24, 0.24); say(`${n} scattered`, 'minus'); sound.sfx('bonk'); G.shake = 0.5; G.flow *= 0.6; G.down = 0.8; if (!G.told.has('back')) { G.told.add('back'); hint('They are still nearby. Swing round and gather them again.', 5); } } }
 };
-const colorsNow = () => LANDS[G.land].birds;
+fauna.on = (e) => { if (e === 'dolphins') { big('Dolphins'); feed(0.12); sound.sfx('new'); } else feed(0.02); };
+flock.onBloom = (k) => { sound.sfx('spread'); if (!calm) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; fx.put(4, L.x + Math.cos(a) * 3 * Math.cos(L.yaw), L.y + Math.sin(a) * 3, L.z - Math.cos(a) * 3 * Math.sin(L.yaw), L.vx * 0.9 + Math.cos(a) * 14 * Math.cos(L.yaw), L.vy + Math.sin(a) * 14, L.vz * 0.9 - Math.cos(a) * 14 * Math.sin(L.yaw), 0.5, 0.02, 0.22 * k, Math.cos(a) * Math.cos(L.yaw), Math.sin(a), -Math.cos(a) * Math.sin(L.yaw), 1.2); } };
+const bits = (n) => { let c = 0; for (; n; n >>= 1) c += n & 1; return c; }, cap = (s) => s[0].toUpperCase() + s.slice(1);
+function feed(v) { if (G.storm > 0 || G.t - G.play0 < 12) return; G.flow = Math.min(1, G.flow + v / G.need); if (G.flow >= 1) storm(); }
+function storm() { G.storm = 15; G.flow = 1; G.need *= 1.22; life.pull = 15; for (let i = 0; i < 7; i++) { const a = L.yaw + (i / 7) * PI * 2 + rnd(-0.3, 0.3); const keep = L.yaw; L.yaw = a; life.spawn(L, 130 + ((i * 3) % 7) * 32, i % 2 ? 'cloud' : null); L.yaw = keep; } queue.length = 0; big('They come from everywhere'); sound.sfx('storm'); }
 
-function join(n, x, y, s, pop, spread = 1.5) { // n new birds, from a spot
-  const cs = colorsNow(); let k = 0; for (let i = 0; i < n; i++) { if (flock.n < FULL) flock.add(x + (Math.random() - 0.5) * spread, y + (Math.random() - 0.5) * spread, s + (Math.random() - 0.5) * spread, cs[i % cs.length], true); k++; }
-  G.freed += k; if (pop) { G.gain += k; G.gainT = 0.35; }
+/* ---------- flying */
+function fly(dt) {
+  const q = flock.q, big = Math.min(1, flock.count / 2200), S = G.storm > 0 ? 1.16 : 1; G.sx += (G.mx - G.sx) * ease(9, dt); G.sy += (G.my - G.sy) * ease(7, dt);
+  const most = lerp(1.32, 0.86, q) * (1 - 0.22 * big) * cl(34 / L.v, 0.62, 1.25); L.yr = (L.yr || 0) + (-G.sx * most - (L.yr || 0)) * ease(5.5, dt); L.yaw += L.yr * dt;
+  let want = G.sy * (G.sy > 0 ? 0.88 : 1.12); const cv = Math.cos(L.yaw), sv = Math.sin(L.yaw);
+  // read the ground ahead and lift over it
+  let g0 = Math.max(0, land(L.x, L.z)), need = -9; G.g0 = g0; for (const t of [0.28, 0.6, 1.0, 1.5]) { const d = L.v * t * 0.9, g = Math.max(0, land(L.x - sv * d, L.z - cv * d)) + 1.5; need = Math.max(need, Math.atan2(g - L.y, d)); } if (want < need) want = need; const soft = L.y - 235 - g0 * 0.4; if (soft > 0) want = Math.min(want, 0.5 - soft * 0.02);
+  L.pitch += (want - L.pitch) * ease(want === need ? 9 : 3.6, dt); L.roll += (cl(-L.yr * L.v / 21, -1.2, 1.2) - L.roll) * ease(6, dt);
+  const cruise = lerp(26, 41, q) * S, sp = Math.sin(L.pitch); L.v += ((cruise - L.v) * (L.v > cruise ? 0.42 : 1.1) - sp * (sp > 0 ? 11 : 25)) * dt; L.v = cl(L.v, 15, 78); const cp = Math.cos(L.pitch); L.vx = -sv * cp * L.v; L.vy = sp * L.v; L.vz = -cv * cp * L.v; L.x += L.vx * dt; L.y += L.vy * dt; L.z += L.vz * dt; if (L.y < g0 + 1.0) L.y = g0 + 1.0; G.flown += L.v * dt;
+  // walls: turn along them, never stop
+  for (const t of [0.55, 0.3, 0.1]) { const o = inside(L.x + L.vx * t, L.y + L.vy * t, L.z + L.vz * t, 2.2); if (o) { const dx = L.x - o[0], dz = L.z - o[2], a = Math.atan2(-dx, -dz), side = Math.sign(wrap(L.yaw - Math.atan2(o[0] - L.x, o[2] - L.z) - PI)) || 1; L.yaw += side * dt * (2.6 - t * 2.2); void a; break; } }
+  for (const b of fauna.balloons) { const dx = L.x - b.x, dy = (L.y - b.y) * 0.8, dz = L.z - b.z, d = Math.hypot(dx, dy, dz), r = b.r + 1.5; if (d < r) { L.x += dx / d * (r - d); L.y += dy / d * (r - d); L.z += dz / d * (r - d); } }
+  { const o = inside(L.x, L.y, L.z, 1.2); if (o) { const f = { x: [L.x], y: [L.y], z: [L.z], vx: [L.vx], vy: [L.vy], vz: [L.vz] }; wall(f, 0); L.x = f.x[0]; L.y = f.y[0]; L.z = f.z[0]; if (!G.bonk || G.t - G.bonk > 0.8) { G.bonk = G.t; if (L.v > 24) { sound.sfx('bonk'); flock.ripple(L.x, L.y, L.z, 1.2); G.shake = 0.25; G.flow *= 0.85; } } L.v *= 1 - dt * 1.4; } }
+  thrills(dt, g0);
 }
-function say(html, cls = '', ms = 1500) { if (/big|land|huge/.test(cls)) for (const o of $('says').querySelectorAll('.big,.land')) o.remove(); const e = document.createElement('div'); e.className = 'say ' + cls; e.innerHTML = html; $('says').append(e); setTimeout(() => e.remove(), ms); }
-let hintKey = ''; function hint(t) { if (t === hintKey) return; hintKey = t; const e = $('hint'); if (t) e.textContent = t; e.classList.toggle('on', !!t); }
-const buzz = (n) => { if (touch) navigator.vibrate?.(n); };
+// close to the ground, close to the trees, through the gaps, straight down
+function thrills(dt, g0) {
+  const clear = L.y - g0, over = land(L.x, L.z) < 0 ? 1 : 0, low = clear < 5.2 && L.v > 20; G.low = low; if (low) { G.skim += dt; feed(dt * 0.055); if (G.skim > 1.2 && Math.floor(G.skim * 1.6) !== Math.floor((G.skim - dt) * 1.6)) sound.sfx('skim', Math.floor(G.skim * 1.6) % 15 + 1); if (!calm) { const r = Math.random; if (over && r() < dt * 80) { const s = flock.wide * (r() - 0.5) * 1.6; fx.put(0, L.x + s * Math.cos(L.yaw) + rnd(-1, 1), 0.15, L.z - s * Math.sin(L.yaw) + rnd(-1, 1), L.vx * 0.35 + rnd(-2, 2), rnd(2, 6) * (1.2 - clear / 6), L.vz * 0.35 + rnd(-2, 2), rnd(0.5, 1.0), rnd(0.15, 0.4), 0.5); } if (over && r() < dt * 14) fx.put(1, L.x + rnd(-2, 2), 0.06, L.z + rnd(-2, 2), 0, 0, 0, rnd(1.6, 2.6), rnd(1.4, 2.8), 0.42); if (!over && r() < dt * 34) { const w = at.w, s = w[3] + w[4] > 0.5; s ? fx.put(3, L.x + rnd(-3, 3), g0 + 0.3, L.z + rnd(-3, 3), L.vx * 0.2, rnd(0.5, 2), L.vz * 0.2, rnd(0.8, 1.6), rnd(0.4, 0.9), 0.22, 0.8, 0.6, 0.42) : fx.put(2, L.x + rnd(-3, 3), g0 + 0.3, L.z + rnd(-3, 3), L.vx * 0.25 + rnd(-2, 2), rnd(1, 4), L.vz * 0.25 + rnd(-2, 2), rnd(1.2, 2.4), rnd(0.04, 0.075), 0.9, 0.24, 0.28, 0.08); } } } else G.skim = 0;
+  if (L.v > 50) { feed(dt * 0.05); G.dive = (G.dive || 0) + dt; } else { if (G.dive > 1.1 && G.pulled !== G.t && clear < 26) { say('Beautiful', 'clean'); feed(0.08); sound.sfx('clean', 3); } G.dive = 0; }
+  const c = cellAt.get(ck(Math.floor(L.x / 128), Math.floor(L.z / 128))); if (!c) return;
+  // brushing past trees
+  if (clear < 17) { const t = c.trees; let hit = 0; for (let i = 0; i < t.length; i += 8) { if (t[i + 5] > 8) continue; const dx = t[i] + c.x - L.x, dz = t[i + 2] + c.z - L.z, d = dx * dx + dz * dz; if (d < 20 && L.y < t[i + 1] + 11 * t[i + 3] && t[i + 7] !== run0) { t[i + 7] = run0; hit++; if (!calm) for (let k = 0; k < 7; k++) fx.put(2, t[i] + c.x + rnd(-1.5, 1.5), L.y + rnd(-1.5, 1.5), t[i + 2] + c.z + rnd(-1.5, 1.5), L.vx * 0.25 + rnd(-3, 3), rnd(-1, 3), L.vz * 0.25 + rnd(-3, 3), rnd(1.5, 3), rnd(0.045, 0.085), 0.95, 0.15 + t[i + 6] * 0.22, 0.26, 0.06); } } if (hit) { feed(0.018 * hit); sound.sfx('leaves'); G.weave = (G.weave || 0) + hit; G.weaveT = 1.4; if (G.weave === 8) { say('Threading the trees', 'clean'); feed(0.08); sound.sfx('clean', 4); } } } G.weaveT = (G.weaveT || 0) - dt; if (G.weaveT < 0) G.weave = 0;
+  // under an arch
+  for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const e = cellAt.get(ck(c.i + i, c.j + j)); if (e) for (const g of e.gate) { const dx = L.x - g.x, dz = L.z - g.z, s = dx * Math.sin(g.a) + dz * Math.cos(g.a), u = dx * Math.cos(g.a) - dz * Math.sin(g.a); if (g.was * s < 0 && Math.abs(u) < g.r * 0.85 && Math.abs(s) < 6 && L.y < g.y + g.r * 0.55) { say('Threaded', 'clean'); feed(0.24); sound.sfx('clean', 5); flock.ripple(L.x, L.y, L.z, 0.8); } g.was = Math.abs(s) < 9 ? s : 0; } }
+  // beneath a bridge
+  const q = boxesAt(L.x, L.z); let br = false; if (q) for (const o of q) if (o[8] && L.y < o[1]) br = true; if (br && !G.under) { say('Under the bridge', 'clean'); feed(0.2); sound.sfx('clean', 5); } G.under = br;
+}
+const run0 = 1 + Math.random();
 
-function writeWord(text, width, n = flock.n, y = 10.5, d = -9) { flock.wx = 0; flock.wy = y; flock.wd = d; flock.write(lettering(text, n, width)); }
-const aspect = () => innerWidth / innerHeight;
+/* ---------- the camera: close when you are few, further back as you grow */
+const C = { yaw: 0, pitch: 0, roll: 0, back: 8, blend: 1, d: 1 };
+function shoot(dt) {
+  if (G.state === 'title') { const g = G.word; if (!g) return; const s = Math.sin(g.yaw), c = Math.cos(g.yaw), port = innerWidth / innerHeight, d = G.wd, sw = calm ? 0 : Math.sin(G.t * 0.13) * 5; camP.set(g.x + c * -d * -1 * 0 + (-c) * -1 * 0, 0, 0); const rx = c, rz = -s; camP.set(g.x - rx * -d + s * sw, g.y - 10, g.z - rz * -d + c * sw); P.set(g.x, g.y - (port < 1 ? 6 : 4.6), g.z); G.fov = 58; cam.position.copy(camP); camL.copy(P); aim(camL, 0); return; }
+  const W = flock.wide, q = flock.q, pull = 4.6 + W * 2.15 - q * W * 0.55, up = 0.9 + W * 0.42; C.back += (pull - C.back) * ease(1.6, dt); C.yaw += wrap(L.yaw - C.yaw) * ease(3.6, dt); C.pitch += (L.pitch * 0.80 - C.pitch) * ease(2.9, dt); C.roll += (L.roll * (calm ? 0 : 0.22) - C.roll) * ease(3, dt);
+  const fx_ = -Math.sin(C.yaw) * Math.cos(C.pitch), fy = Math.sin(C.pitch), fz = -Math.cos(C.yaw) * Math.cos(C.pitch), ahead = 5 + W * 0.8; P.set(L.x + fx_ * ahead, L.y + fy * ahead + 0.2, L.z + fz * ahead); Q.set(L.x - fx_ * C.back, L.y - fy * C.back + up, L.z - fz * C.back);
+  // keep it out of hills and houses
+  let k = 1; for (let i = 1; i <= 7; i++) { const f = i / 7, x = lerp(L.x, Q.x, f), y = lerp(L.y, Q.y, f), z = lerp(L.z, Q.z, f); if (inside(x, y, z, 1.7)) { k = Math.max(0.16, (i - 1) / 7); break; } } C.d += (k - C.d) * ease(k < C.d ? 14 : 2, dt); Q.set(lerp(L.x, Q.x, C.d), lerp(L.y, Q.y, C.d), lerp(L.z, Q.z, C.d)); Q.y = Math.max(Q.y, Math.max(0, land(Q.x, Q.z)) + 1.5);
+  if (C.blend < 1) { C.blend = Math.min(1, C.blend + dt / 2.6); const e = C.blend * C.blend * (3 - 2 * C.blend); C.ox += L.vx * dt * e; C.oy += 0; C.oz += L.vz * dt * e; camP.set(lerp(C.ox, Q.x, e), lerp(C.oy, Q.y, e), lerp(C.oz, Q.z, e)); C.lx += L.vx * dt; C.lz += L.vz * dt; camL.set(lerp(C.lx, P.x, e), lerp(C.ly, P.y, e), lerp(C.lz, P.z, e)); } else { camP.copy(Q); camL.copy(P); }
+  G.shake = Math.max(0, G.shake - dt); if (G.shake > 0 && !calm) { const s = G.shake * 0.5; camP.x += Math.sin(G.t * 71) * s; camP.y += Math.sin(G.t * 83) * s; }
+  G.fov += (cl(60 + (L.v - 26) * (calm ? 0.1 : 0.42), 58, 80) - G.fov) * ease(3, dt); cam.position.copy(camP); aim(camL, C.roll);
+}
+function aim(p, roll) { const f = G.fov * (innerWidth < innerHeight ? 1.22 : 1); if (Math.abs(cam.fov - f) > 0.02) { cam.fov = f; cam.updateProjectionMatrix(); } cam.up.set(0, 1, 0); cam.lookAt(p); if (roll) cam.rotateZ(roll); cam.updateMatrixWorld(); }
 
-function toTitle() {
-  world.clear(); world.setLand(0); world.mist(0); G.land = 0; G.state = 'title'; G.lap = 0; G.speed = 13; flock.lead.x = flock.lead.tx = 0; flock.lead.y = flock.lead.ty = 5; flock.reset(460, [...LANDS[0].birds, ...LANDS[1].birds]); flock.showLead = scarf.visible = true;
-  world.decorOn = true; world.decorS = -10; world.decorEnd = 1e9; titleWord(); flock.scale = flock.wordScale; flock.word = 1; for (let i = 0; i < flock.n; i++) { flock.x[i] = flock.tx[i]; flock.y[i] = flock.ty[i] + 12; flock.s[i] = 9; }
+/* ---------- step and draw */
+const near = { near: 9, mid: 40 };
+function step(dt) {
+  G.t += dt; U.time.value += dt;
+  if (G.state === 'play') { fly(dt); flock.eye = cam.position; flock.update(dt, G.hold, wall); } else if (G.word) { const g = G.word; L.x = g.x; L.y = g.y; L.z = g.z; L.vx = -Math.sin(g.yaw) * 11; L.vz = -Math.cos(g.yaw) * 11; L.yaw = g.yaw; flock.cx = g.x; flock.cy = g.y; flock.cz = g.z; }
+  life.update(dt, flock, G.state === 'play'); shoot(dt); tally(dt);
 }
-function titleWord() { const a = aspect(); writeWord('FLOCK', Math.min(27, 33 * a), 460, a < 0.8 ? 14 : 12.6, -8); }
+function tally(dt) {
+  qT -= dt; if (qT <= 0 && queue.length) { say(...queue.shift()); qT = 2.15; } G.comboT -= dt; if (G.comboT < 0) G.combo = 0; if (hintT > 0 && (hintT -= dt) <= 0) $('hint').classList.remove('on'); if (G.state !== 'play') return; const n = flock.count;
+  runT -= dt; if (run && runT <= 0) { say('+' + nice(run), run > 60 ? 'plus huge' : 'plus'); run = 0; }
+  if (G.storm > 0) { G.storm -= dt; G.flow = Math.max(0, G.storm / 15); if (!calm && Math.random() < dt * 26) fx.put(6, L.x + rnd(-24, 24) + L.vx * 0.8, L.y + rnd(-10, 12), L.z + rnd(-24, 24) + L.vz * 0.8, rnd(-1, 1), rnd(0, 1.5), rnd(-1, 1), rnd(1.4, 2.6), rnd(0.18, 0.4), 0.55); if (G.storm <= 0) { G.storm = 0; G.flow = 0; } }
+  if (n > G.peak) { for (const [k, t] of STEPS) if (G.peak < k && n >= k && k > G.from) { big(t); sound.sfx('mile'); } G.peak = n; if (n > G.best) { G.best = n; if (G.t - (G.saved || 0) > 2) { G.saved = G.t; store.set('best', n); } } }
+  if (!calm && L.v > 37 && Math.random() < dt * (L.v - 34) * 1.1) { const a = rnd(0, 6.28), r = rnd(3, 9) + flock.wide * 0.7, d = rnd(8, 34), c = Math.cos(L.yaw), s = Math.sin(L.yaw); fx.put(4, L.x + L.vx / L.v * d + Math.cos(a) * r * c, L.y + L.vy / L.v * d + Math.sin(a) * r, L.z + L.vz / L.v * d - Math.cos(a) * r * s, 0, 0, 0, rnd(0.3, 0.55), 0.016, cl((L.v - 34) / 60, 0.08, 0.38), L.vx / L.v, L.vy / L.v, L.vz / L.v, rnd(2, 5)); }
+  if ((G.saveT = (G.saveT || 0) + dt) > 5) { G.saveT = 0; store.set('now', n); }
+  // where are we
+  const w = places(L.x, L.z); let b = 0; for (let i = 1; i < 7; i++) if (w[i] > w[b]) b = i; if (b !== G.land && w[b] > 0.62) { G.land = b; if (!G.told.has('L' + b)) { G.told.add('L' + b); sound.sfx('land'); } }
+  // small sounds of life
+  if (Math.random() < dt * 0.6) { const g = life.groups[(Math.random() * life.groups.length) | 0]; if (g && g.d < 170) sound.sfx(g.kind === 5 || g.kind === 7 || g.kind === 6 ? 'honk' : g.kind === 4 ? 'gull' : 'call', cl(wrap(L.yaw - Math.atan2(L.x - g.x, L.z - g.z)) * -0.6, -0.9, 0.9)); }
+  tips(n);
+}
+function tips(n) { const T = G.told; if (!T.has('steer') && G.play0 && G.t - G.play0 > 0.9) { T.add('steer'); hint(touch ? 'Drag to steer. Up climbs, down dives.' : 'Steer with the mouse or the arrow keys. Up climbs, down dives.', 5.5); } else if (!T.has('gather') && T.has('steer') && G.t - G.play0 > 7.5) { T.add('gather'); hint('Fly through other birds and they will join you.', 4.5); } else if (!T.has('dart') && G.t - G.play0 > 19) { T.add('dart'); hint(touch ? 'Hold Dart to draw in tight and race. Let go and the flock bursts open.' : 'Hold the mouse button or Space to draw in tight and race. Let go and the flock bursts open.', 6); } else if (!T.has('flow') && G.t - G.play0 > 32) { T.add('flow'); hint('Dive, skim the ground, weave through trees. Fill the line and birds come from everywhere.', 6); } }
 
-function begin() { // the falcon strikes, and off you go
-  if (G.state === 'intro' || G.state === 'play') return; sound.start(); root.classList.add('playing'); root.classList.remove('over', 'paused'); G.paused = false;
-  if (G.state === 'over') { toTitle(); }
-  G.state = 'intro'; G.t = 0; G.freed = 0; G.peak = 0; G.homeN = 0; G.lands = 0; G.missed = 0; G.swipe = { x: 40, y: 15, s: flock.lead.s + 9, yaw: Math.PI / 2, pit: 0, rol: 0.3, k: 9, tuck: 0.25, flap: 0 }; flock.hawks.push(G.swipe); sound.sfx('cry', 1); hint('');
+let shown = -1, shownD = false; const marks = Array.from({ length: 9 }, () => { const d = document.createElement('div'); d.className = 'mark ink'; d.innerHTML = '<i></i><span></span>'; $('marks').append(d); return { d, s: d.lastChild, on: false, x: 0, t: '' }; });
+function hud(dt) {
+  const n = flock.count; if (n !== shown) { shown = n; $('n').textContent = nice(n); } G.down = Math.max(0, (G.down || 0) - dt); if (G.down > 0 !== shownD) { shownD = G.down > 0; $('count').classList.toggle('down', shownD); } $('flow').style.transform = `scaleX(${G.flow.toFixed(4)})`; root.classList.toggle('storm', G.storm > 0); G.warn = Math.max(0, (G.warn || 0) - dt); root.classList.toggle('warn', G.warn > 0);
+  // a quiet pointer to who is about: nearest first
+  const w = innerWidth, h = innerHeight, list = G.state === 'play' && G.t - G.play0 > 2 ? life.groups.filter((g) => g.n > 2 && g.d < (g.form === 'rival' ? 520 : 400) && g.d > 14).sort((a, b) => a.d - b.d).slice(0, 8) : []; let k = 0; if (G.state === 'play') for (const f of life.falcons) if (f.mode < 3) list.unshift({ x: f.x, y: f.y - 3.4, z: f.z, d: Math.hypot(f.x - L.x, f.z - L.z), form: 'falcon', n: 0 });
+  for (const g of list) { const m = marks[k]; P.set(g.x, g.y + (g.form === 'rival' ? Math.cbrt(g.n) + 3 : 5), g.z).project(cam); const front = P.z < 1; let x = (P.x * 0.5 + 0.5) * w, y = (-P.y * 0.5 + 0.5) * h; const out = !front || x < 26 || x > w - 26 || y < 90 || y > h - 40; if (out && (g.d > 240 || k > 4)) continue; if (out) { let a = wrap(Math.atan2(L.x - g.x, L.z - g.z) - C.yaw); x = a > 0 ? 30 : w - 30; y = cl(h * 0.5 - (g.y - cam.position.y) * 1.2 + (Math.abs(a) - 1) * h * 0.10, 130, h - 110); } const hawk = g.form === 'falcon', bad = hawk || (g.form === 'rival' && g.n > n * 1.12), t = hawk ? 'falcon' : out ? nice(g.n) : g.form === 'rival' ? `rival flock, ${nice(g.n)}` : `${g.n} ${NAMED[g.kind]}`; if (m.t !== t) { m.t = t; m.s.textContent = t; } m.d.className = `mark ink on${out ? (x < w / 2 ? ' left' : ' right') : ''}${bad ? (hawk ? ' bad hawk' : ' bad') : g.form === 'rival' ? ' riv' : ''}`; m.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; m.d.style.opacity = (hawk ? 1 : cl(1.25 - g.d / (g.form === 'rival' ? 520 : 400), 0.25, 0.95)).toFixed(2); k++; }
+  for (; k < marks.length; k++) if (marks[k].t !== '') { marks[k].t = ''; marks[k].d.className = 'mark'; marks[k].d.style.opacity = 0; }
 }
-function startLand(s0) {
-  G.land = G.order[G.k % 5]; const L = LANDS[G.land], n = G.lap * 5 + (G.k % 5); G.diff = n < 5 ? n * 0.2 : 0.8 + (n - 4) * 0.13; G.s0 = s0; G.end = s0 + L.len; G.stage = 'land';
-  world.setLand(G.land, G.lap); layout(world, G.land, s0, G.rnd, () => flock.n, G.diff, n === 0); G.named = false;
+function render(dt) {
+  const W = flock.wide, w = places(cam.position.x, cam.position.z); Q.set(lerp(camP.x, L.x, 0.75), G.state === 'title' ? L.y - 8 : Math.max(0, L.y - 6), lerp(camP.z, L.z, 0.75)); const dir = P.copy(camL).sub(camP).setY(0).normalize(); Q.addScaledVector(dir, 24); sky.update(dt, cam.position, w, Q, small ? 80 : 105 + Math.min(50, W * 3)); sky.dome.position.set(0, 0, 0);
+  flora.floor = Math.max(0, land(cam.position.x, cam.position.z)); U.near.value = G.state === 'play' ? C.back * C.d * 0.62 : 0; ground.update(cam.position, cam); flora.update(cam.position, cam, sky); town.update(cam.position, flora.cells, fresh, U.time.value); fresh = false; fauna.update(dt, cam.position, L, G.state === 'play' ? L.y - (G.g0 || 0) : 99, fx, G.state === 'play'); fx.update(dt, cam.position);
+  { const n = flock.n, f = 1 / (1 + Math.max(0, n - 260) / 900); av.begin(cam.position, G.lodN * (0.55 + 0.45 * f), G.lodM * f); } flock.draw(av); if (G.state === 'play') put(av, 'starling', L.x, L.y, L.z, 0.74, L.vx, L.vy, L.vz, lead.ux, lead.uy, lead.uz, lead.ph, lead.am, lead.sh, lead.tl, lead.tn, 0, 0.42); life.draw(av); av.end(); for (const f of extras) f(dt);
+  renderer.shadowMap.needsUpdate = (G.odd = !G.odd) || dt < 0.002; timed(() => renderer.render(scene, cam)); hud(dt);
 }
-const cruise = () => (G.stage === 'chase' ? 32 : 25.5 + Math.min(20, G.diff * 9)) ;
+G.lodN = small ? 6 : 13; G.lodM = small ? 24 : 58;
+// you: the one in front
+const lead = { ux: 0, uy: 1, uz: 0, ph: 0, am: 0.8, sh: 0, tl: 0.4, tn: 0 }, extras = [];
+extras.push((dt) => { if (G.state !== 'play') return; const r = -L.roll, c = Math.cos(L.yaw), s = Math.sin(L.yaw), e = ease(12, dt), p = L.pitch; lead.ux += (Math.sin(r) * c + Math.sin(p) * s * Math.cos(r) - lead.ux) * e; lead.uy += (Math.cos(r) * Math.cos(p) - lead.uy) * e; lead.uz += (-Math.sin(r) * s + Math.sin(p) * c * Math.cos(r) - lead.uz) * e; const dive = sm(0.3, 0.9, -p), rest = dive > 0.05 || (Math.abs(p) < 0.16 && Math.sin(G.t * 1.9) + Math.sin(G.t * 0.7) > 0.75 && !G.hold); lead.am += ((rest ? 0 : 0.78 + p * 0.5 + flock.q * 0.25) - lead.am) * ease(8, dt); lead.sh += (Math.max(dive * 0.85, flock.q * 0.22) - lead.sh) * ease(6, dt); lead.tl += (0.3 + Math.abs(L.roll) * 0.5 - lead.tl) * ease(6, dt); lead.tn += (L.roll * 0.8 - lead.tn) * ease(6, dt); lead.ph += PI * 2 * 7 * (0.55 + 0.48 * lead.am) * dt; });
 
-function gameOver() {
-  G.state = 'over'; G.t = 0; hint(''); sound.sfx('over'); G.over = false; G.scale = 0.35; G.newBest = G.freed > G.best; if (G.newBest) { G.best = G.freed; store.set('best', G.best); } if (G.ship) { G.ship.kill(); G.ship = null; }
+/* ---------- beginnings */
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+function lettering(text, n, width) { const font = "600 200px 'Jost', 'Futura', 'Century Gothic', sans-serif"; cx.font = font; const w = Math.ceil(cx.measureText(text).width) + 20; cv.width = w; cv.height = 260; cx.font = font; cx.textBaseline = 'middle'; cx.fillStyle = '#fff'; cx.fillText(text, 10, 135); const d = cx.getImageData(0, 0, w, 260).data; let area = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) area++; let g = Math.sqrt(area / n), best = []; for (let k = 0; k < 7; k++) { const p = []; let r = 0; for (let y = g / 2; y < 260; y += g, r++) for (let x = g / 2 + (r % 2) * g / 2; x < w; x += g) if (d[((y | 0) * w + (x | 0)) * 4 + 3] > 128) p.push(x, y); best = p; const m = p.length / 2; if (Math.abs(m - n) / n < 0.02) break; g *= Math.sqrt(m / n); } const k = width / w, out = new Float32Array(best.length); for (let i = 0; i < best.length; i += 2) { out[i] = (best[i] - w / 2) * k; out[i + 1] = (130 - best[i + 1]) * k; } return out; }
+function title() { G.state = 'title'; flock.reset(0, 40, 0, -PI / 2); life.clear(); const port = innerWidth < innerHeight, width = port ? 24 : 40; G.word = life.word(lettering('Flock', small ? 380 : 620, width), -60, -40, -PI / 2, port ? 40 : 38); G.wd = port ? width * 1.62 : cl(width * 0.86 * (1.78 / (innerWidth / innerHeight)), 34, 60); G.kinds = 1; $('kinds').textContent = 1; const now = store.get('now'); $('on').hidden = now < 30; $('on-n').textContent = nice(now); }
+function begin(keep) {
+  if (G.state !== 'title') return; sound.start(); const g = G.word; Object.assign(C, { ox: camP.x, oy: camP.y, oz: camP.z, lx: camL.x, ly: camL.y, lz: camL.z, blend: 0, yaw: g.yaw, pitch: 0, roll: 0, back: 9, d: 1 });
+  const x = g.x - Math.sin(g.yaw) * 24, z = g.z - Math.cos(g.yaw) * 24; flock.reset(x, g.y + 1, z, g.yaw); L.v = 20; const had = keep === true ? store.get('now') : 0; G.from = had; life.burst(g, flock, had || 9); for (let i = flock.n; i < had; i++) { const a = rnd(0, 6.28), r = rnd(6, 30), y = L.y + rnd(-8, 14); if (flock.add(0, L.x + Math.cos(a) * r, y, L.z + Math.sin(a) * r, L.vx, 0, L.vz) < 0) { flock.extra = had - i; break; } } G.word = null; flock.ns = had ? Math.min(had, 60) : 9; G.state = 'play'; G.play0 = G.t; Object.assign(G, { mx: 0, my: 0, sx: 0, sy: 0, flow: 0, storm: 0, need: 1, peak: had, flown: 0, combo: 0, hold: false, kinds: 1, saveT: 0 }); life.nextHawk = 40; root.classList.add('playing'); sound.sfx('land'); view.focus?.();
 }
-function thanks() { // everyone you freed comes back to write your score
-  world.clear(); world.setLand(0); flock.rebase(flock.lead.s); G.land = 0; world.decorOn = true; world.decorS = 20; world.decorEnd = 1e9; const n = cl(G.freed, 110, 420), cs = LANDS.flatMap((l) => l.birds);
-  flock.n = 0; for (let i = 0; i < n; i++) flock.add((Math.random() - 0.5) * 60, -6 - Math.random() * 20, -10 + Math.random() * 30, cs[(i * 7) % cs.length]); flock.ns = n; const a = aspect(), t = String(G.freed);
-  writeWord(t, Math.min(8 * t.length, 31 * a), n, a < 0.8 ? 17 : 14, -8); flock.scale = flock.wordScale; flock.word = 1; G.over = true; flock.showLead = scarf.visible = false; root.classList.add('over'); root.classList.remove('playing');
-  $('r-freed').textContent = G.freed.toLocaleString(); $('r-peak').textContent = G.peak; $('r-lands').textContent = G.lands + 1; $('r-best').textContent = G.best.toLocaleString(); $('r-new').hidden = !G.newBest; $('again').focus({ preventScroll: true });
-}
+function pause(on) { if (G.state !== 'play' || G.paused === on) return; G.paused = on; root.classList.toggle('paused', on); if (on) { store.set('best', G.best); store.set('now', flock.count); $('p-peak').textContent = nice(G.peak); $('p-best').textContent = nice(G.best); $('p-kinds').textContent = bits(G.kinds) + ' of 8'; $('p-far').textContent = (G.flown / 1000).toFixed(1) + ' km'; $('resume').focus(); } G.hold = false; if (document.hidden || on) sound.sleep(true); else sound.sleep(false); }
 
-/* ---------- the chase: every fifth land, the collector's airship */
-function startChase(s0) { G.stage = 'chase'; G.land = 5; world.setLand(5); world.decorOn = true; world.decorS = s0 - 60; world.decorEnd = 1e9; G.s0 = s0; G.end = 1e9; G.ship = airship(world); G.C = { t: 0, D: 170, x: 0, y: 11, hits: 0, mode: 'in', toss: 1, ram: 0, lab: null, feed: 0 }; G.named = false; }
-function chase(dt) {
-  const C = G.C, L = flock.lead, sh = G.ship; if (!C) return; C.t += dt; const sway = 7.5 + C.hits * 1.8; let D = 74, tx = Math.sin(G.t * (0.75 + C.hits * 0.18)) * sway, ty = 13.5 + Math.sin(G.t * 1.1) * 2.5;
-  if (C.mode === 'in' && C.t > 2.4) { C.mode = 'toss'; C.t = 0; sound.sfx('cry', 1); }
-  if (C.mode === 'toss') {
-    C.toss -= dt; if (C.toss < 0) { C.toss = Math.max(0.55, 1.15 - C.hits * 0.16 - G.lap * 0.08); const a = 5 + C.hits * 2; dart(world, C.x, C.y - 5, L.s + C.D - 14, 12 + C.hits * 3 + G.lap * 2, cl(L.x + (Math.random() - 0.5) * a, -15, 15), cl(L.y + (Math.random() - 0.5) * a, 4, 16)); sound.sfx('toss'); C.kick = 1; }
-    if (C.t > 8.5) { C.mode = 'tired'; C.t = 0; sound.sfx('groan'); }
-  }
-  if (C.mode === 'tired') { D = 31; tx *= 0.75; ty = 10 + Math.sin(G.t * 1.4) * 2.4; if (!C.lab) { const h = world.prop('hoop', C.x, C.y, L.s + C.D, { k: 4 }); C.lab = { h, kill() { h.pool.drop(h); } }; } Object.assign(C.lab.h, { x: C.x, y: C.y, s: L.s + C.D - 21, k: C.D < 50 ? 3.6 + 0.35 * Math.sin(G.t * 7) + Math.max(0, C.D - 36) * 0.5 : 0.001 }); C.lab.h.pool.put(C.lab.h); if (C.D < 40) hint(touch ? 'Squeeze, and strike the tail' : 'Hold, and strike the tail');
-    if (C.D < 36 && flock.q > 0.72 && Math.hypot(L.x - C.x, (L.y - C.y) * 0.8) < 5.2) { C.ram += dt; if (C.ram > 0.10) ram(); } else C.ram = 0; if (C.t > 7.5) { C.mode = 'toss'; C.t = 2; } } else if (C.lab) { C.lab.kill(); C.lab = null; hint(''); }
-  if (C.mode === 'pop') { // she lists, vents, and settles into the cloud
-    const u = C.t; C.py = (C.py ?? C.y) - (0.4 + u * u * 1.5) * dt * 4; C.D += dt * (4 + u * 5); sh.g.position.set(C.x + u * 2.4, C.py, -(L.s + C.D)); sh.g.rotation.x = -u * 0.10; sh.g.rotation.z = u * 0.16; sh.cage.rotation.z = Math.sin(u * 3) * 0.3; if (Math.random() < 0.8) bits.add(C.x + u * 2.4 + (Math.random() - 0.5) * 6, C.py + 2, L.s + C.D - 14 + Math.random() * 20, 0, 3, 10, DOWN[(Math.random() * 3) | 0], 0.7, 1.4, 1);
-    if (u > 3.4) { sh.kill(); G.ship = null; G.C = null; goHome(); } return; }
-  C.D += (D - C.D) * (1 - Math.exp(-dt * (C.mode === 'in' ? 1.4 : 2.3))); C.x += (tx - C.x) * (1 - Math.exp(-dt * 3)); C.y += (ty - C.y) * (1 - Math.exp(-dt * 3)); C.hurt = Math.max(0, (C.hurt || 0) - dt * 1.6); C.kick = Math.max(0, (C.kick || 0) - dt * 4);
-  sh.g.position.set(C.x, C.y - 2, -(L.s + C.D)); sh.g.rotation.set(Math.sin(G.t * 0.8) * 0.03, cl(-(tx - C.x) * 0.05, -0.2, 0.2) + Math.sin(G.t * 0.45) * (C.mode === 'tired' ? 0.05 : 0.30), Math.sin(G.t * 0.9) * 0.05 + Math.sin(G.t * 26) * C.hurt * 0.07); sh.cage.rotation.z = Math.sin(G.t * 1.7) * 0.08;
-  // birds to pick up on the way
-  C.feed -= dt; if (C.feed < 0 && C.mode !== 'in') { C.feed = 1.5; const x = (Math.random() - 0.5) * 26, y = 5 + Math.random() * 11, c = LANDS[5].birds.map(rgb); for (let i = 0; i < 12; i++) flock.wild.push({ x: x + Math.sin(i * 0.6) * 2 + Math.random() * 1.6, y: y + Math.random() * 1.6, s: L.s + 150 + i * 1.6, p: i * 1.7, c: c[i % 3] }); }
-}
-function ram() {
-  const C = G.C; C.hits++; C.ram = 0; C.hurt = 1; G.scale = 0.28; G.shake = 1.2; buzz(60); sound.sfx('smash', 1); sound.sfx('groan'); bits.burst(C.x, C.y, flock.lead.s + C.D - 16, 60, [...GOLD, ...DOWN], 22, 0.45, 26); join(20 + G.lap * 8, C.x, C.y - 8, flock.lead.s + C.D, true, 5); C.lab?.kill(); C.lab = null; hint('');
-  if (C.hits >= 3) { C.mode = 'pop'; C.t = 0; const n = 160 + G.lap * 50; join(n, C.x, C.y - 12, flock.lead.s + C.D, true, 8); say('They’re free', 'big', 2400); sound.sfx('sink'); sound.sfx('fanfare'); for (let i = 0; i < 4; i++) bits.burst(C.x, C.y - 10 + i * 3, flock.lead.s + C.D, 40, DOWN, 24, 0.5, 26); } else { C.mode = 'toss'; C.t = 0; C.toss = 1.6; say(['', 'Two more', 'Once more'][C.hits], 'big', 1300); }
-}
-function goHome() { G.stage = 'home'; G.t = 0; G.treeS = flock.lead.s + 215; G.tree = home(world, G.treeS); G.sent = false; }
-function atHome() {
-  const L = flock.lead, d = G.treeS - L.s; if (!G.sent && d < 120) { G.sent = true; const n = flock.n, go = Math.max(0, Math.floor(n * 0.62)); G.homeN += go; say(`${go} birds home`, 'big', 2600); sound.sfx('fanfare'); for (let i = 0; i < go; i++) { const k = flock.n - 1, a = Math.random() * 6.28, r = 6 + Math.random() * 15, tx = Math.cos(a) * r, ty = 36 + Math.sin(a) * r * 0.7, T0 = 2.2 + Math.random() * 1.2; flock.loose.push({ x: flock.x[k], y: flock.y[k], s: flock.s[k], vx: (tx - flock.x[k]) / T0, vy: (ty - flock.y[k]) / T0, vs: (G.treeS - 14 - flock.s[k]) / T0, a: 0, w: 4, t: 0, life: T0, c: flock.c.slice(k * 3, k * 3 + 3), k: 1, g: 0 }); flock.n--; } }
-  if (d < 22) { G.end = L.s + 4; G.stage = 'leave'; world.bank(G.end); }
-}
-
-/* ---------- one step */
-function step(dt0) {
-  G.scale += (1 - G.scale) * (1 - Math.exp(-dt0 * (G.scale < 1 ? 3.2 : 8))); const dt = Math.min(0.034, dt0) * (G.state === 'over' && G.over ? 1 : G.scale); G.t += dt; U.time.value += dt;
-  const L = flock.lead, playing = G.state === 'play';
-  if (G.state === 'title' || (G.state === 'over' && G.over)) { G.speed = 13; L.tx = G.aim[0] * 5; L.ty = (aspect() < 0.85 ? 5 : 7.4) + G.aim[1] * 1.4; flock.update(dt, G.speed, false, []); world.update(dt, L, G); if (G.over && G.t > 0) world.mist(Math.max(0, 1 - (G.t - 1) * 0.8)); bits.update(dt); return; }
-  if (G.state === 'intro') {
-    flock.update(dt, 13, false, []); world.update(dt, L, G); bits.update(dt); const x = 34 - (G.t - 0.25) * 92, p = G.swipe; p.x = x; p.y = 12.4 + (x / 34) ** 2 * 3; p.s = L.s + 8; p.flap = Math.sin(G.t * 9) * 0.35; p.rol = 0.25 + Math.sin(G.t * 3) * 0.2;
-    for (let i = flock.n - 1; i >= 0; i--) if (flock.x[i] > x - 2 && flock.n > 12) { if (Math.random() < 0.25) bits.add(flock.x[i], flock.y[i], flock.s[i], -20, 4, 10, DOWN[i % 3], 0.4, 1.1, 5); flock.lose(i, 1, -1.6); if (Math.random() < 0.10) sound.sfx('lost'); }
-    if (G.t > 0.62 && !G.said) { G.said = 1; G.shake = 0.4; say('Twelve got away', 'big', 2100); }
-    if (G.t > 1.15) { flock.wordOn = false; flock.hawks.length = 0; G.said = 0; while (flock.n > 12) flock.lose(flock.n - 1); G.freed = 0; G.count = 12; G.lap = 0; G.k = 0; G.order = [0, 1, 2, 3, 4]; startLand(L.s + 20); G.named = true; G.state = 'play'; G.t = 0; hint(touch ? 'Drag to steer' : 'Move to steer'); }
-    return;
-  }
-  // steering
-  L.tx = cl(G.aim[0] * X * (aspect() < 0.85 ? 1.12 : 1.42), -X, X); L.ty = cl(lerp(YMIN, YMAX, (G.aim[1] + 0.74) / 1.36), YMIN, YMAX);
-  const inMist = L.s > G.end - 6, want = inMist ? 30 : cruise() * (1 + 0.34 * flock.q); G.speed += (want - G.speed) * (1 - Math.exp(-dt * 4));
-  const hold = G.hold && !inMist && playing; if (hold !== G.was) { sound.sfx(hold ? 'squeeze' : 'spread'); G.was = hold; if (hold) { G.squeezed = true; } }
-  flock.update(dt, G.speed, hold, world.things); world.update(dt, L, G); if (playing) { collide(); collect(dt); }
-  if (G.stage === 'chase') chase(dt); if (G.stage === 'home') atHome();
-  passage(L); if (playing) lessons(L);
-  if (flock.q > 0.5 && !calm && Math.random() < 0.7) { const a = Math.random() * 6.28; bits.add(L.x + Math.cos(a) * (6 + Math.random() * 9), L.y + Math.sin(a) * (4 + Math.random() * 7), L.s + 30, 0, 0, 0, '#e9e6de', 1, 0.8, 0, 1); }
-  bits.update(dt); G.peak = Math.max(G.peak, flock.n);
-  if (G.gainT > 0 && (G.gainT -= dt) <= 0 && G.gain) { if (G.gain > 3) say('+' + G.gain, G.gain > 24 ? 'plus huge' : 'plus', 1000); G.gain = 0; }
-  if (G.lossT > 0 && (G.lossT -= dt) <= 0 && G.loss) { say('-' + G.loss, 'minus', 1000); G.loss = 0; }
-  for (const m of [50, 100, 200, 300, 400, 500, 600, 800, 1000, 1200]) if (flock.n >= m && G.mile < m && playing) { G.mile = m; if (m >= 100) { say(`${m} birds`, 'big', 1500); sound.sfx('mile'); } } if (flock.n < G.mile * 0.5) G.mile = flock.n;
-}
-
-// between lands: into the white, where the flock spells how many you are
-function passage(L) {
-  if (flock.wordOn && L.s > G.wordEnd) flock.wordOn = false;
-  const p = L.s - G.end; if (p < -40) { if (G.mistOn) { const k = 1 - sm(G.s0 - 55, G.s0 + 12, L.s); world.mist(k); if (k <= 0) G.mistOn = false; } if (!G.named && L.s > G.s0 - 14) { G.named = true; sound.sfx('drop'); const nm = LANDS[G.land].name; say(nm + (G.lap && G.stage === 'land' ? `<small>Round ${G.lap + 1}</small>` : ''), 'land', 2600); } return; }
-  world.mist(sm(-34, 8, p)); G.mistOn = true;
-  if (p > 14 && !G.swap) {
-    G.swap = true; const next = G.stage === 'leave' ? 'lap' : 'land'; world.clear(); if (G.tree) { scene.remove(G.tree.mesh); G.tree.mesh.geometry.dispose(); G.tree = null; } G.chain = 0;
-    flock.rebase(L.s); if (G.stage === 'land') G.lands++;
-    if (flock.n >= 40) { const a = aspect(), t = String(flock.n); writeWord(t, Math.min(t.length * 7.5, 27 * a), flock.n, 10.5, -7); }
-    const s0 = 112; if (next === 'lap') { G.lap++; G.k = 0; const o = G.order; do { o.sort(() => Math.random() - 0.5); } while (o[0] === 4 && G.lap < 2); startLand(s0); } else if (++G.k >= 5) startChase(s0); else startLand(s0);
-    world.decorS = s0 - 30; G.swap = false; if (G.stage !== 'chase') G.end = G.s0 + LANDS[G.land].len; world.mist(1); G.wordEnd = s0 - 38; sound.sfx('land');
-  }
-}
-function lessons(L) {
-  const E = world.lesson; if (G.lap || G.land || !E) { if (hintKey && G.stage === 'land') hint(''); return; }
-  const h = touch ? 'Hold with a second finger' : 'Hold the mouse button';
-  if (G.t < 3.4) return; if (E.gate && L.s > E.gate - 62 && L.s < E.gate) hint(flock.q > 0.6 ? 'Hold it' : `${h} to squeeze through`); else if (E.gate && L.s > E.gate && L.s < E.gate + 42) hint('Let go to spread out and catch more'); else if (E.cage && L.s > E.cage - 58 && L.s < E.cage) hint(flock.q > 0.6 ? 'Hold it' : 'Squeeze, and break the cage'); else hint('');
-}
-
-let uid = 1; const TAKES = { gate: 0.55, falcon: 0.20, ball: 0.20, pole: 0.17, mill: 0.22, whale: 0.26, spout: 0.20, gondola: 0.22 };
-function collide() {
-  const L = flock.lead, near = []; for (const t of world.things) if (t.hit && Math.abs(t.s - L.s) < 34) near.push(t); if (!near.length && flock.n) return; const tail = flock.tail;
-  for (const t of near) {
-    if (t.kind === 'cage') { hitCage(t); continue; } if (t.kind === 'hoop') continue;
-    t.cap ??= Math.max(4 + Math.round(G.diff * 12), Math.round(flock.n * (TAKES[t.kind] || 0.2) * (0.75 + G.diff * 0.55)));   // no one trap can take everybody
-    let hits = 0; for (let i = flock.n - 1; i >= 0 && (t.lost || 0) + hits < t.cap; i--) if (Math.abs(flock.s[i] - t.s) < t.zr + 0.25 && t.hit(flock.x[i], flock.y[i], flock.s[i])) { knock(i); hits++; }
-    if (hits) t.lost = (t.lost || 0) + hits;
-    if (!t.leadHit && Math.abs(L.s - t.s) < t.zr + 0.3 && t.hit(L.x, L.y, L.s)) { t.leadHit = true; G.shake = Math.max(G.shake, 0.9); buzz(40); sound.sfx('bonk'); if (!flock.n) return gameOver(); const k = Math.min(flock.n, 3 + Math.floor(G.diff * 5 + flock.n * 0.05)); for (let i = 0; i < k; i++) knock(0); t.lost = (t.lost || 0) + k; }
-    if (t.kind === 'gate' && !t.judged && L.s - t.s > tail + 3) { t.judged = true; if (!t.lost) { G.clean = (G.clean || 0) + 1; const n = 6 + Math.min(20, G.clean * 3); join(n, L.x, L.y, L.s - 3, true, 3); say(G.clean > 1 ? `Clean x${G.clean}` : 'Clean', 'clean', 1100); sound.sfx('clean', G.clean); } else G.clean = 0; }
-  }
-}
-function knock(i) { if (flock.calm < 1.6 && !flock.waves.some((w) => w.r < 3)) flock.ripple(flock.x[i], flock.y[i], 1); if (bits && Math.random() < 0.8) for (let k = 0; k < 2; k++) bits.add(flock.x[i], flock.y[i], flock.s[i], (Math.random() - 0.5) * 8, Math.random() * 6, G.speed * 0.6, DOWN[(Math.random() * 3) | 0], 0.36, 1.2, 4); flock.lose(i, 0.8); G.loss++; G.lossT = 0.3; if (G.loss % 3 === 1) sound.sfx('lost'); }
-function hitCage(t) {
-  const L = flock.lead; if (t.dead || Math.abs(t.s - L.s) > 30) return; t.id ??= uid++;
-  let hit = 0, lost = 0; for (let i = flock.n - 1; i >= 0 && t.hp > 0; i--) if (flock.m[i] !== t.id && t.hit(flock.x[i], flock.y[i], flock.s[i])) { flock.m[i] = t.id; if (flock.q > 0.5) { t.hp--; hit++; } else { if (Math.random() < 0.3) { knock(i); lost++; } } }
-  if (hit) { t.shake = 1; sound.sfx('tick', 1 - t.hp / t.max); G.shake = Math.max(G.shake, 0.25); for (let i = 0; i < Math.min(3, hit); i++) bits.add(t.x + (Math.random() - 0.5) * 5, t.y + (Math.random() - 0.5) * 5, t.s - 3, (Math.random() - 0.5) * 12, 6, 14, '#ffe2a8', 0.3, 0.5); }
-  if (t.hp <= 0 && !t.dead) { t.dead = true; const n = Math.round(Math.min(t.max * (t.big > 1 ? 0.95 : 0.8), t.big > 1 ? 180 : 90) + 4); join(n, t.x, t.y, t.s, true, 6 * t.big); G.scale = t.big > 1 ? 0.22 : 0.4; G.shake = t.big > 1 ? 1.4 : 0.9; buzz(50); sound.sfx('smash', t.big); bits.burst(t.x, t.y, t.s, 46 * t.big, GOLD, 21, 0.42, G.speed); bits.burst(t.x, t.y + 4, t.s, 26, DOWN, 14, 0.5, G.speed); }
-}
-function collect(dt) {
-  const L = flock.lead, w = flock.wild, rx = flock.reachX, ry = flock.reachY, tl = flock.tail; G.comboT -= dt; if (G.comboT < 0) G.combo = 0;
-  for (let i = w.length - 1; i >= 0; i--) { const b = w[i]; if (b.s > L.s + 1.5 || b.s < L.s - tl - 1) continue; const k = Math.min(88, Math.max(0, (L.s - b.s) * 2)) | 0, dx = (b.x - flock.hx[k]) / rx, dy = (b.y - flock.hy[k]) / ry; const hit = dx * dx + dy * dy < 0.72 || flock.touch(b.x, b.y, b.s, 2.3); if (!hit && dx * dx + dy * dy < 2.2) { b.x -= dx * rx * dt * 3; b.y -= dy * ry * dt * 3; } if (hit) { if (flock.n < FULL) flock.add(b.x, b.y, b.s, b.c, true); G.freed++; G.combo++; G.comboT = 0.9; sound.sfx('join', G.combo); bits.add(b.x, b.y, b.s, 0, 5, G.speed, '#fff1d0', 0.3, 0.5, 4); w[i] = w[w.length - 1]; w.pop(); } }
-}
-
-/* ---------- camera */
-const camP = { x: 0, y: 11, back: 17, fov: 54, lx: 0, ly: 8 };
-function camera(dt) {
-  const L = flock.lead, a = aspect(), port = a < 0.85, big = Math.min(1, flock.wideR / 11), show = G.state === 'title' || G.state === 'intro' || (G.state === 'over' && G.over), mist = flock.word;
-  const back = show ? 19 : 18 + big * 10.5 + (port ? 5 : 0) - flock.q * 2.2, fov = (port ? 72 : 54) + (calm ? 0 : flock.q * 9), fx = port ? 0.72 : 0.26, e = 1 - Math.exp(-dt * 6);
-  const wx = show ? 0 : lerp(L.x * fx, 0, mist), wy = show ? 9.6 : lerp(12.6 + L.y * 0.30 + big * 4.2, 11, mist), lx = show ? 0 : lerp(L.x * (port ? 0.78 : 0.32), 0, mist), ly = show ? 10.2 : lerp(4.6 + L.y * 0.32, 10.2, mist);
-  camP.x += (wx - camP.x) * e; camP.y += (wy - camP.y) * e; camP.back += (back - camP.back) * e * 0.6; camP.fov += (fov - camP.fov) * e; camP.lx += (lx - camP.lx) * e; camP.ly += (ly - camP.ly) * e;
-  // thread the camera through whichever gate the flock has just used
-  let gx = camP.x, gy = camP.y; if (!show) for (const t of world.things) if (t.kind === 'gate') { const d = t.s - (L.s - camP.back); if (d < -3 || d > camP.back + 8) continue; let h = t.via; if (!h || L.s < t.s) { let m = 1e9; for (const o of t.holes) { const k = (o.x - L.x) ** 2 + (o.y - L.y) ** 2; if (k < m) { m = k; h = o; } } t.via = h; } const w = d > 0 ? sm(17, 2.5, d) : sm(-3, 0, d); gx = lerp(gx, h.x, w); gy = lerp(gy, h.y + 0.6, w); }
-  U.near.value = camP.back * 0.84; G.shake *= Math.exp(-dt * 5); const s = calm ? 0 : G.shake, t = performance.now() * 0.001; cam.position.set(gx + Math.sin(t * 61) * s * 0.4, gy + Math.sin(t * 73) * s * 0.4, -(L.s - camP.back)); cam.up.set(calm ? 0 : -L.vx * 0.0022, 1, 0); cam.lookAt(camP.lx, camP.ly, -(L.s + 24)); if (Math.abs(cam.fov - camP.fov) > 0.02 || cam.aspect !== a) { cam.fov = camP.fov; cam.aspect = a; cam.updateProjectionMatrix(); }
-  world.sky.position.copy(cam.position); sun.target.position.set(L.x * 0.5, 0, -(L.s + 16)); sun.position.copy(sun.target.position).addScaledVector(SUN, 110);
-}
-function hud() {
-  if (G.state === 'title') return; const n = flock.n; if (G.shown !== n) { const up = n > (G.shown || 0); $('n').textContent = n; const e = $('count'); if (Math.abs(n - (G.shown || 0)) > 0) { e.classList.remove('up', 'down'); void e.offsetWidth; e.classList.add(up ? 'up' : 'down'); } G.shown = n; } if (G.shownF !== G.freed) { G.shownF = G.freed; $('freed').textContent = G.freed.toLocaleString(); }
-}
-
-/* ---------- controls */
-function point(x, y) { G.aim[0] = cl((x / innerWidth) * 2 - 1, -1, 1); G.aim[1] = cl(1 - (y / innerHeight) * 2, -1, 1); }
-const fingers = new Map(); let keys = {};
-const view = $('view');
-view.addEventListener('pointerdown', (e) => {
-  if (G.state === 'title') return begin(); if (e.pointerType !== 'touch') { if (e.button === 0) G.hold = true; point(e.clientX, e.clientY); return; }
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, main: ![...fingers.values()].some((f) => f.main) }); G.hold = fingers.size > 1 || G.pad;
-});
-addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'touch') return point(e.clientX, e.clientY); const f = fingers.get(e.pointerId); if (!f) return;
-  if (f.main) { const k = 3.1 / Math.min(innerWidth, 620); G.aim[0] = cl(G.aim[0] + (e.clientX - f.x) * k, -1, 1); G.aim[1] = cl(G.aim[1] - (e.clientY - f.y) * k * 1.05, -1, 1); } f.x = e.clientX; f.y = e.clientY;
-}, { passive: true });
-const up = (e) => { if (e.pointerType !== 'touch') { G.hold = false; return; } const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (f?.main) { const o = fingers.values().next().value; if (o) o.main = true; } G.hold = fingers.size > 1 || G.pad; };
-addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => { G.hold = false; keys = {}; fingers.clear(); });
-$('pad').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); G.pad = G.hold = true; $('pad').setPointerCapture(e.pointerId); }); for (const k of ['pointerup', 'pointercancel']) $('pad').addEventListener(k, () => { G.pad = false; G.hold = fingers.size > 1; });
-view.addEventListener('contextmenu', (e) => e.preventDefault()); $('pad').addEventListener('contextmenu', (e) => e.preventDefault());
-const DIR = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, 1], w: [0, 1], ArrowDown: [0, -1], s: [0, -1] };
-addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, btn = e.target.closest?.('button');
-  if (DIR[k]) { keys[k] = 1; e.preventDefault(); } else if (k === ' ' || k === 'Shift') { if (btn && k === ' ' && G.state !== 'play') return; e.preventDefault(); if (G.state === 'title' || (G.state === 'over' && G.over)) begin(); else G.hold = true; } else if (k === 'Enter' && !btn) { if (G.state !== 'play') begin(); } else if (k === 'p' || k === 'Escape') pause(); else if (k === 'm') mute(); else if (k === 'r' && G.state === 'over' && G.over) begin();
-});
-addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; delete keys[k]; if (k === ' ' || k === 'Shift') G.hold = false; });
-function steerKeys(dt) { let x = 0, y = 0; for (const k in keys) { x += DIR[k][0]; y += DIR[k][1]; } if (x || y) { G.aim[0] = cl(G.aim[0] + x * dt * 2.1, -0.9, 0.9); G.aim[1] = cl(G.aim[1] + y * dt * 2.1, -0.92, 0.92); } }
-function pause(p = !G.paused) { if (G.state !== 'play' && p) return; G.paused = p; root.classList.toggle('paused', p); sound.sleep(p); $('pause').setAttribute('aria-label', p ? 'Resume' : 'Pause'); if (p) $('resume').focus({ preventScroll: true }); }
-function mute() { const m = sound.toggle(); $('mute').setAttribute('aria-pressed', m); $('mute').setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off'); }
-$('go').addEventListener('click', begin); $('again').addEventListener('click', begin); $('pause').addEventListener('click', () => { pause(); $('pause').blur(); }); $('resume').addEventListener('click', () => pause(false)); $('mute').addEventListener('click', () => { mute(); $('mute').blur(); });
+/* ---------- hands */
+const fingers = new Map(); let keys = {}, keyed = false;
+function point(x, y) { if (G.state !== 'play') return; keyed = false; const m = Math.min(innerWidth, innerHeight) * 0.46, dz = (v) => { const a = Math.abs(v); return a < 0.05 ? 0 : Math.sign(v) * Math.min(1, (a - 0.05) / 0.95) ** 1.25; }; G.mx = dz(cl((x - innerWidth / 2) / (m * 1.25), -1, 1)); G.my = dz(cl((innerHeight * 0.48 - y) / m, -1, 1)); }
+view.addEventListener('pointerdown', (e) => { if (G.state === 'title') return begin(false); if (e.pointerType !== 'touch') { if (e.button === 0) { G.hold = true; sound.sfx('squeeze'); } point(e.clientX, e.clientY); return; } fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, main: ![...fingers.values()].some((f) => f.main) }); G.hold = fingers.size > 1 || G.pad; });
+addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') return point(e.clientX, e.clientY); const f = fingers.get(e.pointerId); if (!f || !f.main || G.state !== 'play') return; const r = 78, dx = e.clientX - f.x, dy = e.clientY - f.y; G.mx = cl(dx / r, -1, 1); G.my = cl(-dy / r, -1, 1); const d = Math.hypot(dx, dy); if (d > r * 1.3) { f.x += dx * (1 - r * 1.3 / d); f.y += dy * (1 - r * 1.3 / d); } });
+const up = (e) => { if (e.pointerType !== 'touch') { G.hold = false; return; } const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (f?.main) { G.mx = G.my = 0; } G.hold = fingers.size > 1 || G.pad; };
+addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => { G.hold = false; keys = {}; fingers.clear(); if (keyed) G.mx = G.my = 0; });
+$('pad').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); G.pad = G.hold = true; sound.sfx('squeeze'); $('pad').setPointerCapture(e.pointerId); }); for (const k of ['pointerup', 'pointercancel']) $('pad').addEventListener(k, () => { G.pad = false; G.hold = fingers.size > 1; });
+$('go').addEventListener('click', () => begin(false)); $('on').addEventListener('click', () => begin(true)); $('pause').addEventListener('click', () => pause(true)); $('resume').addEventListener('click', () => pause(false)); $('mute').addEventListener('click', () => { const m = sound.toggle(); $('mute').setAttribute('aria-pressed', m); $('mute').setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off'); });
+const DIR = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd' };
+addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (k === 'Escape' || k === 'p') { if (G.state === 'play') pause(!G.paused); return; } if (k === 'm') return $('mute').click(); const on = e.target.tagName === 'BUTTON'; if (G.state === 'title') { if ((k === ' ' || k === 'Enter') && !on) { e.preventDefault(); begin(false); } return; } if (G.paused) return; if (DIR[k]) { keys[DIR[k]] = 1; keyed = true; e.preventDefault(); } if (k === ' ' || k === 'Shift') { if (!G.hold) sound.sfx('squeeze'); G.hold = true; e.preventDefault(); } });
+addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (DIR[k]) keys[DIR[k]] = 0; if (k === ' ' || k === 'Shift') G.hold = false; });
+function steer() { if (keyed) { G.mx = (keys.r || 0) - (keys.l || 0); G.my = (keys.u || 0) - (keys.d || 0); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'play') pause(true); sound.sleep(true); } else if (!G.paused) sound.sleep(false); });
 
-/* ---------- run it, at whatever resolution keeps it smooth */
-let pr = Math.min(devicePixelRatio || 1, touch ? 2 : 1.75), maxPr = pr, last = 0, slow = 0, cnt = 0;
-function fit() { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); if (G.state === 'title') titleWord(); } addEventListener('resize', fit);
-function pace(dt) { slow += dt; if (++cnt < 50) return; const m = slow / cnt * 1000; slow = cnt = 0; if (m > 19.5 && pr > 0.6) { pr = Math.max(0.6, pr * 0.86); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); G.fast = 0; } else if (m < 17.2 && pr < maxPr) { if (++G.fast > 6) { G.fast = 0; pr = Math.min(maxPr, pr * 1.08); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } } }
-function render(dt) { flock.scale += ((flock.wordOn ? flock.wordScale : 0.28 + 0.60 * Math.exp(-flock.ns / 105)) - flock.scale) * Math.min(1, dt * 4); camera(dt); flock.draw(G.speed); drawScarf(); renderer.render(scene, cam); hud(); }
-function overStep(dt) { if (G.state === 'over' && !G.over) { world.mist(sm(0.25, 0.75, G.t)); if (G.t > 0.8) { G.t = 0; thanks(); } } }
-function frame(now) {
-  requestAnimationFrame(frame); if (G.manual) return; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (G.paused) return; steerKeys(dt); step(dt); overStep(dt); render(dt); pace(dt); sound.update(G, dt);
-}
-Promise.race([Promise.all([document.fonts?.load('600 40px Jost'), document.fonts?.load('500 40px Jost')]), new Promise((r) => setTimeout(r, 1500))]).then(() => { toTitle(); fit(); root.classList.add('ready'); requestAnimationFrame(frame); });
-const pv = new T.Vector3(); window.flockGame = { tools: { wall, falcon, cage }, project: (o) => { cam.updateMatrixWorld(); return pv.set(o.x, o.y, -o.s).project(cam); }, G, step, render, overStep, begin, flock, world, renderer, get pr() { return pr; }, startLand, startChase, thanks, gameOver };
+/* ---------- running */
+const maxPr = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75); let pr = Math.min(maxPr, small ? 1.1 : 1), slow = 0, cnt = 0, good = 0;
+function fit() { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize', fit);
+// ask the graphics chip how long a picture takes, and draw as sharply as it can manage
+const gl = renderer.getContext(), clock = gl.getExtension('EXT_disjoint_timer_query_webgl2'), asked = []; let gpu = 0;
+function timed(draw) { if (!clock || asked.length > 3 || G.f++ % 3) return draw(); const q = gl.createQuery(); gl.beginQuery(clock.TIME_ELAPSED_EXT, q); draw(); gl.endQuery(clock.TIME_ELAPSED_EXT); asked.push(q); }
+function heard() { while (asked.length && gl.getQueryParameter(asked[0], gl.QUERY_RESULT_AVAILABLE)) { const q = asked.shift(), v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); if (!gl.getParameter(clock.GPU_DISJOINT_EXT) && v > 0.2 && v < 200) gpu = gpu ? gpu + (v - gpu) * 0.18 : v; } }
+const sharp = (k) => { k = cl(k, 0.55, maxPr); if (Math.abs(k - pr) > 0.03 || (k === maxPr && pr !== k)) { pr = k; fit(); } };
+function pace(dt) { heard(); slow += dt; if (++cnt < 24) return; const m = slow / cnt * 1000; slow = cnt = 0; if (gpu) { if (m > 18 && gpu > 11.5 || gpu > 15.6) sharp(pr * cl(Math.sqrt(12.8 / gpu), 0.82, 0.97)); else if (m < 17.6 && gpu < 11.8 && pr < maxPr) sharp(pr * cl(Math.sqrt(12.8 / gpu), 1.03, 1.12)); } else if (m > 19) { sharp(pr * 0.88); good = 0; } else if (m < 17.3 && ++good > 12) { good = 0; sharp(pr * 1.06); } }
+let then = 0, even = 1 / 60; const H = 1 / 60;
+function frame(now) { requestAnimationFrame(frame); if (G.manual) return; const dt = cl((now - then) / 1000, 0, 0.05); then = now; if (G.paused) return; steer(); { const h = life.falcons.find((q) => q.mode === 2), d = h ? Math.hypot(h.x - L.x, h.y - L.y, h.z - L.z) : 99; G.slow += ((d < 24 && !calm ? 0.42 : 1) - G.slow) * ease(d < 24 ? 16 : 3.5, dt); }
+  even += (dt - even) * (Math.abs(dt - even) > 0.006 ? 1 : 0.08); const n = Math.max(1, Math.round(even / H)); for (let i = 0; i < n; i++) step(even / n * G.slow);   // as many steps as the screen shows pictures
+  render(dt); if (ready) pace(dt); sound.update(G, dt); }
+let ready = false; fit();
+// everything at once: the land is worked out, the shaders built and the lettering fetched side by side
+const nap = (ms) => new Promise((o) => setTimeout(o, ms));
+async function warm() { const t0 = performance.now(), ms = () => performance.now() - t0; while (ms() < 14000) { if (G.word) step(H); ground.update(cam.position, cam); flora.update(cam.position, cam, sky); await nap(10); if (ground.show.length > 20 && !ground.waiting && !flora.waiting && jobs.busy < 2) break; if (ms() > 2200 && ground.show.length > 45) break; } }
+(async () => {
+  title(); shoot(H); const font = Promise.race([document.fonts.load("600 200px 'Jost'"), nap(2500)]).catch(() => {}).then(() => { title(); shoot(H); }); const built = Promise.race([renderer.compileAsync(scene, cam), nap(9000)]).catch(() => {});
+  await Promise.all([jobs.broken ? 0 : warm(), font, built]); render(H); await nap(0); ready = true; root.classList.add('ready'); then = performance.now(); requestAnimationFrame(frame);
+})();
+window.flockGame = { G, step, render, begin, title, pause, storm, flock, life, renderer, ground, flora, town, sky, fx, fauna, sound, cam, C, scene, extras, jobs, land, places, at, steer, get pr() { return pr; }, get gpu() { return gpu; }, get ready() { return ready; } };

@@ -4,7 +4,7 @@ import * as T from './lib/three.module.min.js';
 
 const col = new T.Color();
 export const rgb = (h) => { col.set(h); return [col.r, col.g, col.b]; };
-export const SUN = new T.Vector3(0.52, 0.44, -0.66).normalize();
+export const SUN = new T.Vector3(0.52, 0.50, -0.66).normalize();
 
 // tiling noise, four kinds, looked up instead of computed: soft, softer, fine, grain
 const [noise, bump] = (() => {
@@ -18,31 +18,36 @@ const [noise, bump] = (() => {
 })();
 
 export const U = {
-  curve: { value: 0.0003 }, lead: { value: 0 }, time: { value: 0 }, theme: { value: 0 }, noise: { value: noise }, bump: { value: bump }, sun: { value: SUN },
-  top: { value: new T.Color() }, hor: { value: new T.Color() }, glow: { value: new T.Color() }, gnd: { value: new T.Color() }, haze: { value: 0.0064 }, mist: { value: 0 }, near: { value: 18 },
+  time: { value: 0 }, noise: { value: noise }, bump: { value: bump }, sun: { value: SUN }, top: { value: new T.Color() }, hor: { value: new T.Color() }, glow: { value: new T.Color() }, gnd: { value: new T.Color() },
+  haze: { value: 0.0009 }, fall: { value: 1 / 170 }, near: { value: 0 }, shade: { value: 0.5 }, wind: { value: new T.Vector2(0.8, 0.6) },
 };
-const SHARED = { uCurve: U.curve, uLead: U.lead, uTime: U.time, uTheme: U.theme, uNoise: U.noise, uBump: U.bump, uSun: U.sun, uTop: U.top, uHor: U.hor, uGlow: U.glow, uGnd: U.gnd, uHaze: U.haze, uMist: U.mist, uNear: U.near };
+const SHARED = { uTime: U.time, uNoise: U.noise, uBump: U.bump, uSun: U.sun, uTop: U.top, uHor: U.hor, uGlow: U.glow, uGnd: U.gnd, uHaze: U.haze, uFall: U.fall, uNear: U.near, uShade: U.shade, uWind: U.wind };
 export const share = (o) => Object.assign(o, SHARED);
 
 export const AIR = `
-  uniform float uTime,uTheme,uHaze,uMist,uLead,uNear; uniform sampler2D uNoise,uBump; uniform vec3 uSun,uTop,uHor,uGlow,uGnd;
-  vec3 airCol(vec3 d){ float g=max(dot(d,uSun),0.); return mix(uHor,uGlow,clamp(pow(g,6.)*.46+pow(g,40.)*.34,0.,1.)); }
-  vec3 air(vec3 c,vec3 to){ float d=length(to); vec3 v=to/d; float y=to.y+cameraPosition.y; float k=d*uHaze*mix(1.12,.80,smoothstep(0.,45.,y));
-    c=mix(c,airCol(v),1.-exp(-pow(k,1.75))); return mix(c,mix(uHor,vec3(1.),.45),uMist*smoothstep(5.,46.,d)); }
-  vec3 around(vec3 r){ return r.y>0.?mix(airCol(r),uTop,pow(clamp(r.y,0.,1.),.6)):mix(airCol(r),uGnd,smoothstep(0.,-.35,r.y)); }`;
+  uniform float uTime,uHaze,uFall,uNear,uShade; uniform sampler2D uNoise,uBump; uniform vec3 uSun,uTop,uHor,uGlow,uGnd; uniform vec2 uWind;
+  vec3 airCol(vec3 d){ float g=max(dot(d,uSun),0.); return mix(uHor,uGlow,clamp(pow(g,5.)*.42+pow(g,36.)*.34,0.,1.)*smoothstep(-.35,.1,uSun.y)); }
+  float veil(vec3 to){ float d=length(to), q=clamp(to.y*uFall,-6.,6.), den=exp(-max(cameraPosition.y,0.)*uFall)*(abs(q)>.001?(1.-exp(-q))/q:1.); return 1.-exp(-pow(d*uHaze*den,1.35)); }
+  vec3 air(vec3 c,vec3 to){ return mix(c,airCol(normalize(to)),veil(to)); }
+  vec3 around(vec3 r){ return r.y>0.?mix(airCol(r),uTop,pow(clamp(r.y,0.,1.),.55)):mix(airCol(r),uGnd,smoothstep(0.,-.35,r.y)); }
+  float cloudShade(vec2 p){ return mix(1.,smoothstep(.36,.56,texture2D(uNoise,p/2048.+uTime*uWind*.0011).g),uShade); }`;
 
+// every lit thing shares this: the same air, the same drifting cloud shadows
+const SUNLIT = T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=gSun;');
 export function bend(mat, tweak) {
   mat.fog = false;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, SHARED);
-    s.vertexShader = 'uniform float uCurve,uLead,uTime,uTheme; varying vec3 vHz;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-      mvPosition.y -= uCurve*mvPosition.z*mvPosition.z; gl_Position = projectionMatrix*mvPosition;
+    s.vertexShader = 'uniform float uTime; uniform vec2 uWind; varying vec3 vHz; varying vec2 vWp;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vHz=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;
       { vec4 wp=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         wp=instanceMatrix*wp;
       #endif
-      vHz=(modelMatrix*wp).xyz-cameraPosition; }`);
-    s.fragmentShader = 'varying vec3 vHz;\n' + AIR + '\n' + s.fragmentShader.replace('#include <opaque_fragment>', '/*add*/ outgoingLight=air(outgoingLight,vHz);\n#include <opaque_fragment>');
+      vWp=(mat3(modelMatrix)*wp.xyz).xz+mod(modelMatrix[3].xz,4096.); }`);
+    s.fragmentShader = 'varying vec3 vHz; varying vec2 vWp; float gSun=1.;\n' + AIR + '\n' + s.fragmentShader
+      .replace('#include <lights_fragment_begin>', 'gSun=cloudShade(vWp);\n' + SUNLIT)
+      .replace('#include <opaque_fragment>', '/*add*/ outgoingLight=air(outgoingLight,vHz);\n#include <opaque_fragment>');
     if (tweak) tweak(s);
   };
   return mat;
@@ -108,9 +113,9 @@ export const surf = bend(new T.MeshLambertMaterial({ vertexColors: true, shadowS
 /* clouds are soft sprites, lit from the sun's side */
 export const cloudMat = new T.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: share({ }), defines: {},
-  vertexShader: `uniform float uCurve; varying vec2 vQ; varying vec3 vHz; varying float vR; varying vec3 vT;
+  vertexShader: `varying vec2 vQ; varying vec3 vHz; varying float vR; varying vec3 vT;
     void main(){ vec4 o=modelMatrix*vec4(instanceMatrix[3].xyz,1.); vec2 k=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz)); vR=fract(o.x*.37+o.z*.017); vQ=position.xy;
-      vec4 m=viewMatrix*o; m.xy+=position.xy*k*vec2(5.6,3.3); m.y-=uCurve*m.z*m.z; vHz=(vec4(m.xyz,0.)*viewMatrix).xyz; vT=instanceColor; gl_Position=projectionMatrix*m; }`,
+      vec4 m=viewMatrix*o; m.xy+=position.xy*k*vec2(5.6,3.3); vHz=(vec4(m.xyz,0.)*viewMatrix).xyz; vT=instanceColor; gl_Position=projectionMatrix*m; }`,
   fragmentShader: `${AIR}
     varying vec2 vQ; varying vec3 vHz; varying float vR; varying vec3 vT;
     float body(vec2 q){ float n=texture2D(uNoise,q*.17+vR*7.).r*.62+texture2D(uNoise,q*.43+vR*3.+uTime*.002).r*.38; float r=length(q*vec2(1.,q.y<0.?1.7:1.)); return n*1.25-r*.98; }

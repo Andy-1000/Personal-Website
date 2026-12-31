@@ -1,0 +1,134 @@
+// All the sound, made from scratch when you press Fly. One tune, played in a new
+// key by new instruments in every land. The orchestra grows with the flock.
+const hz = (n) => 440 * 2 ** ((n - 69) / 12), PI2 = Math.PI * 2;
+const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], PENTA = [0, 2, 4, 7, 9];
+const deg = (sc, d) => sc[((d - 1) % 7 + 7) % 7] + 12 * Math.floor((d - 1) / 7);
+
+// eight eighth-notes a bar: a number is a step of the scale, - holds, . rests
+const A = [[1, '5 - 3 - 5 - 8 -'], [5, '7 - - 5 2 - - -'], [6, '8 - 7 - 8 - 10 -'], [4, '9 - 8 - 6 - - -'], [1, '5 - 8 - 9 - 10 -'], [3, '9 - - 7 5 - - -'], [4, '6 - 8 - 7 - 6 -'], [5, '5 - - - - - . .']];
+const B = [[6, '10 - - 9 10 - 12 -'], [4, '11 - 10 - 8 - - -'], [1, '10 - - 8 10 - 12 -'], [5, '12 - - 11 9 - - -'], [6, '10 - 12 - 13 - 12 -'], [4, '13 - - 12 10 - 8 -'], [2, '9 - 10 - 11 - 13 -'], [5, '12 - - - - - . .']];
+const SONG = [...A, ...A, ...B, ...B].map(([c, m]) => ({ c, m: m.split(' ') }));
+const LAND = [
+  { root: 62, lead: 'flute', comp: 'harp', arp: [0, 1, 2, 3, 4, 3, 2, 1], bass: 'x.......x.....x.' },
+  { root: 65, lead: 'piano', comp: 'pizz', arp: [0, 2, 1, 2, 3, 2, 1, 2], bass: 'x.....x...x.....' },
+  { root: 57, lead: 'guitar', comp: 'guitar', arp: [0, 2, 3, 2, 1, 3, 2, 3], bass: 'x.....x.x.....x.', up: 12 },
+  { root: 60, lead: 'violin', comp: 'harp', arp: [0, 1, 2, 3, 4, 5, 4, 2], bass: 'x.........x.....' },
+  { root: 63, lead: 'celesta', comp: 'piano', arp: [0, 2, 3, 4, 3, 2, 1, 2], bass: 'x.......x.......' },
+  { root: 57, lead: 'horn', comp: 'pizz', arp: [0, 0, 2, 0, 3, 0, 2, 1], bass: 'x..x..x.x..x..x.', minor: true, up: 12 },
+];
+
+export class Sound {
+  constructor() { this.muted = false; this.step = 0; this.next = 0; this.last = {}; }
+  start(ctx) {
+    if (this.a) { if (this.a.state === 'suspended') this.a.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!ctx && !AC) return;
+    const a = this.a = ctx || new AC({ latencyHint: 'interactive' }); if (!ctx && a.state === 'suspended') a.resume();
+    const G = (v, to) => { const g = a.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
+    const lim = a.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.attack.value = 0.005; lim.release.value = 0.22; lim.knee.value = 10;
+    this.out = G(this.muted ? 0 : 0.85, a.destination); lim.connect(this.out);
+    this.tone = a.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 15000; this.tone.Q.value = 0.6; this.music = G(0.72, this.tone); this.tone.connect(lim); this.fx = G(0.8, lim);
+    this.make(a); const verb = a.createConvolver(); verb.buffer = this.S.hall; verb.connect(lim); this.wet = G(0.42, verb); this.mwet = G(0.40, verb);
+    const loop = (buf, f, q) => { const s = a.createBufferSource(), b = a.createBiquadFilter(), g = G(0, lim); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(g); s.start(); return { s, b, g }; };
+    this.wings = loop(this.S.flutter, 1300, 0.5); this.rush = loop(this.S.noise, 900, 0.7); this.wind = loop(this.S.noise, 500, 0.9); this.next = a.currentTime + 0.08; this.step = 0;
+  }
+
+  /* every instrument is a short recording, drawn by arithmetic */
+  make(a) {
+    const R = a.sampleRate, S = this.S = {}, rnd = () => Math.random() * 2 - 1, ex = Math.exp, sin = (x) => Math.sin(PI2 * x);
+    const mk = (d, f, ch = 1) => { const n = (d * R) | 0, b = a.createBuffer(ch, n, R); for (let c = 0; c < ch; c++) { const o = b.getChannelData(c); for (let i = 0; i < n; i++) o[i] = f(i / R, i, c) * Math.min(1, (n - i) / 600); } return b; };
+    const string = (d, f, bright, damp) => { const N = Math.round(R / f), L = new Float32Array(N); let p = 0; for (let i = 0; i < N; i++) { p += (rnd() - p) * bright; L[i] = p; } let k = 0, m = 0, av = 0; for (const v of L) av += v / N; for (let i = 0; i < N; i++) { L[i] -= av; m = Math.max(m, Math.abs(L[i])); } const b = mk(d, () => { const j = (k + 1) % N, v = L[k]; L[k] = (L[k] * 0.5 + L[j] * 0.5) * damp; k = j; return v / m; }); b.tune = f / (R / (N + 0.5)); return b; };
+    S.harp = string(2.0, hz(64), 0.16, 0.9985); S.guitar = string(1.8, hz(60), 0.34, 0.9975); S.pizz = string(0.6, hz(60), 0.22, 0.978);
+    // felt piano: soft hammer, partials a little sharp, the high ones gone first
+    { const f = hz(64), P = Array.from({ length: 9 }, (_, i) => { const k = i + 1; return [f * k * Math.sqrt(1 + 0.0005 * k * k), 0.9 / k ** 1.75, 1.1 + 0.75 * k]; }); let l = 0; S.piano = mk(2.4, (t) => { let s = 0; for (const [w, g, d] of P) s += sin(w * t) * g * (0.75 * ex(-t * d * 2.2) + 0.25 * ex(-t * d * 0.6)); l += (rnd() - l) * 0.05; return (s * Math.min(1, t * 240) + l * 1.1 * ex(-t * 38)) * 0.75; }); }
+    S.bass = mk(1.3, (t) => { const f = hz(38); return (sin(f * t) + 0.42 * sin(2 * f * t) * ex(-t * 3) + 0.16 * sin(3 * f * t) * ex(-t * 6)) * ex(-t * 2.2) * Math.min(1, t * 130) * 0.8; });
+    { const F = hz(76); S.celesta = mk(1.7, (t) => (sin(F * t) * ex(-t * 3.2) + 0.22 * sin(4 * F * t) * ex(-t * 9) + 0.10 * sin(2 * F * t) * ex(-t * 5)) * Math.min(1, t * 700) * 0.7); }
+    let p = 0; S.drum = mk(0.7, (t) => { p += (52 + 48 * ex(-t * 26)) / R; return sin(p) * ex(-t * 7.5) * Math.min(1, t * 500) * 0.95; });
+    let l = 0; S.brush = mk(0.26, (t) => { l += (rnd() - l) * 0.35; return (rnd() * 0.45 - l * 0.6) * Math.min(1, t * 90) * ex(-t * 17) * 0.5; });
+    let h = 0; S.shake = mk(0.10, (t) => { const n = rnd(), v = n - h; h = n; return v * Math.min(1, t * 45) * ex(-t * 40) * 0.34; });
+    let c = 0; S.swell = mk(2.6, (t) => { const n = rnd(), v = n - c; c = n; return v * (t < 1.1 ? (t / 1.1) ** 3 : ex(-(t - 1.1) * 2.6)) * 0.36; }); let c2 = 0; S.cymbal = mk(2.4, (t) => { const n = rnd(), v = n - c2; c2 = n; return v * Math.min(1, t * 90) * ex(-t * 2.4) * 0.26; });
+    // birds
+    let u = 0; S.chirp = mk(0.13, (t) => { u += (2150 + 900 * Math.sin(t * 24) + 240 * sin(46 * t)) / R; return sin(u) * Math.sin(Math.min(1, t / 0.13) * Math.PI) ** 0.8 * 0.6; });
+    let v = 0; S.pip = mk(0.16, (t) => { v += (2500 - 4200 * t) / R; return (sin(v) + 0.2 * sin(2 * v)) * ex(-t * 14) * Math.min(1, t * 160) * 0.5; });
+    // a falcon: a hoarse whistle that breaks and falls
+    { let ph = 0, n1 = 0; S.cry = mk(1.05, (t) => { const k = t / 1.05, f = 2050 + 780 * Math.min(1, t * 14) - 1150 * k ** 1.6 + 60 * sin(31 * t); ph += f / R; n1 += (rnd() - n1) * 0.5; const rough = 0.62 + 0.38 * sin(72 * t + 0.6 * sin(9 * t)); return Math.tanh((sin(ph) + 0.45 * sin(2 * ph) + 0.2 * sin(3 * ph) + n1 * 0.4) * rough * 1.1) * Math.min(1, t * 30) * (1 - k) ** 0.8 * 0.5; }); }
+    // the airship complaining
+    { let g = 0, y = 0; S.groan = mk(2.2, (t) => { const f = 74 - 17 * t + 5 * sin(2.3 * t); g += f / R; let s = 0; for (let k = 1; k < 9; k++) s += sin(g * k * (1 + k * 0.002)) / k * (0.6 + 0.4 * sin(1.7 * k * t)); y += (s - y) * 0.16; return y * Math.min(1, t * 6) * Math.min(1, (2.2 - t) * 1.4) * 0.62; }); }
+    const PART = [1, 1.47, 2.09, 2.56, 3.19, 4.07, 5.43]; S.clang = mk(1.9, (t) => { let s = 0; for (let i = 0; i < 7; i++) s += sin(392 * PART[i] * t + i * 0.3) * ex(-t * (2.2 + i * 1.5)) / (1 + i * 0.45); return (s * 0.30 + rnd() * ex(-t * 26) * 0.30) * Math.min(1, t * 900); }); S.ting = mk(0.5, (t) => (sin(1244 * t) + 0.45 * sin(2660 * t) * ex(-t * 9) + 0.2 * sin(4100 * t) * ex(-t * 18)) * ex(-t * 11) * Math.min(1, t * 900) * 0.4);
+    let g = 0, gn = 0; S.thud = mk(0.4, (t) => { g += (58 + 70 * ex(-t * 34)) / R; gn += (rnd() - gn) * 0.10; return (sin(g) * ex(-t * 11) + gn * 1.2 * ex(-t * 20)) * Math.min(1, t * 500); });
+    let y = 0; S.splash = mk(1.1, (t) => { y += (rnd() - y) * (0.6 * ex(-t * 3.4) + 0.02); return y * Math.min(1, t * 40) * ex(-t * 3.6) * 1.2; });
+    S.noise = mk(2, rnd); S.flutter = mk(2, (t) => rnd() * (0.55 * Math.max(0, sin(11 * t)) ** 2 + 0.45 * Math.max(0, sin(13.5 * t + 0.3)) ** 2)); let v1 = [0, 0]; S.hall = mk(2.3, (t, i, c) => { v1[c] += (rnd() - v1[c]) * (0.75 * ex(-t * 1.3) + 0.12); return v1[c] * ex(-t * 2.5) * Math.min(1, t * 90) * 0.40; }, 2);
+  }
+  play(name, t, v, rate = 1, bus = this.fx, pan = 0, wet = null) {
+    const a = this.a, b = this.S[name], s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = rate * (b.tune || 1); g.gain.value = v; s.connect(g); let o = g; if (pan && a.createStereoPanner) { o = a.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(bus); if (wet) o.connect(wet); s.start(t); return s;
+  }
+  // bowed and blown things are drawn live, so they can swell
+  sing(n, t, dur, v, o, pan = 0) {
+    const a = this.a, g = a.createGain(), l = a.createBiquadFilter(), f = hz(n), e = t + dur; let out = l; l.type = 'lowpass'; l.Q.value = o.q || 0.5; l.frequency.setValueAtTime(o.lo, t); l.frequency.linearRampToValueAtTime(o.hi, t + o.at * 1.4); l.frequency.setTargetAtTime(o.lo, e, 0.2);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(o.at, dur * 0.7)); g.gain.setTargetAtTime(v * 0.8, t + o.at, 0.4); g.gain.setTargetAtTime(0, e, o.rel); g.connect(l);
+    let vib = null; if (o.vib) { vib = a.createOscillator(); const vg = a.createGain(); vib.frequency.value = 5.1; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * o.vib, t + 0.35); vib.connect(vg); vib.start(t); vib.stop(e + o.rel * 5); vib.g = vg; }
+    for (const d of o.det) { const s = a.createOscillator(); s.type = o.type; s.frequency.value = f; s.detune.value = d; if (vib) vib.g.connect(s.frequency); s.connect(g); s.start(t); s.stop(e + o.rel * 5); }
+    if (pan && a.createStereoPanner) { out = a.createStereoPanner(); out.pan.value = pan; l.connect(out); } out.connect(this.music); out.connect(this.mwet);
+  }
+  note(inst, n, t, dur, v, pan = 0) {
+    if (inst === 'flute') return this.sing(n, t, dur, v * 0.62, { type: 'triangle', det: [0], lo: 1400, hi: 2600, at: 0.07, rel: 0.09, vib: 0.006 }, pan);
+    if (inst === 'violin') return this.sing(n, t, dur, v * 0.20, { type: 'sawtooth', det: [-4, 5], lo: 1100, hi: 2700, at: 0.12, rel: 0.14, vib: 0.005 }, pan);
+    if (inst === 'horn') return this.sing(n - 12, t, dur, v * 0.42, { type: 'sawtooth', det: [-3, 3], lo: 380, hi: 1150, at: 0.08, rel: 0.12, vib: 0.0015 }, pan);
+    if (inst === 'pad') return this.sing(n, t, dur, v, { type: 'sawtooth', det: [-9, 8], lo: 420, hi: 1250, at: 0.55, rel: 0.45 }, pan);
+    const base = { harp: 64, guitar: 60, pizz: 60, piano: 64, bass: 38, celesta: 76 }[inst]; this.play(inst, t, v, 2 ** ((n - base) / 12), this.music, pan, inst === 'bass' ? null : this.mwet);
+  }
+
+  update(G, dt) {
+    const a = this.a; if (!a || a.state !== 'running' && !this.offline) return; const now = a.currentTime, f = G.flock, play = G.state === 'play', white = G.world.white;
+    this.G = G; const calm = G.state === 'over' || (play && G.scale < 0.6); const cut = calm ? 900 : play ? 14000 * (1 - f.q) ** 2 + 1000 : 14000; this.tone.frequency.setTargetAtTime(cut, now, 0.06);
+    // a big flock turning sounds like surf
+    const sp = Math.min(1, Math.hypot(f.lead.vx, f.lead.vy) / 28), al = Math.min(1, f.waves.reduce((s, w) => s + w.k * Math.max(0, 1 - w.r / 20), 0)), big = Math.min(1, Math.sqrt(f.ns) / 26);
+    this.wings.g.gain.setTargetAtTime(play ? (0.015 + 0.075 * big) * (0.4 + 0.6 * sp) * (1 - f.q * 0.7) : 0, now, 0.10); this.rush.g.gain.setTargetAtTime(play ? big * (0.02 + 0.13 * sp + 0.06 * al) * (1 - f.q * 0.4) : 0, now, 0.14); this.rush.b.frequency.setTargetAtTime(520 + 900 * sp + 300 * al, now, 0.12);
+    this.wind.g.gain.setTargetAtTime(play ? 0.014 + f.q * 0.09 : 0.006, now, 0.09); this.wind.b.frequency.setTargetAtTime(380 + f.q * 900, now, 0.12);
+    if (this.next < now - 0.25) this.next = now + 0.05;
+    while (this.next < now + 0.16) { this.tick(this.next, G, white > 0.55); this.next += 60 / ((G.stage === 'chase' && play ? 124 : 104) + Math.min(14, (G.lap || 0) * 3)) / 4; this.step++; }
+  }
+  tick(t, G, white) {
+    const st = this.step % 16, bar = (this.step >> 4) % SONG.length, { c, m } = SONG[bar], L = LAND[G.land] || LAND[0], sc = L.minor ? MIN : MAJ, root = L.root, n = G.flock.ns, over = G.state !== 'play', up = L.up || 0;
+    if (st === 0) this.lv = over ? 1 : n < 28 ? 0 : n < 90 ? 1 : n < 220 ? 2 : n < 450 ? 3 : 4; const lv = this.lv || 0, nt = (d) => root + deg(sc, d), M = this.music, hush = white ? 0.6 : 1, bar4 = 60 / 104 * 4;
+    t += Math.random() * 0.008;   // hands, not a machine
+    if (L.bass[st] === 'x' && !(white && st) && !(over && st)) { let b = nt(st > 8 && L.bass[8] !== 'x' ? c + 4 : c) - 24; while (b > 49) b -= 12; while (b < 34) b += 12; this.note('bass', b, t, 0.3, (lv ? 0.52 : 0.40) * hush); }
+    // the rolling figure
+    if (st % 2 === 0) { const d = [c, c + 4, c + 7, c + 9, c + 11, c + 14][L.arp[st >> 1]]; let k = nt(d); while (k > 84) k -= 12; while (k < 50) k += 12; this.note(L.comp, k, t, 0.3, ({ harp: 0.34, pizz: 0.30, guitar: 0.24, piano: 0.22 }[L.comp]) * (st % 8 ? 0.78 : 1) * hush, Math.sin(st * 0.7) * 0.4); }
+    // strings underneath
+    if (st === 0 && (lv >= 1 || white)) [c, c + 2, c + 4].forEach((d, i) => { let k = nt(d); while (k > 69) k -= 12; while (k < 53) k += 12; this.note('pad', k, t, bar4 * 0.92, (white ? 0.030 : [0, 0.014, 0.022, 0.034, 0.042][lv]) * (over ? 0.8 : 1), (i - 1) * 0.5); });
+    // the tune
+    if (st % 2 === 0 && lv >= 1 && !white) { const x = m[st >> 1]; if (x !== '.' && x !== '-') { let hold = 1; for (let i = (st >> 1) + 1; i < 8 && m[i] === '-'; i++) hold++; const k = nt(+x) + up, len = hold * 0.27, inst = over ? 'piano' : L.lead; this.note(inst, k, t, len, lv >= 2 ? 0.40 : 0.32, -0.12); if (lv >= 3) this.note('violin', nt(+x - 2) + up, t, len, 0.22, 0.35); if (lv >= 4) { this.note('celesta', k + (k > 74 ? 0 : 12), t, len, 0.12, -0.4); this.note('horn', nt(+x) + up, t, len, 0.18, 0.1); } } }
+    if (white || over) return;
+    // a light hand on the drums
+    const chase = G.stage === 'chase', fill = bar % 8 === 7 && st >= 8; if (lv >= 1 && (st === 0 || (st === 8 && lv >= 2) || (chase && (st === 6 || st === 12)) || (lv >= 4 && st === 10))) this.play('drum', t, (st ? 0.42 : 0.56) * (chase ? 1.15 : 1), 1, M);
+    if (lv >= 2 && (st === 4 || st === 12)) this.play('brush', t, 0.42, 1, M, 0.1, this.mwet); if (lv >= 1) this.play('shake', t, (st % 4 === 2 ? 0.26 : 0.10) * (lv >= 3 ? 1.1 : 0.8), 1, M, 0.35);
+    if (lv >= 3 && fill && st % 2 === 0) this.play('drum', t, 0.34 + (st - 8) * 0.03, 1.7 - (st - 8) * 0.06, M, (st - 11) * 0.12, this.mwet); if (bar % 8 === 7 && st === 6 && lv >= 2) this.play('swell', t, 0.42, 1, M, 0, this.mwet);
+  }
+
+  phrase(inst, notes, gap, v, t0, hold = 1.6) { const L = LAND[this.G?.land || 0], sc = L.minor ? MIN : MAJ; notes.forEach((d, i) => this.note(inst, L.root + (L.up || 0) + deg(sc, d), t0 + i * gap, gap * hold, v, (i / notes.length - 0.5) * 0.8)); }
+  sfx(n, x = 0) {
+    const a = this.a; if (!a) return; const t = a.currentTime + 0.003, W = this.wet, r = Math.random(), L = LAND[this.G?.land || 0], ago = t - (this.last[n] || -9); const P = (...k) => this.play(...k);
+    const gap = { join: 0.045, lost: 0.07, tick: 0.035, splash: 0.12, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05 }[n]; if (gap && ago < gap) return; this.last[n] = t;
+    switch (n) {
+      case 'join': { const k = Math.min(x, 20) - 1, m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.20, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); if (r < 0.5) P('chirp', t, 0.07, 0.85 + Math.random() * 0.5, this.fx, r * 2 - 0.5, W); break; }
+      case 'lost': P('pip', t, 0.13, 0.75 + r * 0.5, this.fx, r - 0.5, W); break;
+      case 'warn': P('cry', t, 0.16, 1.05 + r * 0.1, this.fx, r - 0.5, W); break;
+      case 'cry': P('cry', t, 0.42, 0.92 + r * 0.08, this.fx, 0, W); break;
+      case 'stoop': this.sweep(t, 0.55, 380, 2100, 0.30); break; case 'toss': P('cry', t, 0.14, 1.25 + r * 0.15, this.fx, r - 0.5, W); this.sweep(t, 0.4, 500, 1500, 0.10); break;
+      case 'bonk': P('thud', t, 0.95, 0.95 + r * 0.15); this.sweep(t, 0.25, 1800, 500, 0.12); break;
+      case 'tick': P('ting', t, 0.20, 0.75 + x * 0.5 + r * 0.04, this.fx, r - 0.5, W); break;
+      case 'smash': P('clang', t, x > 1 ? 0.62 : 0.48, x > 1 ? 0.74 : 1, this.fx, 0, W); P('drum', t, 1, 0.9, this.fx, 0, W); P('cymbal', t, 0.5, 1, this.fx, 0, W); for (let i = 0; i < 9; i++) P('chirp', t + 0.15 + i * 0.05, 0.08, 0.8 + Math.random() * 0.6, this.fx, Math.random() * 1.6 - 0.8, W); this.phrase('harp', [1, 2, 3, 5, 6, 8, 9, 10, 12], 0.045, 0.34, t + 0.05); this.sweep(t + 0.05, 1.1, 500, 1500, 0.22); break;
+      case 'hoop': this.phrase('celesta', [Math.min(12, x), Math.min(12, x) + 4], 0.08, 0.40, t); break;
+      case 'clean': this.phrase('celesta', [1, 5, 8].map((d) => d + Math.min(4, x - 1)), 0.08, 0.40, t); break;
+      case 'squeeze': this.sweep(t, 0.30, 400, 2000, 0.16); break; case 'spread': this.sweep(t, 0.42, 1500, 420, 0.17); break;
+      case 'splash': P('splash', t, 0.5, 0.85 + r * 0.25, this.fx, r - 0.5); break;
+      case 'groan': P('groan', t, 0.50, 0.95 + r * 0.1, this.fx, 0, W); break; case 'sink': P('groan', t, 0.55, 0.72, this.fx, 0, W); this.sweep(t, 2.4, 2200, 300, 0.20); break;
+      case 'mile': this.phrase('celesta', [5, 8, 10, 12], 0.10, 0.34, t); break; case 'land': this.sweep(t, 2.0, 300, 2600, 0.10); this.phrase('harp', [1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15], 0.075, 0.30, t); break; case 'drop': P('cymbal', t, 0.55, 1, this.fx, 0, W); P('drum', t, 0.8, 0.9, this.fx, 0, W); break;
+      case 'fanfare': this.phrase('horn', [1, 5, 8, 10], 0.24, 0.75, t + 0.05, 2.6); this.phrase('violin', [8, 10, 12, 15], 0.24, 0.6, t + 0.05, 2.6); this.phrase('harp', [1, 3, 5, 8, 10, 12, 15], 0.07, 0.34, t + 0.2); break;
+      case 'over': this.phrase('piano', [8, 7, 5, 3, 1], 0.34, 0.45, t); break;
+    }
+  }
+  sweep(t, d, f0, f1, v) { const a = this.a, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = this.S.noise; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.0; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * 0.45); g.gain.linearRampToValueAtTime(0, t + d); s.connect(f); f.connect(g); g.connect(this.fx); g.connect(this.wet); s.start(t, Math.random()); s.stop(t + d + 0.02); }
+  toggle() { this.muted = !this.muted; if (this.a) this.out.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.a.currentTime, 0.02); return this.muted; }
+  sleep(on) { if (!this.a || this.offline) return; if (on) this.a.suspend(); else this.a.resume(); }
+}

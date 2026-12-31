@@ -50,9 +50,10 @@ const PLUMAGE = `
         gBu=vec2(s.y*1.4,(s.x-.6)*.55)*amt*.55; }
       if(vPt.z>.02){ float b=sin(vU.y*3.1416*1.5+sin(vU.x*2.2)*.8); c=mix(c,c*.24,vPt.z*smoothstep(.45,.75,b)*(1.-smoothstep(.3,1.2,px))); } }
     else { float x=vU.y-2.,u=vU.x,a=abs(u),d2=fwidth(x*120.+a*20.); c*=1.+.13*sin(x*120.+a*20.+sd01*9.)*(1.-smoothstep(1.2,3.,d2)); c*=1.-.30*smoothstep(.72,1.,a)*(1.-vPt.y); c*=.93+.12*smoothstep(-.8,.4,u); float sh=1.-smoothstep(.02,.07,a); c=mix(c,under?c*1.7+.06:c*.62,sh*(1.-smoothstep(.1,.5,fwidth(u)))*.8); if(vPt.z>.02) c=mix(c,vec3(.55,.50,.43),vPt.z*.45*smoothstep(.3,.7,sin(x*44.))*smoothstep(.15,.35,a)*(1.-smoothstep(.3,1.,fwidth(x)*44.))*(under?1.:.45)); }
-    c*=.92+.16*fract(sd01*17.3); c=mix(c,c*.42,vX.w); gIr=min(vPt.w,1.); gEye=step(1.5,vPt.w); diffuseColor.rgb=c; }`;
+    c*=.92+.16*fract(sd01*17.3); c=mix(c,c*.42,max(0.,vX.w)); gIr=min(vPt.w,1.); gEye=step(1.5,vPt.w); diffuseColor.rgb=c; }`;
 const SHEEN = `
-  { vec3 V=normalize(vHz),N=normalize((vec4(normal,0.)*viewMatrix).xyz),H=normalize(uSun-V); float nv=max(0.,dot(N,-V)),fr=pow(1.-nv,4.),nh=max(0.,dot(N,H));
+  { if(vX.w<0.){ float gd=-vX.w; vec3 Ng=normalize((vec4(normal,0.)*viewMatrix).xyz); outgoingLight=mix(outgoingLight,vec3(1.,.84,.58)*(uGlow*(.30+.90*max(0.,dot(Ng,uSun)))+around(Ng)*.55),gd); }   // all of them as one: lit from within
+    vec3 V=normalize(vHz),N=normalize((vec4(normal,0.)*viewMatrix).xyz),H=normalize(uSun-V); float nv=max(0.,dot(N,-V)),fr=pow(1.-nv,4.),nh=max(0.,dot(N,H));
     if(gEye>.5) outgoingLight=vec3(.012)+uGlow*pow(nh,260.)*5.+around(reflect(V,N))*(.05+.5*fr);
     else { gIr*=.18+.82*smoothstep(26.,5.,length(vHz)); vec3 ir=mix(vec3(.030,.120,.085),vec3(.075,.050,.095),smoothstep(.30,.95,nh*.6+(1.-nv)*.7)); ir=mix(ir,vec3(.045,.085,.150),smoothstep(.5,.9,fract(vX.z*3.+nv*.8))*.30); outgoingLight+=gIr*ir*(pow(nh,9.)*1.5*gSun+.08*around(reflect(V,N)))+uGlow*pow(nh,30.)*(.05+gIr*.16)*gSun+around(reflect(V,N))*fr*.10;
       if(vX.x>2.5){ float tr=pow(max(dot(V,uSun),0.),2.); vec3 lit=diffuseColor.rgb*uGlow*gSun; outgoingLight+=lit*mix(vec3(1.),vec3(1.,.93,.84),.5)*(max(0.,-dot(N,uSun))*.55+tr*.7)*.75; } } }`;

@@ -168,7 +168,7 @@ function begin(keep) {
   if (G.state !== 'title') return; sound.start(); const g = G.word; Object.assign(C, { ox: camP.x, oy: camP.y, oz: camP.z, lx: camL.x, ly: camL.y, lz: camL.z, blend: 0, yaw: g.yaw, pitch: 0, roll: 0, back: 9, d: 1 });
   const x = g.x - Math.sin(g.yaw) * 24, z = g.z - Math.cos(g.yaw) * 24; flock.reset(x, g.y + 1, z, g.yaw); L.v = 20; const had = keep === true ? store.get('birds') : 0; G.from = had; life.burst(g, flock, Math.max(0, had - 1)); for (let i = flock.count; i < had; i++) { const a = rnd(0, 6.28), r = rnd(6, 30), y = L.y + rnd(-8, 14); if (flock.add(0, L.x + Math.cos(a) * r, y, L.z + Math.sin(a) * r, L.vx, 0, L.vz) < 0) { flock.extra = had - i; break; } } G.word = null; flock.ns = Math.max(1, Math.min(had, 60)); G.state = 'play'; G.play0 = G.t; Object.assign(G, { mx: 0, my: 0, sx: 0, sy: 0, peak: Math.max(1, had), flown: 0, combo: 0, hold: false, kinds: 1, saveT: 0 }); life.nextHawk = 45; root.classList.add('playing'); sound.sfx('land'); view.focus?.();
 }
-function pause(on) { if (G.state !== 'play' || G.paused === on) return; G.paused = on; root.classList.toggle('paused', on); if (on) { store.set('top', G.best); store.set('birds', flock.count); $('p-peak').textContent = nice(G.peak); $('p-best').textContent = nice(G.best); $('p-kinds').textContent = bits(G.kinds) + ' of 8'; $('p-far').textContent = (G.flown / 1000).toFixed(1) + ' km'; $('resume').focus(); } G.hold = G.pad = false; if (document.hidden || on) sound.sleep(true); else sound.sleep(false); }
+function pause(on) { if (G.state !== 'play' || G.paused === on) return; G.paused = on; root.classList.toggle('paused', on); if (on) { store.set('top', G.best); store.set('birds', flock.count); $('p-peak').textContent = nice(G.peak); $('p-best').textContent = nice(Math.max(G.best, G.peak)); $('p-kinds').textContent = bits(G.kinds) + ' of 8'; $('p-far').textContent = (G.flown / 1000).toFixed(1) + ' km'; $('resume').focus(); } G.hold = G.pad = false; if (document.hidden || on) sound.sleep(true); else sound.sleep(false); }
 
 /* ---------- hands */
 const fingers = new Map(); let keys = {}, keyed = false;
@@ -188,15 +188,21 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 /* ---------- running */
 const maxPr = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75); let pr = Math.min(maxPr, small ? 1.1 : 1), slow = 0, cnt = 0, good = 0;
-function fit() { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } addEventListener('resize', fit);
+function fit() { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } let unfit = false; addEventListener('resize', () => { unfit = true; });   // a canvas goes blank when it changes size, so that waits until the next picture is about to be drawn
 // ask the graphics chip how long a picture takes, and draw as sharply as it can manage
 const gl = renderer.getContext(), clock = gl.getExtension('EXT_disjoint_timer_query_webgl2'), asked = []; let gpu = 0;
 function timed(draw) { if (!clock || asked.length > 3 || G.f++ % 3) return draw(); const q = gl.createQuery(); gl.beginQuery(clock.TIME_ELAPSED_EXT, q); draw(); gl.endQuery(clock.TIME_ELAPSED_EXT); asked.push(q); }
 function heard() { while (asked.length && gl.getQueryParameter(asked[0], gl.QUERY_RESULT_AVAILABLE)) { const q = asked.shift(), v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); if (!gl.getParameter(clock.GPU_DISJOINT_EXT) && v > 0.2 && v < 200) gpu = gpu ? gpu + (v - gpu) * 0.18 : v; } }
-const sharp = (k) => { k = cl(k, 0.55, maxPr); if (Math.abs(k - pr) > 0.03 || (k === maxPr && pr !== k)) { pr = k; fit(); } };
-function pace(dt) { heard(); slow += dt; if (++cnt < 24) return; const m = slow / cnt * 1000; slow = cnt = 0; if (gpu) { if (m > 18 && gpu > 11.5 || gpu > 15.6) sharp(pr * cl(Math.sqrt(12.8 / gpu), 0.82, 0.97)); else if (m < 17.6 && gpu < 11.8 && pr < maxPr) sharp(pr * cl(Math.sqrt(12.8 / gpu), 1.03, 1.12)); } else if (m > 19) { sharp(pr * 0.88); good = 0; } else if (m < 17.3 && ++good > 12) { good = 0; sharp(pr * 1.06); } }
+const sharp = (k) => { k = cl(k, 0.55, maxPr); if (Math.abs(k - pr) > 0.03 || (k === maxPr && pr !== k)) { pr = k; unfit = true; } };
+// less sharp only when pictures are really coming late, sharper when there is time to spare, and not straight back to what has just proved too much
+let roof = maxPr, held = 0, rose = 99, bad = 0;
+function pace(dt) {
+  heard(); if (G.state === 'play' && G.t - G.play0 < 3.5) return; slow += dt; if (++cnt < 24) return; const m = slow / cnt * 1000; held += slow; rose += slow; slow = cnt = 0; if (held > 45) roof = maxPr;
+  if (m > (gpu ? 18 : 19) && (!gpu || gpu > 11)) { good = 0; if (++bad > 1) { bad = 0; if (rose < 6) { roof = Math.max(0.6, pr * 0.97); held = 0; } sharp(pr * (gpu ? cl(Math.sqrt(11.5 / gpu), 0.82, 0.94) : 0.88)); } return; }
+  bad = 0; if (m > 17.6 || gpu > 12) good = 0; else if (++good > (gpu ? 4 : 10)) { good = 0; if (pr < roof - 0.03) { rose = 0; sharp(Math.min(roof, pr * (gpu ? cl(Math.sqrt(12.4 / gpu), 1.04, 1.14) : 1.07))); } }
+}
 let then = 0, even = 1 / 60; const H = 1 / 60;
-function frame(now) { requestAnimationFrame(frame); if (G.manual) return; const dt = cl((now - then) / 1000, 0, 0.05); then = now; if (G.paused) return; steer(); { const h = life.falcons.find((q) => q.mode === 2), d = h ? Math.hypot(h.x - L.x, h.y - L.y, h.z - L.z) : 99; G.slow += ((d < 24 && !calm ? 0.42 : 1) - G.slow) * ease(d < 24 ? 16 : 3.5, dt); }
+function frame(now) { requestAnimationFrame(frame); if (G.manual) return; const dt = cl((now - then) / 1000, 0, 0.05); then = now; if (unfit) { unfit = false; fit(); if (G.paused) render(0.001); } if (G.paused) return; steer(); { const h = life.falcons.find((q) => q.mode === 2), d = h ? Math.hypot(h.x - L.x, h.y - L.y, h.z - L.z) : 99; G.slow += ((d < 24 && !calm ? 0.42 : 1) - G.slow) * ease(d < 24 ? 16 : 3.5, dt); }
   even += (dt - even) * (Math.abs(dt - even) > 0.006 ? 1 : 0.08); const n = Math.max(1, Math.round(even / H)); for (let i = 0; i < n; i++) step(even / n * G.slow);   // as many steps as the screen shows pictures
   render(dt); if (ready) pace(dt); sound.update(G, dt); }
 let ready = false; fit();

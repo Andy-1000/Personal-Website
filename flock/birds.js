@@ -31,8 +31,8 @@ const POSE = `
     } else if(k>4.5){
       float a=aK.z*uW.z*iF.w; vec2 d=vec2(sin(a),cos(a)); float al=aF.x,t=aF.y; p=vec3(d.x*al-sd*d.y*t,aF.z-abs(a)*al*.05,d.y*al+sd*d.x*t);
       n=normalize(vec3(sd*n.x*d.y,n.y,0.)); p.zy=spin(p.zy,iM.w+am*s*.06); n.zy=spin(n.zy,iM.w); p.xy=spin(p.xy,tn*.45); n.xy=spin(n.xy,tn*.45); p.z+=aF.w;
-    } else { float hd=smoothstep(-.12,-.45,p.z); p.y+=hd*am*c*.030; p.x+=hd*tn*.05; p.y-=smoothstep(.1,.4,p.z)*am*c*.012; }
-    p.y-=am*c*.042;
+    } else { float hd=smoothstep(-.12,-.45,p.z); p.y+=hd*am*c*.013; p.x+=hd*tn*.05; p.y-=smoothstep(.1,.4,p.z)*am*c*.005; }
+    p.y-=am*c*.018;
   }
   vec4 birdAt(vec3 p){ return vec4(qrot(iQ,p*iP.w)+iP.xyz,1.); }`;
 
@@ -50,10 +50,9 @@ const PLUMAGE = `
         gBu=vec2(s.y*1.4,(s.x-.6)*.55)*amt*.55; }
       if(vPt.z>.02){ float b=sin(vU.y*3.1416*1.5+sin(vU.x*2.2)*.8); c=mix(c,c*.24,vPt.z*smoothstep(.45,.75,b)*(1.-smoothstep(.3,1.2,px))); } }
     else { float x=vU.y-2.,u=vU.x,a=abs(u),d2=fwidth(x*120.+a*20.); c*=1.+.13*sin(x*120.+a*20.+sd01*9.)*(1.-smoothstep(1.2,3.,d2)); c*=1.-.30*smoothstep(.72,1.,a)*(1.-vPt.y); c*=.93+.12*smoothstep(-.8,.4,u); float sh=1.-smoothstep(.02,.07,a); c=mix(c,under?c*1.7+.06:c*.62,sh*(1.-smoothstep(.1,.5,fwidth(u)))*.8); if(vPt.z>.02) c=mix(c,vec3(.55,.50,.43),vPt.z*.45*smoothstep(.3,.7,sin(x*44.))*smoothstep(.15,.35,a)*(1.-smoothstep(.3,1.,fwidth(x)*44.))*(under?1.:.45)); }
-    c*=.92+.16*fract(sd01*17.3); c=mix(c,c*.42,max(0.,vX.w)); gIr=min(vPt.w,1.); gEye=step(1.5,vPt.w); diffuseColor.rgb=c; }`;
+    c*=.92+.16*fract(sd01*17.3); c=mix(c,c*.42,vX.w); gIr=min(vPt.w,1.); gEye=step(1.5,vPt.w); diffuseColor.rgb=c; }`;
 const SHEEN = `
-  { if(vX.w<0.){ float gd=-vX.w; vec3 Ng=normalize((vec4(normal,0.)*viewMatrix).xyz); outgoingLight=mix(outgoingLight,vec3(1.,.84,.58)*(uGlow*(.30+.90*max(0.,dot(Ng,uSun)))+around(Ng)*.55),gd); }   // all of them as one: lit from within
-    vec3 V=normalize(vHz),N=normalize((vec4(normal,0.)*viewMatrix).xyz),H=normalize(uSun-V); float nv=max(0.,dot(N,-V)),fr=pow(1.-nv,4.),nh=max(0.,dot(N,H));
+  { vec3 V=normalize(vHz),N=normalize((vec4(normal,0.)*viewMatrix).xyz),H=normalize(uSun-V); float nv=max(0.,dot(N,-V)),fr=pow(1.-nv,4.),nh=max(0.,dot(N,H));
     if(gEye>.5) outgoingLight=vec3(.012)+uGlow*pow(nh,260.)*5.+around(reflect(V,N))*(.05+.5*fr);
     else { gIr*=.18+.82*smoothstep(26.,5.,length(vHz)); vec3 ir=mix(vec3(.030,.120,.085),vec3(.075,.050,.095),smoothstep(.30,.95,nh*.6+(1.-nv)*.7)); ir=mix(ir,vec3(.045,.085,.150),smoothstep(.5,.9,fract(vX.z*3.+nv*.8))*.30); outgoingLight+=gIr*ir*(pow(nh,9.)*1.5*gSun+.08*around(reflect(V,N)))+uGlow*pow(nh,30.)*(.05+gIr*.16)*gSun+around(reflect(V,N))*fr*.10;
       if(vX.x>2.5){ float tr=pow(max(dot(V,uSun),0.),2.); vec3 lit=diffuseColor.rgb*uGlow*gSun; outgoingLight+=lit*mix(vec3(1.),vec3(1.,.93,.84),.5)*(max(0.,-dot(N,uSun))*.55+tr*.7)*.75; } } }`;
@@ -101,10 +100,10 @@ export class Aviary {
   constructor(scene) { this.scene = scene; this.b = {}; this.o = new T.Vector3(); this.cam = new T.Vector3(); this.near = 9; this.mid = 40; }
   begin(cam, near = 9, mid = 40) { this.cam.copy(cam); this.near = near; this.mid = mid; this.o.set(Math.round(cam.x / 512) * 512, 0, Math.round(cam.z / 512) * 512); for (const k in this.b) this.b[k].n = 0; }
   // size in metres of body; q is the bird's heading as a quaternion
-  put(id, x, y, z, size, qx, qy, qz, qw, phase, amp, shut, spread, turn, dark, seed, pitch) {
-    const dx = x - this.cam.x, dy = y - this.cam.y, dz = z - this.cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) / size, lod = d < this.near ? 0 : d < this.mid ? 1 : 2, k = id + lod;
-    let b = this.b[k]; if (!b) b = this.b[k] = new Batch(this.scene, id, lod, lod === 0 ? 128 : id === 'starling' ? 4096 : 1024); if (b.n >= b.cap) return; const a = b.a, i = b.n++ * 16;
-    a[i] = x - this.o.x; a[i + 1] = y; a[i + 2] = z - this.o.z; a[i + 3] = size; a[i + 4] = qx; a[i + 5] = qy; a[i + 6] = qz; a[i + 7] = qw; a[i + 8] = phase; a[i + 9] = amp; a[i + 10] = shut; a[i + 11] = spread; a[i + 12] = turn; a[i + 13] = dark; a[i + 14] = seed; a[i + 15] = pitch;
+  put(id, x, y, z, size, qx, qy, qz, qw, phase, amp, shut, spread, turn, dark, seed, pitch, was = 3) {   // was: how finely it was drawn last time, so that nobody flickers between two likenesses
+    const dx = x - this.cam.x, dy = y - this.cam.y, dz = z - this.cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) / size, lod = d < this.near * (was ? 1 : 1.25) ? 0 : d < this.mid * (was < 2 ? 1.35 : 1) ? 1 : 2, k = id + lod;
+    let b = this.b[k]; if (!b) b = this.b[k] = new Batch(this.scene, id, lod, lod === 0 ? 128 : id === 'starling' ? 4096 : 1024); if (b.n >= b.cap) return lod; const a = b.a, i = b.n++ * 16;
+    a[i] = x - this.o.x; a[i + 1] = y; a[i + 2] = z - this.o.z; a[i + 3] = size; a[i + 4] = qx; a[i + 5] = qy; a[i + 6] = qz; a[i + 7] = qw; a[i + 8] = phase; a[i + 9] = amp; a[i + 10] = shut; a[i + 11] = spread; a[i + 12] = turn; a[i + 13] = dark; a[i + 14] = seed; a[i + 15] = pitch; return lod;
   }
   end() { for (const k in this.b) this.b[k].end(this.o); }
 }

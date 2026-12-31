@@ -49,9 +49,6 @@
   #score { position: absolute; left: var(--pad); top: max(18px, env(safe-area-inset-top)); line-height: 1.15; font-size: 18px; }
   #score b { display: block; font-weight: 400; font-size: 30px; font-variant-numeric: tabular-nums; }
   #score small { font-size: 19px; font-weight: 400; opacity: .85; margin-left: 2px; }
-  #line { width: clamp(150px, 15vw, 210px); height: 3px; margin: 4px auto 0; border-radius: 2px; background: rgba(247,241,229,.30); overflow: hidden; box-shadow: 0 0 10px rgba(24,28,36,.25); }
-  #flow { display: block; height: 100%; background: var(--ivory); transform-origin: 0 50%; transform: scaleX(0); }
-  .storm #flow { background: #ffd58a; }
   #marks { position: absolute; inset: 0; overflow: hidden; }
   .mark { position: absolute; left: 0; top: 0; opacity: 0; font-size: 17px; line-height: 1; white-space: nowrap; will-change: transform; }
   .mark span { position: absolute; bottom: 9px; left: 0; transform: translateX(-50%); }
@@ -77,6 +74,7 @@
   #hint { position: absolute; left: 50%; bottom: max(9vh, 40px); transform: translateX(-50%); padding: 11px 28px; border-radius: 28px; background: rgba(28,32,40,.72); font-size: clamp(19px, 1.8vw, 23px); line-height: 1.3; width: max-content; max-width: calc(100vw - 40px); text-align: center; opacity: 0; transition: opacity .3s; }
   #hint.on { opacity: 1; }
   #pad { display: none; position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); width: 100px; height: 100px; border-radius: 50%; background: rgba(28,32,40,.30); border: 1.5px solid var(--ivory); font-size: 18px; touch-action: none; }
+  .playing #pad { pointer-events: auto; }
   #pad:active { background: rgba(247,241,229,.85); color: var(--ink); }
 
   .card { position: fixed; inset: auto 0 0; display: grid; justify-items: center; gap: 22px; padding: 0 20px max(6vh, 26px); text-align: center; opacity: 0; visibility: hidden; }
@@ -86,7 +84,6 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   #count.pop b { animation: pop .9s cubic-bezier(.2,.8,.3,1); } #score.pop b { animation: pop .8s cubic-bezier(.2,.8,.3,1); transform-origin: 0 60%; } @keyframes pop { 22% { transform: scale(1.22); color: #ffe6b4; } }
-  #line.glow { animation: glow 1s ease-out; } @keyframes glow { 12% { background: #ffe6b4; box-shadow: 0 0 22px 5px rgba(255,226,170,.85); } }
 
   @media (pointer: coarse) { #pad { display: block; } #hint { bottom: 152px; } }
   @media (max-width: 640px) { #count { top: max(52px, calc(env(safe-area-inset-top) + 40px)); } .say.big { white-space: normal; width: 90vw; text-align: center; } #paused dl { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 44px; } }
@@ -102,7 +99,7 @@
 
 <main id="title">
   <h1 class="sr">Flock</h1>
-  <p class="ink">Fly anywhere. Gather every bird you meet.</p>
+  <p class="ink">You start alone. Fly close beside other birds until they follow you.</p>
   <button class="go" id="go" type="button">Fly</button>
   <button class="more ink" id="on" type="button" hidden>Carry on with <span id="on-n">0</span> birds</button>
 </main>
@@ -110,14 +107,14 @@
 <div id="hud">
   <div id="score" class="ink"><b><span id="kinds">0</span><small>/8</small></b>kinds of bird</div>
   <div id="marks" aria-hidden="true"></div>
-  <div id="count" class="ink"><b id="n">9</b><div id="line"><i id="flow"></i></div></div>
+  <div id="count" class="ink"><b id="n">1</b></div>
   <div class="tools">
     <button id="mute" type="button" aria-label="Turn sound off" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="a" d="M16 9a4.200 4.200 0 0 1 0 6"/><path class="b" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
     <button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </div>
   <div id="says" aria-live="polite"></div>
   <p id="hint" role="status"></p>
-  <button id="pad" type="button">Dart</button>
+  <button id="pad" type="button">Dive</button>
 </div>
 
 <section class="card" id="paused" aria-label="Paused">

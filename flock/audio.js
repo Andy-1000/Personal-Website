@@ -84,11 +84,11 @@ export class Sound {
     this.wings.g.gain.setTargetAtTime(play ? (0.015 + 0.075 * big) * (0.4 + 0.6 * sp) * (1 - f.q * 0.7) : 0, now, 0.10); this.rush.g.gain.setTargetAtTime(play ? big * (0.02 + 0.13 * sp + 0.06 * al) * (1 - f.q * 0.4) : 0, now, 0.14); this.rush.b.frequency.setTargetAtTime(520 + 900 * sp + 300 * al, now, 0.12);
     this.wind.g.gain.setTargetAtTime(play ? 0.014 + f.q * 0.05 + 0.13 * Math.min(1, Math.max(0, f.lead.v - 28) / 36) : 0.006, now, 0.09); this.wind.b.frequency.setTargetAtTime(380 + f.q * 500 + 1100 * Math.min(1, Math.max(0, f.lead.v - 28) / 36), now, 0.12);
     if (this.next < now - 0.25) this.next = now + 0.05;
-    while (this.next < now + 0.16) { this.tick(this.next, G, white > 0.55); this.next += 60 / ((G.storm > 0 && play ? 124 : 104)) / 4; this.step++; }
+    while (this.next < now + 0.16) { this.tick(this.next, G, white > 0.55); this.next += 60 / 104 / 4; this.step++; }
   }
   tick(t, G, white) {
     const st = this.step % 16, bar = (this.step >> 4) % SONG.length, { c, m } = SONG[bar], L = LAND[(this.land = st === 0 && !(bar & 1) || this.land === undefined ? G.land : this.land)] || LAND[0], sc = L.minor ? MIN : MAJ, root = L.root, n = G.flock.ns, over = G.state !== 'play', up = L.up || 0;
-    if (st === 0) this.lv = over ? 1 : G.storm > 0 ? 4 : n < 24 ? 0 : n < 80 ? 1 : n < 260 ? 2 : n < 800 ? 3 : 4; const lv = this.lv || 0, nt = (d) => root + deg(sc, d), M = this.music, hush = white ? 0.6 : 1, bar4 = 60 / 104 * 4;
+    if (st === 0) this.lv = over ? 1 : n < 6 ? 0 : n < 25 ? 1 : n < 80 ? 2 : n < 300 ? 3 : 4; const lv = this.lv || 0, nt = (d) => root + deg(sc, d), M = this.music, hush = white ? 0.6 : 1, bar4 = 60 / 104 * 4;
     t += Math.random() * 0.008;   // hands, not a machine
     if (L.bass[st] === 'x' && !(white && st) && !(over && st)) { let b = nt(st > 8 && L.bass[8] !== 'x' ? c + 4 : c) - 24; while (b > 49) b -= 12; while (b < 34) b += 12; this.note('bass', b, t, 0.3, (lv ? 0.52 : 0.40) * hush); }
     // the rolling figure
@@ -99,7 +99,7 @@ export class Sound {
     if (st % 2 === 0 && lv >= 1 && !white) { const x = m[st >> 1]; if (x !== '.' && x !== '-') { let hold = 1; for (let i = (st >> 1) + 1; i < 8 && m[i] === '-'; i++) hold++; const k = nt(+x) + up, len = hold * 0.27, inst = over ? 'piano' : L.lead; this.note(inst, k, t, len, lv >= 2 ? 0.40 : 0.32, -0.12); if (lv >= 3) this.note('violin', nt(+x - 2) + up, t, len, 0.22, 0.35); if (lv >= 4) { this.note('celesta', k + (k > 74 ? 0 : 12), t, len, 0.12, -0.4); this.note('horn', nt(+x) + up, t, len, 0.18, 0.1); } } }
     if (white || over) return;
     // a light hand on the drums
-    const chase = G.storm > 0, fill = bar % 8 === 7 && st >= 8; if (lv >= 1 && (st === 0 || (st === 8 && lv >= 2) || (chase && (st === 6 || st === 12)) || (lv >= 4 && st === 10))) this.play('drum', t, (st ? 0.42 : 0.56) * (chase ? 1.15 : 1), 1, M);
+    const fill = bar % 8 === 7 && st >= 8; if (lv >= 1 && (st === 0 || (st === 8 && lv >= 2) || (lv >= 4 && st === 10))) this.play('drum', t, st ? 0.42 : 0.56, 1, M);
     if (lv >= 2 && (st === 4 || st === 12)) this.play('brush', t, 0.42, 1, M, 0.1, this.mwet); if (lv >= 1) this.play('shake', t, (st % 4 === 2 ? 0.26 : 0.10) * (lv >= 3 ? 1.1 : 0.8), 1, M, 0.35);
     if (lv >= 3 && fill && st % 2 === 0) this.play('drum', t, 0.34 + (st - 8) * 0.03, 1.7 - (st - 8) * 0.06, M, (st - 11) * 0.12, this.mwet); if (bar % 8 === 7 && st === 6 && lv >= 2) this.play('swell', t, 0.42, 1, M, 0, this.mwet);
   }
@@ -116,7 +116,6 @@ export class Sound {
       case 'stoop': this.sweep(t, 0.55, 380, 2100, 0.30); break; case 'toss': P('cry', t, 0.14, 1.25 + r * 0.15, this.fx, r - 0.5, W); this.sweep(t, 0.4, 500, 1500, 0.10); break;
       case 'bonk': P('thud', t, 0.95, 0.95 + r * 0.15); this.sweep(t, 0.25, 1800, 500, 0.12); break;
       case 'tick': P('ting', t, 0.20, 0.75 + x * 0.5 + r * 0.04, this.fx, r - 0.5, W); break;
-      case 'storm': P('cymbal', t, 0.55, 1, this.fx, 0, W); P('drum', t, 1, 0.9, this.fx, 0, W); for (let i = 0; i < 12; i++) P('chirp', t + 0.15 + i * 0.07, 0.08, 0.8 + Math.random() * 0.6, this.fx, Math.random() * 1.6 - 0.8, W); this.phrase('harp', [1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15], 0.045, 0.34, t + 0.05); this.phrase('horn', [1, 5, 8, 10], 0.24, 0.75, t + 0.1, 2.6); this.phrase('violin', [8, 10, 12, 15], 0.24, 0.5, t + 0.1, 2.6); this.sweep(t, 1.6, 400, 2200, 0.22); break;
       case 'new': this.phrase('celesta', [5, 8, 10, 12, 15], 0.09, 0.36, t); this.phrase('harp', [1, 5, 8, 12], 0.09, 0.24, t); break;
       case 'leaves': P('brush', t, 0.30, 0.8 + r * 0.5, this.fx, r - 0.5); break;
       case 'skim': this.phrase('celesta', [Math.min(15, x)], 0.08, 0.22, t); break;

@@ -1,9 +1,9 @@
-// The music is made from scratch when you press Fly. One tune, played in a new
-// key by new instruments in every land. The orchestra grows with the flock.
-// The birds are real ones, recorded out of doors: see credits.html for by whom.
+// What you hear is the birds: real ones, recorded out of doors (credits.html says by whom).
+// Every minute and a half or so there are a few quiet bars of music, made from scratch,
+// in a key and on an instrument of the land below, and they step back when a bird calls.
 import { CALLS } from './calls.js';
 const hz = (n) => 440 * 2 ** ((n - 69) / 12), PI2 = Math.PI * 2;
-const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], PENTA = [0, 2, 4, 7, 9];
+const MAJ = [0, 2, 4, 5, 7, 9, 11], PENTA = [0, 2, 4, 7, 9];
 const deg = (sc, d) => sc[((d - 1) % 7 + 7) % 7] + 12 * Math.floor((d - 1) / 7);
 
 // eight eighth-notes a bar: a number is a step of the scale, - holds, . rests
@@ -11,17 +11,17 @@ const A = [[1, '5 - 3 - 5 - 8 -'], [5, '7 - - 5 2 - - -'], [6, '8 - 7 - 8 - 10 -
 const B = [[6, '10 - - 9 10 - 12 -'], [4, '11 - 10 - 8 - - -'], [1, '10 - - 8 10 - 12 -'], [5, '12 - - 11 9 - - -'], [6, '10 - 12 - 13 - 12 -'], [4, '13 - - 12 10 - 8 -'], [2, '9 - 10 - 11 - 13 -'], [5, '12 - - - - - . .']];
 const SONG = [...A, ...A, ...B, ...B].map(([c, m]) => ({ c, m: m.split(' ') }));
 const LAND = [   // farmland, forest, city, canyon, sea, mountains, wetland
-  { root: 62, lead: 'flute', comp: 'harp', arp: [0, 1, 2, 3, 4, 3, 2, 1], bass: 'x.......x.....x.' },
-  { root: 67, lead: 'violin', comp: 'harp', arp: [0, 2, 1, 3, 2, 4, 3, 1], bass: 'x.......x.......', up: -5 },
-  { root: 65, lead: 'piano', comp: 'pizz', arp: [0, 2, 1, 2, 3, 2, 1, 2], bass: 'x.....x...x.....' },
-  { root: 57, lead: 'guitar', comp: 'guitar', arp: [0, 2, 3, 2, 1, 3, 2, 3], bass: 'x.....x.x.....x.', up: 12 },
-  { root: 60, lead: 'violin', comp: 'harp', arp: [0, 1, 2, 3, 4, 5, 4, 2], bass: 'x.........x.....' },
-  { root: 63, lead: 'celesta', comp: 'piano', arp: [0, 2, 3, 4, 3, 2, 1, 2], bass: 'x.......x.......' },
-  { root: 55, lead: 'flute', comp: 'guitar', arp: [0, 3, 2, 1, 3, 2, 4, 2], bass: 'x.........x.....', up: 12 },
+  { root: 62, lead: 'flute', comp: 'harp', arp: [0, 1, 2, 3, 4, 3, 2, 1] },
+  { root: 67, lead: 'violin', comp: 'harp', arp: [0, 2, 1, 3, 2, 4, 3, 1], up: -5 },
+  { root: 65, lead: 'piano', comp: 'pizz', arp: [0, 2, 1, 2, 3, 2, 1, 2] },
+  { root: 57, lead: 'guitar', comp: 'guitar', arp: [0, 2, 3, 2, 1, 3, 2, 3], up: 12 },
+  { root: 60, lead: 'violin', comp: 'harp', arp: [0, 1, 2, 3, 4, 5, 4, 2] },
+  { root: 63, lead: 'celesta', comp: 'piano', arp: [0, 2, 3, 4, 3, 2, 1, 2] },
+  { root: 55, lead: 'flute', comp: 'guitar', arp: [0, 3, 2, 1, 3, 2, 4, 2], up: 12 },
 ];
 
 export class Sound {
-  constructor() { this.CALLS = CALLS; this.B = {}; this.muted = false; this.step = 0; this.next = 0; this.last = {}; }
+  constructor() { this.CALLS = CALLS; this.B = {}; this.muted = false; this.step = 0; this.next = 0; this.last = {}; this.bars = 0; this.gap = 1; this.part = 0; }
   start(ctx) {
     if (this.a) { if (this.a.state === 'suspended') this.a.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!ctx && !AC) return;
@@ -29,8 +29,8 @@ export class Sound {
     const G = (v, to) => { const g = a.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
     const lim = a.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.attack.value = 0.005; lim.release.value = 0.22; lim.knee.value = 10;
     this.out = G(this.muted ? 0 : 0.85, a.destination); lim.connect(this.out);
-    this.tone = a.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 15000; this.tone.Q.value = 0.6; this.music = G(0.72, this.tone); this.tone.connect(lim); this.fx = G(0.8, lim);
-    this.make(a); const verb = a.createConvolver(); verb.buffer = this.S.hall; verb.connect(lim); this.wet = G(0.42, verb); this.mwet = G(0.40, verb);
+    this.tone = a.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 15000; this.tone.Q.value = 0.6; this.music = G(0.42, this.tone); this.duck = G(1, lim); this.tone.connect(this.duck); this.fx = G(0.8, lim); { const c = this.calls = a.createDynamicsCompressor(); c.threshold.value = -26; c.ratio.value = 2.6; c.knee.value = 12; c.attack.value = 0.008; c.release.value = 0.20; c.connect(G(1.15, lim)); }   // lifts the far calls, holds the near ones
+    this.make(a); const verb = a.createConvolver(); verb.buffer = this.S.hall; verb.connect(lim); this.wet = G(0.42, verb); this.mwet = G(0.22, verb);
     const loop = (buf, f, q) => { const s = a.createBufferSource(), b = a.createBiquadFilter(), g = G(0, lim); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(g); s.start(); return { s, b, g }; };
     this.wings = loop(this.S.flutter, 1300, 0.5); this.rush = loop(this.S.noise, 900, 0.7); this.wind = loop(this.S.noise, 500, 0.9); this.wet_ = loop(this.S.noise, 2900, 0.35); this.spin = loop(this.S.noise, 240, 0.9);
     { const o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = G(0, lim), t = a.createOscillator(), tg = a.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 74; o2.frequency.value = 37; f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 1.2; t.frequency.value = 18; tg.gain.value = 9; t.connect(tg); tg.connect(o.frequency); o.connect(f); o2.connect(f); f.connect(g); for (const q of [o, o2, t]) q.start(); this.prop = { o, o2, g }; } this.next = a.currentTime + 0.08; this.step = 0;
@@ -44,12 +44,11 @@ export class Sound {
     S.harp = string(2.0, hz(64), 0.16, 0.9985); S.guitar = string(1.8, hz(60), 0.34, 0.9975); S.pizz = string(0.6, hz(60), 0.22, 0.978);
     // felt piano: soft hammer, partials a little sharp, the high ones gone first
     { const f = hz(64), P = Array.from({ length: 9 }, (_, i) => { const k = i + 1; return [f * k * Math.sqrt(1 + 0.0005 * k * k), 0.9 / k ** 1.75, 1.1 + 0.75 * k]; }); let l = 0; S.piano = mk(2.4, (t) => { let s = 0; for (const [w, g, d] of P) s += sin(w * t) * g * (0.75 * ex(-t * d * 2.2) + 0.25 * ex(-t * d * 0.6)); l += (rnd() - l) * 0.05; return (s * Math.min(1, t * 240) + l * 1.1 * ex(-t * 38)) * 0.75; }); }
-    S.bass = mk(1.3, (t) => { const f = hz(38); return (sin(f * t) + 0.42 * sin(2 * f * t) * ex(-t * 3) + 0.16 * sin(3 * f * t) * ex(-t * 6)) * ex(-t * 2.2) * Math.min(1, t * 130) * 0.8; });
     { const F = hz(76); S.celesta = mk(1.7, (t) => (sin(F * t) * ex(-t * 3.2) + 0.22 * sin(4 * F * t) * ex(-t * 9) + 0.10 * sin(2 * F * t) * ex(-t * 5)) * Math.min(1, t * 700) * 0.7); }
     let p = 0; S.drum = mk(0.7, (t) => { p += (52 + 48 * ex(-t * 26)) / R; return sin(p) * ex(-t * 7.5) * Math.min(1, t * 500) * 0.95; });
     let l = 0; S.brush = mk(0.26, (t) => { l += (rnd() - l) * 0.35; return (rnd() * 0.45 - l * 0.6) * Math.min(1, t * 90) * ex(-t * 17) * 0.5; });
     let h = 0; S.shake = mk(0.10, (t) => { const n = rnd(), v = n - h; h = n; return v * Math.min(1, t * 45) * ex(-t * 40) * 0.34; });
-    let c = 0; S.swell = mk(2.6, (t) => { const n = rnd(), v = n - c; c = n; return v * (t < 1.1 ? (t / 1.1) ** 3 : ex(-(t - 1.1) * 2.6)) * 0.36; }); let c2 = 0; S.cymbal = mk(2.4, (t) => { const n = rnd(), v = n - c2; c2 = n; return v * Math.min(1, t * 90) * ex(-t * 2.4) * 0.26; });
+    let c2 = 0; S.cymbal = mk(2.4, (t) => { const n = rnd(), v = n - c2; c2 = n; return v * Math.min(1, t * 90) * ex(-t * 2.4) * 0.26; });
     // birds
     let u = 0; S.chirp = mk(0.13, (t) => { u += (2150 + 900 * Math.sin(t * 24) + 240 * sin(46 * t)) / R; return sin(u) * Math.sin(Math.min(1, t / 0.13) * Math.PI) ** 0.8 * 0.6; });
     let v = 0; S.pip = mk(0.16, (t) => { v += (2500 - 4200 * t) / R; return (sin(v) + 0.2 * sin(2 * v)) * ex(-t * 14) * Math.min(1, t * 160) * 0.5; });
@@ -65,9 +64,10 @@ export class Sound {
     if (this.asked) return; this.asked = true; const two = async (L) => { for (const k of L) { for (let i = 0; i < 2 && !this.B[k]; i++) try { const r = await fetch(new URL(base + CALLS[k].file, import.meta.url)); if (!r.ok) throw 0; this.B[k] = await this.a.decodeAudioData(await r.arrayBuffer()); } catch { await new Promise((o) => setTimeout(o, 1500)); } } }, K = Object.keys(CALLS); await Promise.all([two(K.filter((_, i) => i % 2 === 0)), two(K.filter((_, i) => i % 2))]);
   }
   // one call: how loud, which ear, how many metres off. far calls are softer and duller, and ring more
-  bird(k, v = 1, pan = 0, far = 20, rate = 1) {
-    const a = this.a, c = CALLS[k], b = this.B[k]; if (!a || !b || !c) return false; let i = (Math.random() * c.clips.length) | 0; if (c.clips.length > 1 && i === c.last) i = (i + 1) % c.clips.length; c.last = i; const [at, len] = c.clips[i], t = a.currentTime + 0.01, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(), w = a.createGain(), near = 1 / (1 + (far / 46) ** 1.25);
-    s.buffer = b; s.playbackRate.value = rate * (0.97 + Math.random() * 0.06); f.type = 'lowpass'; f.Q.value = 0.3; f.frequency.value = Math.max(1500, 15000 * Math.exp(-far / 120)); g.gain.value = v * near * (c.vol ?? 1) * 0.62; s.connect(f); f.connect(g); let o = g; if (a.createStereoPanner) { o = a.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(this.fx); w.gain.value = 0.10 + Math.min(0.55, far / 260); o.connect(w); w.connect(this.wet); s.start(t, at, len); return len;
+  bird(k, v = 1, pan = 0, far = 20, rate = 1, late = 0) {
+    const a = this.a, c = CALLS[k], b = this.B[k]; if (!a || !b || !c) return false; let i = (Math.random() * c.clips.length) | 0; if (c.clips.length > 1 && i === c.last) i = (i + 1) % c.clips.length; c.last = i; const [at, len] = c.clips[i], t = a.currentTime + 0.01 + late, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(), w = a.createGain(), near = 1 / (1 + (far / 66) ** 1.25);
+    s.buffer = b; s.playbackRate.value = rate * (0.97 + Math.random() * 0.06); f.type = 'lowpass'; f.Q.value = 0.3; f.frequency.value = Math.max(1500, 15000 * Math.exp(-far / 150)); g.gain.value = v * near * (c.vol ?? 1) * 0.72; s.connect(f); f.connect(g); let o = g; if (a.createStereoPanner) { o = a.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(this.calls); w.gain.value = 0.10 + Math.min(0.55, far / 260); o.connect(w); w.connect(this.wet); s.start(t, at, len);
+    const d = this.duck.gain; if (v * near > 0.2) { d.cancelScheduledValues(t); d.setTargetAtTime(0.3, t, 0.08); d.setTargetAtTime(1, t + len, 0.7); } return len;
   }
   play(name, t, v, rate = 1, bus = this.fx, pan = 0, wet = null) {
     const a = this.a, b = this.S[name], s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = rate * (b.tune || 1); g.gain.value = v; s.connect(g); let o = g; if (pan && a.createStereoPanner) { o = a.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(bus); if (wet) o.connect(wet); s.start(t); return s;
@@ -85,38 +85,29 @@ export class Sound {
     if (inst === 'violin') return this.sing(n, t, dur, v * 0.20, { type: 'sawtooth', det: [-4, 5], lo: 1100, hi: 2700, at: 0.12, rel: 0.14, vib: 0.005 }, pan);
     if (inst === 'horn') return this.sing(n - 12, t, dur, v * 0.42, { type: 'sawtooth', det: [-3, 3], lo: 380, hi: 1150, at: 0.08, rel: 0.12, vib: 0.0015 }, pan);
     if (inst === 'pad') return this.sing(n, t, dur, v, { type: 'sawtooth', det: [-9, 8], lo: 420, hi: 1250, at: 0.55, rel: 0.45 }, pan);
-    const base = { harp: 64, guitar: 60, pizz: 60, piano: 64, bass: 38, celesta: 76 }[inst]; this.play(inst, t, v, 2 ** ((n - base) / 12), this.music, pan, inst === 'bass' ? null : this.mwet);
+    const base = { harp: 64, guitar: 60, pizz: 60, piano: 64, celesta: 76 }[inst]; this.play(inst, t, v, 2 ** ((n - base) / 12), this.music, pan, this.mwet);
   }
 
   update(G, dt) {
-    const a = this.a; if (!a || a.state !== 'running' && !this.offline) return; const now = a.currentTime, f = G.flock, play = G.state === 'play', white = 0;
-    this.G = G; const calm = false; const cut = calm ? 900 : play ? 14000 * (1 - f.q) ** 2 + 1000 : 14000; this.tone.frequency.setTargetAtTime(cut, now, 0.06);
+    const a = this.a; if (!a || a.state !== 'running' && !this.offline) return; const now = a.currentTime, f = G.flock, play = G.state === 'play';
+    const cut = play ? 14000 * (1 - f.q) ** 2 + 1000 : 14000; this.tone.frequency.setTargetAtTime(cut, now, 0.06);
     // a big flock turning sounds like surf
     const sp = Math.min(1, Math.abs(f.lead.yr || 0) / 1.4 + Math.max(0, f.lead.v - 34) / 50), al = Math.min(1, f.waves.reduce((s, w) => s + w.k * Math.max(0, 1 - w.r / 20), 0)), big = Math.min(1, Math.sqrt(f.ns) / 26);
-    this.wings.g.gain.setTargetAtTime(play ? (0.015 + 0.075 * big) * (0.4 + 0.6 * sp) * (1 - f.q * 0.7) : 0, now, 0.10); this.rush.g.gain.setTargetAtTime(play ? big * (0.02 + 0.13 * sp + 0.06 * al) * (1 - f.q * 0.4) : 0, now, 0.14); this.rush.b.frequency.setTargetAtTime(520 + 900 * sp + 300 * al, now, 0.12);
-    this.wind.g.gain.setTargetAtTime(play ? 0.014 + f.q * 0.05 + 0.13 * Math.min(1, Math.max(0, f.lead.v - 28) / 36) : 0.006, now, 0.09); this.wind.b.frequency.setTargetAtTime(380 + f.q * 500 + 1100 * Math.min(1, Math.max(0, f.lead.v - 28) / 36), now, 0.12);
+    this.wings.g.gain.setTargetAtTime(play ? (0.010 + 0.050 * big) * (0.4 + 0.6 * sp) * (1 - f.q * 0.7) : 0, now, 0.10); this.rush.g.gain.setTargetAtTime(play ? big * (0.010 + 0.085 * sp + 0.045 * al) * (1 - f.q * 0.4) : 0, now, 0.14); this.rush.b.frequency.setTargetAtTime(520 + 900 * sp + 300 * al, now, 0.12);
+    this.wind.g.gain.setTargetAtTime(play ? 0.008 + f.q * 0.05 + 0.09 * Math.min(1, Math.max(0, f.lead.v - 28) / 36) : 0.006, now, 0.09); this.wind.b.frequency.setTargetAtTime(380 + f.q * 500 + 1100 * Math.min(1, Math.max(0, f.lead.v - 28) / 36), now, 0.12);
     if (this.next < now - 0.25) this.next = now + 0.05;
-    while (this.next < now + 0.16) { this.tick(this.next, G, white > 0.55); this.next += 60 / 104 / 4; this.step++; }
+    while (this.next < now + 0.16) { this.tick(this.next, G); this.next += 60 / 104 / 4; this.step++; }
   }
-  tick(t, G, white) {
-    const st = this.step % 16, bar = (this.step >> 4) % SONG.length, { c, m } = SONG[bar], L = LAND[(this.land = st === 0 && !(bar & 1) || this.land === undefined ? G.land : this.land)] || LAND[0], sc = L.minor ? MIN : MAJ, root = L.root, n = G.flock.ns, over = G.state !== 'play', up = L.up || 0;
-    if (st === 0) this.lv = over ? 1 : n < 6 ? 0 : n < 25 ? 1 : n < 80 ? 2 : n < 300 ? 3 : 4; const lv = this.lv || 0, nt = (d) => root + deg(sc, d), M = this.music, hush = white ? 0.6 : 1, bar4 = 60 / 104 * 4;
-    t += Math.random() * 0.008;   // hands, not a machine
-    if (L.bass[st] === 'x' && !(white && st) && !(over && st)) { let b = nt(st > 8 && L.bass[8] !== 'x' ? c + 4 : c) - 24; while (b > 49) b -= 12; while (b < 34) b += 12; this.note('bass', b, t, 0.3, (lv ? 0.52 : 0.40) * hush); }
-    // the rolling figure
-    if (st % 2 === 0) { const d = [c, c + 4, c + 7, c + 9, c + 11, c + 14][L.arp[st >> 1]]; let k = nt(d); while (k > 84) k -= 12; while (k < 50) k += 12; this.note(L.comp, k, t, 0.3, ({ harp: 0.34, pizz: 0.30, guitar: 0.24, piano: 0.22 }[L.comp]) * (st % 8 ? 0.78 : 1) * hush, Math.sin(st * 0.7) * 0.4); }
-    // strings underneath
-    if (st === 0 && (lv >= 1 || white)) [c, c + 2, c + 4].forEach((d, i) => { let k = nt(d); while (k > 69) k -= 12; while (k < 53) k += 12; this.note('pad', k, t, bar4 * 0.92, (white ? 0.030 : [0, 0.014, 0.022, 0.034, 0.042][lv]) * (over ? 0.8 : 1), (i - 1) * 0.5); });
-    // the tune
-    if (st % 2 === 0 && lv >= 1 && !white) { const x = m[st >> 1]; if (x !== '.' && x !== '-') { let hold = 1; for (let i = (st >> 1) + 1; i < 8 && m[i] === '-'; i++) hold++; const k = nt(+x) + up, len = hold * 0.27, inst = over ? 'piano' : L.lead; this.note(inst, k, t, len, lv >= 2 ? 0.40 : 0.32, -0.12); if (lv >= 3) this.note('violin', nt(+x - 2) + up, t, len, 0.22, 0.35); if (lv >= 4) { this.note('celesta', k + (k > 74 ? 0 : 12), t, len, 0.12, -0.4); this.note('horn', nt(+x) + up, t, len, 0.18, 0.1); } } }
-    if (white || over) return;
-    // a light hand on the drums
-    const fill = bar % 8 === 7 && st >= 8; if (lv >= 1 && (st === 0 || (st === 8 && lv >= 2) || (lv >= 4 && st === 10))) this.play('drum', t, st ? 0.42 : 0.56, 1, M);
-    if (lv >= 2 && (st === 4 || st === 12)) this.play('brush', t, 0.42, 1, M, 0.1, this.mwet); if (lv >= 1) this.play('shake', t, (st % 4 === 2 ? 0.26 : 0.10) * (lv >= 3 ? 1.1 : 0.8), 1, M, 0.35);
-    if (lv >= 3 && fill && st % 2 === 0) this.play('drum', t, 0.34 + (st - 8) * 0.03, 1.7 - (st - 8) * 0.06, M, (st - 11) * 0.12, this.mwet); if (bar % 8 === 7 && st === 6 && lv >= 2) this.play('swell', t, 0.42, 1, M, 0, this.mwet);
+  // mostly there is no music at all: four quiet bars, then a minute and more of birds and wind
+  tick(t, G) {
+    const st = this.step % 16; if (st === 0) { const moved = this.land !== undefined && this.land !== G.land, was = this.bars; this.land = G.land; if (this.bars > 0) this.bars--; else { this.gap--; if (this.gap <= 0 || (moved && this.gap < 12)) this.bars = 4; } if (was && !this.bars) { this.gap = 32 + Math.floor(Math.random() * 14); this.part = (this.part + 1) % 8; } if (this.bars === 4) this.in = this.land; }
+    if (!this.bars) return; const { c, m } = SONG[this.part * 4 + 4 - this.bars], L = LAND[this.in] || LAND[0], nt = (d) => L.root + deg(MAJ, d), up = L.up || 0; t += Math.random() * 0.012;   // hands, not a machine
+    if (st % 4 === 0) { const d = [c, c + 4, c + 7, c + 9, c + 11, c + 14][L.arp[st >> 1]]; let k = nt(d); while (k > 84) k -= 12; while (k < 50) k += 12; this.note(L.comp, k, t, 0.3, ({ harp: 0.30, pizz: 0.24, guitar: 0.20, piano: 0.18 }[L.comp]) * (st % 8 ? 0.7 : 1), Math.sin(st * 0.7) * 0.4); }
+    if (st === 0) [c, c + 4].forEach((d, i) => { let k = nt(d); while (k > 69) k -= 12; while (k < 53) k += 12; this.note('pad', k, t, 60 / 104 * 3.7, 0.014, i - 0.5); });
+    if (st % 2 === 0) { const x = m[st >> 1]; if (x !== '.' && x !== '-') { let hold = 1; for (let i = (st >> 1) + 1; i < 8 && m[i] === '-'; i++) hold++; this.note(L.lead, nt(+x) + up, t, hold * 0.27, 0.30, -0.12); } }
   }
 
-  phrase(inst, notes, gap, v, t0, hold = 1.6) { const L = LAND[this.land || 0], sc = L.minor ? MIN : MAJ; notes.forEach((d, i) => this.note(inst, L.root + (L.up || 0) + deg(sc, d), t0 + i * gap, gap * hold, v, (i / notes.length - 0.5) * 0.8)); }
+  phrase(inst, notes, gap, v, t0, hold = 1.6) { const L = LAND[this.land || 0]; notes.forEach((d, i) => this.note(inst, L.root + (L.up || 0) + deg(MAJ, d), t0 + i * gap, gap * hold, v, (i / notes.length - 0.5) * 0.8)); }
   rain(k) { if (this.a) this.wet_.g.gain.setTargetAtTime(k * 0.10, this.a.currentTime, 0.4); }
   whirl(k) { if (this.a) this.spin.g.gain.setTargetAtTime(k * 0.55, this.a.currentTime, 0.2); }
   motor(k, p = 1) { if (!this.a) return; const t = this.a.currentTime; this.prop.g.gain.setTargetAtTime(k * k * 0.075, t, 0.12); this.prop.o.frequency.setTargetAtTime(74 * p, t, 0.15); this.prop.o2.frequency.setTargetAtTime(37 * p, t, 0.15); }
@@ -124,7 +115,7 @@ export class Sound {
     const a = this.a; if (!a) return; const t = a.currentTime + 0.003, W = this.wet, r = Math.random(), L = LAND[this.land || 0], ago = t - (this.last[n] || -9); const P = (...k) => this.play(...k);
     const gap = { join: 0.06, lost: 0.07, tick: 0.035, splash: 0.12, leaves: 0.07, skim: 0.2, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05, scream: 0.6, caw: 0.15, deep: 0.8 }[n]; if (gap && ago < gap) return; this.last[n] = t;
     switch (n) {
-      case 'join': { const k = x < 16 ? x - 1 : 9 + ((x * 5) % 7), m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.20, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); break; }
+      case 'join': { const k = x < 16 ? x - 1 : 9 + ((x * 5) % 7), m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.06, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); break; }
       case 'lost': P('pip', t, 0.13, 0.75 + r * 0.5, this.fx, r - 0.5, W); break;
       case 'warn': if (!this.bird('falcon', 0.6, r - 0.5, 50)) P('cry', t, 0.16, 1.05 + r * 0.1, this.fx, r - 0.5, W); break;
       case 'cry': if (!this.bird('falcon', 1.35, x, 24)) P('cry', t, 0.42, 0.92 + r * 0.08, this.fx, 0, W); break;
@@ -132,11 +123,11 @@ export class Sound {
       case 'stoop': this.sweep(t, 0.55, 380, 2100, 0.30); break; case 'toss': P('cry', t, 0.14, 1.25 + r * 0.15, this.fx, r - 0.5, W); this.sweep(t, 0.4, 500, 1500, 0.10); break;
       case 'bonk': P('thud', t, 0.95, 0.95 + r * 0.15); this.sweep(t, 0.25, 1800, 500, 0.12); break;
       case 'tick': P('ting', t, 0.20, 0.75 + x * 0.5 + r * 0.04, this.fx, r - 0.5, W); break;
-      case 'new': this.phrase('celesta', [5, 8, 10, 12, 15], 0.09, 0.36, t); this.phrase('harp', [1, 5, 8, 12], 0.09, 0.24, t); break;
+      case 'new': this.phrase('harp', [5, 8, 12], 0.11, 0.26, t); break;
       case 'leaves': P('brush', t, 0.30, 0.8 + r * 0.5, this.fx, r - 0.5); break;
       case 'skim': this.phrase('celesta', [Math.min(15, x)], 0.08, 0.22, t); break;
       case 'gull': this.bird('gull', 0.8, x, 70); break; case 'call': this.bird('starling', 0.7, x, 60); break;
-      case 'aim': this.phrase('harp', [1, 5], 0.10, 0.20, t); break; case 'won': this.phrase('celesta', [5, 8, 10, 12, 15], 0.08, 0.36, t); this.phrase('horn', [1, 5, 8], 0.11, 0.5, t, 3); break;
+      case 'aim': this.phrase('harp', [1, 5], 0.10, 0.20, t); break; case 'won': this.phrase('celesta', [5, 8, 12], 0.09, 0.34, t); break;
       case 'caw': if (!this.bird('crow', 1.1, r - 0.5, 20)) P('cry', t, 0.20, 0.42 + r * 0.05, this.fx, r - 0.5, W); break; case 'scream': if (!this.bird('eagle', 1.5, r * 0.6 - 0.3, 16)) P('cry', t, 0.46, 0.60 + r * 0.05, this.fx, r - 0.5, W); break;
       case 'honks': this.bird(x || 'goose', 1, r - 0.5, 90); break;
       case 'deep': this.sweep(t, 1.4, 70, 190, 0.55); P('drum', t, 0.5, 0.55, this.fx, 0, W); break; case 'breach': P('splash', t, 1.0, 0.55 + r * 0.1, this.fx, r - 0.5, W); P('thud', t, 0.7, 0.6); break; case 'blow': this.sweep(t, 1.5, 1500, 420, 0.34 * (x || 1)); break;
@@ -147,7 +138,7 @@ export class Sound {
       case 'clean': this.phrase('celesta', [1, 5, 8].map((d) => d + Math.min(4, x - 1)), 0.08, 0.40, t); break;
       case 'squeeze': this.sweep(t, 0.30, 400, 2000, 0.16); break; case 'spread': this.sweep(t, 0.42, 1500, 420, 0.17); break;
       case 'splash': P('splash', t, 0.5, 0.85 + r * 0.25, this.fx, r - 0.5); break;
-      case 'mile': this.phrase('celesta', [5, 8, 10, 12], 0.10, 0.34, t); break; case 'land': this.sweep(t, 2.0, 300, 2600, 0.10); this.phrase('harp', [1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15], 0.075, 0.30, t); break; case 'drop': P('cymbal', t, 0.55, 1, this.fx, 0, W); P('drum', t, 0.8, 0.9, this.fx, 0, W); break;
+      case 'mile': this.phrase('celesta', [5, 8, 10, 12], 0.10, 0.34, t); break; case 'land': this.sweep(t, 2.0, 300, 2600, 0.10); this.phrase('harp', [1, 5, 8, 12], 0.11, 0.24, t); break; case 'drop': P('cymbal', t, 0.55, 1, this.fx, 0, W); P('drum', t, 0.8, 0.9, this.fx, 0, W); break;
       case 'fanfare': this.phrase('horn', [1, 5, 8, 10], 0.24, 0.75, t + 0.05, 2.6); this.phrase('violin', [8, 10, 12, 15], 0.24, 0.6, t + 0.05, 2.6); this.phrase('harp', [1, 3, 5, 8, 10, 12, 15], 0.07, 0.34, t + 0.2); break;
       case 'over': this.phrase('piano', [8, 7, 5, 3, 1], 0.34, 0.45, t); break;
     }

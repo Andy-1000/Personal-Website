@@ -1,0 +1,3 @@
+// The same drawing by thirty shaky hands at three sizes: does it come out as the same kind of beast each time?
+import { makeRig, nameOf } from '../../beasts/rig.js'; import { SAMPLES, draw } from './samples.mjs';
+for (const k of Object.keys(SAMPLES)) { const c = {}; for (const z of [0.6, 1.1, 1.9]) for (let i = 0; i < 10; i++) { const d = draw(k, z), r = makeRig(d.strokes, d.eye), n = nameOf(r).kind + ' L' + r.legs.length + (r.wheels.length ? ' w' + r.wheels.length : ''); c[n] = (c[n] || 0) + 1; } const e = Object.entries(c).sort((a, b) => b[1] - a[1]); console.log(k.padEnd(11), (e[0][1] + '/30').padEnd(6), e.map(([n, v]) => `${n} x${v}`).join(', ')); }

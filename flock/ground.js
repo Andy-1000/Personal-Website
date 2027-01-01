@@ -98,7 +98,12 @@ function landMat(g, tex) {
         if(B.z>.01){ float a=B.z*live; float wd=smoothstep(1.3,.25,h); vec3 t=mix(mix(vec3(.195,.200,.070),vec3(.330,.235,.105),smoothstep(.35,.65,big)),vec3(.185,.150,.105),wd*.8); LAY(0,a*(1.-wd),t) LAY(1,a*wd,t) }
         if(bank>.01){ float a=bank*live*(A.x+A.y+B.y*.8); LAY(1,a,mix(vec3(.36,.30,.21),vec3(.27,.22,.15),mid)) }
         if(rock>.01){ vec3 gy=mix(vec3(.235,.230,.225),vec3(.360,.340,.315),big*.6+fin*.4); vec3 pal=mix(vec3(.50,.465,.40),vec3(.40,.37,.33),sa.b); vec3 rc=gy*(A.x+A.y+A.z+B.y+B.z)+red*A.w+pal*B.x; rc*=.78+.44*fin; vec2 an=abs(n.xz); float sd=smoothstep(-.12,.12,an.x-an.y+(fin-.5)*.2); vec2 qa=vec2(p.x,h*1.15)*.11,qb=vec2(p.y,h*1.15)*.11; vec2 ax=dFdx(qa),ay=dFdy(qa),bx=dFdx(qb),by=dFdy(qb); vec3 rk=vec3(0.); if(sd<.98) rk+=(1.-sd)*G(qa,3,ax,ay)*mix(vec3(1.),G(qa*.21,3,ax*.21,ay*.21),.6); if(sd>.02) rk+=sd*G(qb,3,bx,by)*mix(vec3(1.),G(qb*.21,3,bx*.21,by*.21),.6); wt+=rock; alb+=rock*rc*rk; if(rock>top){ top=rock; ly=3; if(sd>.5){ q=qb; qx=bx; qy=by; } else { q=qa; qx=ax; qy=ay; } } }
-        vec3 c=alb/max(wt,.001); if(snow>.01){ vec3 sc=vec3(.86,.89,.94)*G(q,5,qx,qy); c=mix(c,sc,snow); gSnow=snow; if(snow>.6) ly=5; }
+        vec3 c=alb/max(wt,.001);
+        // the year goes over it: wheat is green in spring, grass is straw in autumn, and in winter there is snow lying
+        { float soil=(1.-rock)*(1.-bank),veg=soil*(A.x+A.y*.8+B.y+B.z*.7+B.x*.5),lm=dot(c,vec3(.25,.62,.13)),gold=clamp((c.r-c.b)*4.2-.45,0.,1.)*A.x*soil,grn=clamp((c.g-c.r)*16.+.75,0.,1.)*veg;
+          c=mix(c,lm*vec3(.60,1.16,.34),gold*(uYear.x*.82)); c*=mix(vec3(1.),vec3(.84,1.13,.78),grn*uYear.x); c=mix(c,lm*vec3(1.42,1.02,.42),grn*uYear.z*.62); c=mix(c,lm*vec3(1.22,.98,.66),gold*uYear.z*.55);
+          c=mix(c,lm*vec3(1.08,1.02,.82),(grn*.75+gold*.8)*uYear.w); float lie=uYear.w*(1.-smoothstep(.10,.34,slope))*(A.x+A.y*.75+B.y*.9+B.z*.45+A.z*.30*(1.-gWet))*smoothstep(1.2,3.5,h); if(lie>.01) snow=max(snow,smoothstep(.60,.34,mid*.45+big*.35+fin*.20+(1.-lie)*.55)*.90*min(1.,lie*1.6)); }
+        if(snow>.01){ vec3 sc=vec3(.86,.89,.94)*G(q,5,qx,qy); c=mix(c,sc,snow); gSnow=snow; if(snow>.6) ly=5; }
         // close to, the surface has its own relief
         float nr=1.-smoothstep(40.,190.,far); if(nr>0.){ float o=1./340.; float h0=textureGrad(uG,vec3(q,float(ly)),qx,qy).a,hx=textureGrad(uG,vec3(q+vec2(o,0.),float(ly)),qx,qy).a,hz=textureGrad(uG,vec3(q+vec2(0.,o),float(ly)),qx,qy).a; n=normalize(n+vec3(h0-hx,0.,h0-hz)*nr*(ly==5?.7:ly==0||ly==7?.55:1.5)); c*=mix(1.,.62+.62*h0,nr*.8); }
         vec2 bm=(texture2D(uBump,p*(ly==3?97.:41.)/4096.).rg*2.-1.); n=normalize(n+vec3(bm.x,0.,bm.y)*(rock*.34+snow*.16+.07)*(1.-smoothstep(500.,1800.,far)*.6));

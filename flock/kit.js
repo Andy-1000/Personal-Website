@@ -19,13 +19,13 @@ const [noise, bump] = (() => {
 
 export const U = {
   time: { value: 0 }, noise: { value: noise }, bump: { value: bump }, sun: { value: SUN }, top: { value: new T.Color() }, hor: { value: new T.Color() }, glow: { value: new T.Color() }, gnd: { value: new T.Color() },
-  haze: { value: 0.0009 }, fall: { value: 1 / 170 }, near: { value: 0 }, night: { value: 0 }, shade: { value: 0.5 }, wind: { value: new T.Vector2(0.8, 0.6) },
+  haze: { value: 0.0009 }, fall: { value: 1 / 170 }, near: { value: 0 }, night: { value: 0 }, year: { value: new T.Vector4(1, 0, 0, 0) }, shade: { value: 0.5 }, wind: { value: new T.Vector2(0.8, 0.6) },
 };
-const SHARED = { uTime: U.time, uNoise: U.noise, uBump: U.bump, uSun: U.sun, uTop: U.top, uHor: U.hor, uGlow: U.glow, uGnd: U.gnd, uHaze: U.haze, uFall: U.fall, uNear: U.near, uNight: U.night, uShade: U.shade, uWind: U.wind };
+const SHARED = { uTime: U.time, uNoise: U.noise, uBump: U.bump, uSun: U.sun, uTop: U.top, uHor: U.hor, uGlow: U.glow, uGnd: U.gnd, uHaze: U.haze, uFall: U.fall, uNear: U.near, uNight: U.night, uYear: U.year, uShade: U.shade, uWind: U.wind };
 export const share = (o) => Object.assign(o, SHARED);
 
 export const AIR = `
-  uniform float uTime,uHaze,uFall,uNear,uNight,uShade; uniform sampler2D uNoise,uBump; uniform vec3 uSun,uTop,uHor,uGlow,uGnd; uniform vec2 uWind;
+  uniform float uTime,uHaze,uFall,uNear,uNight,uShade; uniform sampler2D uNoise,uBump; uniform vec3 uSun,uTop,uHor,uGlow,uGnd; uniform vec2 uWind; uniform vec4 uYear;   // spring, summer, autumn, winter
   vec3 airCol(vec3 d){ float g=max(dot(d,uSun),0.); return mix(uHor,uGlow,clamp(pow(g,5.)*.42+pow(g,36.)*.34,0.,1.)*smoothstep(-.35,.1,uSun.y)); }
   float veil(vec3 to){ float d=length(to), q=clamp(to.y*uFall,-6.,6.), den=exp(-max(cameraPosition.y,0.)*uFall)*(abs(q)>.001?(1.-exp(-q))/q:1.); return 1.-exp(-pow(d*uHaze*den,1.35)); }
   vec3 air(vec3 c,vec3 to){ float lm=dot(c,vec3(.25,.62,.13)); c=mix(c,lm*vec3(.74,.94,1.30),uNight*.50*(1.-smoothstep(.16,.55,lm))); return mix(c,airCol(normalize(to)),veil(to)); }

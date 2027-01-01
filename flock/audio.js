@@ -1,5 +1,7 @@
-// All the sound, made from scratch when you press Fly. One tune, played in a new
+// The music is made from scratch when you press Fly. One tune, played in a new
 // key by new instruments in every land. The orchestra grows with the flock.
+// The birds are real ones, recorded out of doors: see credits.html for by whom.
+import { CALLS } from './calls.js';
 const hz = (n) => 440 * 2 ** ((n - 69) / 12), PI2 = Math.PI * 2;
 const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], PENTA = [0, 2, 4, 7, 9];
 const deg = (sc, d) => sc[((d - 1) % 7 + 7) % 7] + 12 * Math.floor((d - 1) / 7);
@@ -19,7 +21,7 @@ const LAND = [   // farmland, forest, city, canyon, sea, mountains, wetland
 ];
 
 export class Sound {
-  constructor() { this.muted = false; this.step = 0; this.next = 0; this.last = {}; }
+  constructor() { this.CALLS = CALLS; this.B = {}; this.muted = false; this.step = 0; this.next = 0; this.last = {}; }
   start(ctx) {
     if (this.a) { if (this.a.state === 'suspended') this.a.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!ctx && !AC) return;
@@ -57,6 +59,15 @@ export class Sound {
     let g = 0, gn = 0; S.thud = mk(0.4, (t) => { g += (58 + 70 * ex(-t * 34)) / R; gn += (rnd() - gn) * 0.10; return (sin(g) * ex(-t * 11) + gn * 1.2 * ex(-t * 20)) * Math.min(1, t * 500); });
     let y = 0; S.splash = mk(1.1, (t) => { y += (rnd() - y) * (0.6 * ex(-t * 3.4) + 0.02); return y * Math.min(1, t * 40) * ex(-t * 3.6) * 1.2; });
     S.noise = mk(2, rnd); S.flutter = mk(2, (t) => rnd() * (0.55 * Math.max(0, sin(11 * t)) ** 2 + 0.45 * Math.max(0, sin(13.5 * t + 0.3)) ** 2)); let v1 = [0, 0]; S.hall = mk(2.3, (t, i, c) => { v1[c] += (rnd() - v1[c]) * (0.75 * ex(-t * 1.3) + 0.12); return v1[c] * ex(-t * 2.5) * Math.min(1, t * 90) * 0.40; }, 2);
+  }
+  /* fetched one after another once you are in the air */
+  async birds(base = 'calls/') {
+    if (this.asked) return; this.asked = true; const two = async (L) => { for (const k of L) { for (let i = 0; i < 2 && !this.B[k]; i++) try { const r = await fetch(new URL(base + CALLS[k].file, import.meta.url)); if (!r.ok) throw 0; this.B[k] = await this.a.decodeAudioData(await r.arrayBuffer()); } catch { await new Promise((o) => setTimeout(o, 1500)); } } }, K = Object.keys(CALLS); await Promise.all([two(K.filter((_, i) => i % 2 === 0)), two(K.filter((_, i) => i % 2))]);
+  }
+  // one call: how loud, which ear, how many metres off. far calls are softer and duller, and ring more
+  bird(k, v = 1, pan = 0, far = 20, rate = 1) {
+    const a = this.a, c = CALLS[k], b = this.B[k]; if (!a || !b || !c) return false; let i = (Math.random() * c.clips.length) | 0; if (c.clips.length > 1 && i === c.last) i = (i + 1) % c.clips.length; c.last = i; const [at, len] = c.clips[i], t = a.currentTime + 0.01, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(), w = a.createGain(), near = 1 / (1 + (far / 46) ** 1.25);
+    s.buffer = b; s.playbackRate.value = rate * (0.97 + Math.random() * 0.06); f.type = 'lowpass'; f.Q.value = 0.3; f.frequency.value = Math.max(1500, 15000 * Math.exp(-far / 120)); g.gain.value = v * near * (c.vol ?? 1) * 0.62; s.connect(f); f.connect(g); let o = g; if (a.createStereoPanner) { o = a.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(this.fx); w.gain.value = 0.10 + Math.min(0.55, far / 260); o.connect(w); w.connect(this.wet); s.start(t, at, len); return len;
   }
   play(name, t, v, rate = 1, bus = this.fx, pan = 0, wet = null) {
     const a = this.a, b = this.S[name], s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = rate * (b.tune || 1); g.gain.value = v; s.connect(g); let o = g; if (pan && a.createStereoPanner) { o = a.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(bus); if (wet) o.connect(wet); s.start(t); return s;
@@ -113,20 +124,21 @@ export class Sound {
     const a = this.a; if (!a) return; const t = a.currentTime + 0.003, W = this.wet, r = Math.random(), L = LAND[this.land || 0], ago = t - (this.last[n] || -9); const P = (...k) => this.play(...k);
     const gap = { join: 0.06, lost: 0.07, tick: 0.035, splash: 0.12, leaves: 0.07, skim: 0.2, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05, scream: 0.6, caw: 0.15, deep: 0.8 }[n]; if (gap && ago < gap) return; this.last[n] = t;
     switch (n) {
-      case 'join': { const k = x < 16 ? x - 1 : 9 + ((x * 5) % 7), m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.20, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); if (r < 0.5) P('chirp', t, 0.07, 0.85 + Math.random() * 0.5, this.fx, r * 2 - 0.5, W); break; }
+      case 'join': { const k = x < 16 ? x - 1 : 9 + ((x * 5) % 7), m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.20, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); break; }
       case 'lost': P('pip', t, 0.13, 0.75 + r * 0.5, this.fx, r - 0.5, W); break;
-      case 'warn': P('cry', t, 0.16, 1.05 + r * 0.1, this.fx, r - 0.5, W); break;
-      case 'cry': P('cry', t, 0.42, 0.92 + r * 0.08, this.fx, 0, W); break;
+      case 'warn': if (!this.bird('falcon', 0.6, r - 0.5, 50)) P('cry', t, 0.16, 1.05 + r * 0.1, this.fx, r - 0.5, W); break;
+      case 'cry': if (!this.bird('falcon', 1.35, x, 24)) P('cry', t, 0.42, 0.92 + r * 0.08, this.fx, 0, W); break;
+      case 'plop': P('splash', t, 0.16 * x, 1.5 + r * 0.4, this.fx, y, W); break;
       case 'stoop': this.sweep(t, 0.55, 380, 2100, 0.30); break; case 'toss': P('cry', t, 0.14, 1.25 + r * 0.15, this.fx, r - 0.5, W); this.sweep(t, 0.4, 500, 1500, 0.10); break;
       case 'bonk': P('thud', t, 0.95, 0.95 + r * 0.15); this.sweep(t, 0.25, 1800, 500, 0.12); break;
       case 'tick': P('ting', t, 0.20, 0.75 + x * 0.5 + r * 0.04, this.fx, r - 0.5, W); break;
       case 'new': this.phrase('celesta', [5, 8, 10, 12, 15], 0.09, 0.36, t); this.phrase('harp', [1, 5, 8, 12], 0.09, 0.24, t); break;
       case 'leaves': P('brush', t, 0.30, 0.8 + r * 0.5, this.fx, r - 0.5); break;
       case 'skim': this.phrase('celesta', [Math.min(15, x)], 0.08, 0.22, t); break;
-      case 'honk': P('chirp', t, 0.10, 0.22 + r * 0.05, this.fx, x, W); break; case 'gull': P('cry', t, 0.07, 1.5 + r * 0.4, this.fx, x, W); break; case 'call': P('chirp', t, 0.06, 0.8 + r * 0.7, this.fx, x, W); P('chirp', t + 0.11, 0.05, 0.9 + r * 0.7, this.fx, x, W); break;
+      case 'gull': this.bird('gull', 0.8, x, 70); break; case 'call': this.bird('starling', 0.7, x, 60); break;
       case 'aim': this.phrase('harp', [1, 5], 0.10, 0.20, t); break; case 'won': this.phrase('celesta', [5, 8, 10, 12, 15], 0.08, 0.36, t); this.phrase('horn', [1, 5, 8], 0.11, 0.5, t, 3); break;
-      case 'caw': P('cry', t, 0.20, 0.42 + r * 0.05, this.fx, r - 0.5, W); break; case 'scream': P('cry', t, 0.46, 0.60 + r * 0.05, this.fx, r - 0.5, W); P('cry', t + 0.42, 0.34, 0.56, this.fx, 0.2 - r * 0.4, W); break;
-      case 'honks': for (let i = 0; i < 9; i++) P('chirp', t + i * 0.16 + Math.random() * 0.1, 0.09, 0.19 + Math.random() * 0.07, this.fx, Math.random() * 1.4 - 0.7, W); break;
+      case 'caw': if (!this.bird('crow', 1.1, r - 0.5, 20)) P('cry', t, 0.20, 0.42 + r * 0.05, this.fx, r - 0.5, W); break; case 'scream': if (!this.bird('eagle', 1.5, r * 0.6 - 0.3, 16)) P('cry', t, 0.46, 0.60 + r * 0.05, this.fx, r - 0.5, W); break;
+      case 'honks': this.bird(x || 'goose', 1, r - 0.5, 90); break;
       case 'deep': this.sweep(t, 1.4, 70, 190, 0.55); P('drum', t, 0.5, 0.55, this.fx, 0, W); break; case 'breach': P('splash', t, 1.0, 0.55 + r * 0.1, this.fx, r - 0.5, W); P('thud', t, 0.7, 0.6); break; case 'blow': this.sweep(t, 1.5, 1500, 420, 0.34 * (x || 1)); break;
       case 'whale': { const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 900; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(330, t + 1.1); o.frequency.exponentialRampToValueAtTime(190, t + 1.9); o.frequency.exponentialRampToValueAtTime(260, t + 2.7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.5); g.gain.linearRampToValueAtTime(0.10, t + 1.9); g.gain.linearRampToValueAtTime(0, t + 2.9); o.connect(f); f.connect(g); g.connect(this.fx); g.connect(this.wet); o.start(t); o.stop(t + 3); break; }
       case 'crackle': for (let i = 0; i < 9; i++) P('shake', t + i * 0.13 + Math.random() * 0.05, 0.10 + i * 0.05, 0.5 + Math.random() * 0.5, this.fx, r - 0.5, W); break;

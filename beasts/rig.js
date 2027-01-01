@@ -275,7 +275,7 @@ export function makeRig(input, eye, opt = {}) {
     let pts = l.cells.map(at); for (let it = 0; it < 3; it++) pts = pts.map((p, j) => j && j < pts.length - 1 ? [(pts[j - 1][0] + p[0] * 2 + pts[j + 1][0]) / 4, (pts[j - 1][1] + p[1] * 2 + pts[j + 1][1]) / 4] : p);
     const chain = spread(pts, NODES), root = chain[0], tip = chain[NODES - 1], len = lengthOf(chain), dx = tip[0] - root[0], dy = tip[1] - root[1];
     let feetLow = tip[1]; for (const s of l.side) for (const k of s) feetLow = Math.max(feetLow, at(k)[1]);
-    const gap = bottom0 - feetLow, hip = bottom0 - root[1]; let kind = 'frill';
+    const hip = bottom0 - root[1], stood = opt.was !== undefined && Math.abs(opt.was - feetLow) < Math.max((opt.was - root[1]) * 0.33, tall * 0.07) && bottom0 - opt.was < hip * 0.6, gap = stood ? 0 : bottom0 - feetLow; let kind = 'frill'; // legs it already stood on stay legs when a longer one is added
     const tw = trunkW[1] - trunkW[0], back = root[0] < mid.x - tw * 0.12, rump = root[0] < trunkW[0] + tw * 0.2 && tw > diag * 0.2, bell = oy + (g.belly || -99) * c;
     const grounded = gap < Math.max(hip * 0.33, tall * 0.07) && feetLow - root[1] > tall * 0.10 && feetLow > bell + tall * 0.05;
     if (i === eyeLimb) kind = 'head';
@@ -344,7 +344,7 @@ export function makeRig(input, eye, opt = {}) {
   /* numbers the body runs on */
   const mass = (inkLen * 6 + fill * 0.10) / 6000; let I = 0, In = 0; for (const s of strokes) for (const p of s.p) { I += p[0] * p[0] + p[1] * p[1]; In++; } const gyr2 = Math.max(120, I / (In || 1));
   const bottom = bottom0 - Cy, top = box.y0 - Cy, left = box.x0 - Cx, right = box.x1 - Cx;
-  for (const l of made) if (l.kind === 'leg') { l.reach = Math.max(6, bottom - l.chain[0][1]); l.drop = bottom - l.chain[NODES - 1][1]; }
+  for (const l of made) if (l.kind === 'leg') { l.reach = Math.max(6, bottom - l.chain[0][1]); l.drop = bottom - l.chain[NODES - 1][1]; if (opt.was !== undefined) l.drop = Math.max(0, l.drop - l.len * 0.25); }
   const sail = made.reduce((a, l) => a + (l.kind === 'wing' ? Math.max(l.area * 1.0, l.len * l.len * 0.085) * (l.inner ? 1.25 : 1) : 0), 0) * clamp(230 / diag, 1, 2); // small wings are not worse wings
   const r = { strokes, eye, eyeB, limbs: made, spine, wheels, move, hull, mass, gyr2, bottom, top, left, right, w: box.w, h: bottom0 - box.y0, size: diag, fill, inkLen, sail, rad, round: rsd, asp, verts, tris, trunkMid: { x: mid.x - Cx, y: mid.y - Cy }, trunkW: trunkW[1] - trunkW[0], shift: { x: Cx, y: Cy }, eye0: e0, float: clamp(fill / (inkLen * 9 + 400), 0, 1.6) };
   r.legs = made.filter((l) => l.kind === 'leg').sort((a, b) => a.chain[0][0] - b.chain[0][0] || a.chain[NODES - 1][0] - b.chain[NODES - 1][0]);

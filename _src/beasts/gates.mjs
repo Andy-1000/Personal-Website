@@ -1,0 +1,6 @@
+// What does each obstacle cost a beast that nobody helps? Seconds lost to it, on average, by kind: node gates.mjs [samples] [lands]
+import { makeRig } from '../../beasts/rig.js'; import { Beast } from '../../beasts/beast.js'; import { Land } from '../../beasts/land.js'; import { SAMPLES, draw } from './samples.mjs';
+const only = process.argv[2], N = +(process.argv[3] || 2), T = ['gap', 'cliff', 'water', 'thorn'];
+console.log('beast'.padEnd(11), T.map((t) => t.padStart(7)).join(''), '  speed  climb  jump  swim');
+for (const k of Object.keys(SAMPLES)) { if (only && !only.split(',').includes(k)) continue; const c = {}; let b; for (let s = 1; s <= N; s++) { const d = draw(k, 1.1), r = makeRig(d.strokes, d.eye), land = new Land(s * 91 + 7); land.to(42000); const gates = [...land.gates]; for (const t of T) for (const g of gates.filter((q) => q.t === t).slice(0, 4)) { const from = g.x0 - 160, to = g.x1 + 120; b = new Beast(r, from, land.height(from) - 4); b.vx = b.v0; b.st = 0.5; let n = 0; while (b.x < to && n < 2400) { b.step(1 / 60, land, null); b.ev.length = 0; n++; } (c[t] ||= []).push(n / 60 - (to - from) / Math.min(b.v0, 330)); } }
+  console.log(k.padEnd(11), T.map((t) => (c[t].reduce((a, v) => a + v, 0) / c[t].length).toFixed(1).padStart(7)).join(''), [b.v0, b.climbV, b.hJump, b.vSwim].map((v) => v.toFixed(0).padStart(6)).join(' ')); }

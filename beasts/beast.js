@@ -2,7 +2,7 @@
 // hold it up like springs and plant their feet; everything else swings and lags.
 // What it can do comes only from what was drawn.
 import { NODES } from './rig.js';
-import { DRUM, SNOW } from './land.js';
+import { DRUM, SNOW, THORN } from './land.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2, GR = 1500, hyp = Math.hypot;
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
@@ -27,7 +27,7 @@ export class Beast {
     this.v0 *= 1 + this.red * 0.75;
     this.up = this.snake ? 0.5 : this.rolls ? 0.72 : this.vWheel > this.vLeg ? 0.95 : clamp(1.0 - 0.06 * n, 0.5, 1); this.dn = this.rolls || this.vWheel > this.vLeg ? 1.35 : 0.3;
     const tail = r.limbs.filter((l) => l.kind === 'tail').reduce((s, l) => s + Math.min(130, l.len * 0.8 + Math.sqrt(l.area) * 0.8), 0), long = r.float > 0.5 ? clamp((r.asp - 1) * 45, 0, 90) : 0;
-    this.vSwim = (100 + Math.min(150, tail) + 15 * Math.min(n, 8) + long + (this.snake ? 170 : 0) + 9 * nw) * (1 + this.red * 0.5);
+    this.vSwim = (64 + Math.min(150, tail) + 15 * Math.min(n, 8) + long + (this.snake ? 170 : 0) + 9 * nw + (this.hops && !n && r.w > r.h * 1.3 && r.float > 0.5 ? 70 : 0)) * (1 + this.red * 0.5); this.vSwim *= clamp(0.55 + (this.vSwim - 150) / 90 * 0.7, 0.55, 1.25); // a good swimmer is much better than a poor one
     this.buoy = (r.float > 0.15 ? 1.12 + 0.75 * Math.min(1, r.float) : this.snake ? 1.25 : 0.72) + this.blue * 0.8;
     this.g = GR * (1 - clamp(this.blue * 0.95, 0, 0.62));
     this.lift = r.sail / (r.mass * 5200) * (1 + this.blue);
@@ -79,11 +79,11 @@ export class Beast {
     const ground = on || hit; if (ground) { if (this.air > 0.16 && on) this.land_(this.vy + 200, this.x, gy); this.air = 0; } else this.air += dt; this.touch = ground ? 1 : Math.max(0, this.touch - dt * 8);
 
     /* look ahead: walls to climb, gaps to leap */
-    const want0 = this.v0 * this.pace * (this.boost > 0 ? 1.45 : 1), under = gy, fx = this.x + this.front; this.climb = 0; let want = want0;
-    const wall = this.wallAt(land, fx, feet, 10), low = this.stepMax;
-    if (wall > low && !this.fly) {
+    const want0 = this.v0 * this.pace * (this.boost > 0 ? 1.45 : 1), under = gy, fx = this.x + this.front; this.climb = 0; let want = want0, CL = 0; // a tall cliff is slow going with nothing to walk up
+    let wall = this.wallAt(land, fx, feet, 10); const low = this.stepMax; let over = low; if (wall <= low && ((ground && this.vx < 50) || this.nose > 0)) { const w = this.wallAt(land, this.x, feet, r.right + 12); if (w > (this.nose > 0 ? 6 : low)) { wall = w; over = 5; this.nose = 0.5; } else if (this.nose > 0) { this.nose = 0; this.vx = Math.max(this.vx, 120); } } this.nose = Math.max(0, (this.nose || 0) - dt); // stopped by its nose, or already leaning on it
+    if (wall > over && !this.fly) {
       if (ground && this.cool <= 0 && wall < this.hJump + low * 0.8) this.jump(wall - low * 0.4 + 26);
-      else if (this.vy > -this.climbV * 1.05 && (ground || this.touch > 0 || this.sub > 0.1 || this.vy > -40)) { this.climb = 1; this.vx += (Math.min(6, this.vx) - this.vx) * Math.min(1, dt * 14); ay = (-this.climbV - this.vy) * 12; this.touch = 1; }
+      else if (this.vy > -(CL = Math.max(44, this.climbV * (1 - 0.66 * smooth((wall - 30) / 110)))) * 1.05 && (ground || this.touch > 0 || this.sub > 0.1 || this.vy > -40)) { this.climb = 1; this.vx += (Math.min(6, this.vx) - this.vx) * Math.min(1, dt * 14); ay = (-CL - this.vy) * 12; this.touch = 1; }
       else if (this.vx > 30) this.vx *= 1 - Math.min(1, dt * 10);
     } else if (ground && this.cool <= 0 && !this.hops) {
       const see = this.vx * 0.3 + 12, w2 = this.wallAt(land, fx + see * 0.6, feet, see * 0.4); const gapHere = land.at(fx + 6, feet - 40).y - feet, hole = gapHere > 80 || (land.cloud(fx + 6) === land.cloud(fx + 6) && gapHere > 30);
@@ -92,7 +92,7 @@ export class Beast {
     this.cool -= dt;
 
     /* go */
-    const sn = Math.sin(ang), f = ground ? (sn < 0 ? clamp(1 + sn * this.up * 1.25, 0.2, 1) : 1 + sn * this.dn) : 1; want *= f * (1 - 0.5 * wet); if (wob) want *= 1 - wob * 0.25; const ice = kind === SNOW ? 0.34 : 1, lean = this.rolls ? 0 : clamp((Math.abs(this.a - ang * 0.6) - 0.3) * 1.2, 0, 0.6); want *= 1 - lean;
+    const sn = Math.sin(ang), f = ground ? (sn < 0 ? clamp(1 + sn * this.up * 1.25, 0.2, 1) : 1 + sn * this.dn) : 1; want *= f * (1 - 0.5 * wet); const snag = kind === THORN && feet > gy - 50; if (snag) { want *= 0.2 + 0.5 * clamp((this.L - 90) / 130, 0, 1) * (this.legs.length ? 1 : 0); if (this.vx > want) this.vx += (want - this.vx) * Math.min(1, dt * 5); } this.snag = snag; if (cl === cl && feet > cl - 130) { want *= 0.26 + this.gold * 0.8; if (!this.fly && this.vx > want) this.vx += (want - this.vx) * Math.min(1, dt * 2.6); } if (wob) want *= 1 - wob * 0.25; const ice = kind === SNOW ? 0.34 : 1, lean = this.rolls ? 0 : clamp((Math.abs(this.a - ang * 0.6) - 0.3) * 1.2, 0, 0.6); want *= 1 - lean;
     if (this.hops) this.hop(dt, ground, want, on);
     else if (this.rolls) { if (ground && !this.climb) { const w = want / Math.max(8, r.rad); al += clamp((w - this.va) * 14, -110, 110); ax += clamp((want - this.vx) * 3, -260, 900) * ice; if (sn < 0) ax -= sn * GR * 0.66; else if (kind === SNOW) ax += 200 * sn; } else ax += clamp((want - this.vx), 0, 90); }
     else if (on && !this.climb) { const w = this.vWheel > this.vLeg; ax += clamp((want - this.vx) * (w ? 1.5 : 4.2), -700, w ? 420 : 950) * ice * Math.min(1, on / n * 1.8); if (kind === SNOW) ax += GR * 0.16 * sn; }
@@ -107,7 +107,7 @@ export class Beast {
     /* water */
     if (wet > 0) { const stand = on > 0; ay -= this.g * this.buoy * wet * (stand && this.buoy < 1 ? 0.6 : 1); const d = 1 - Math.min(1, dt * 2.6 * wet); this.vy *= d; this.va *= d; if (!stand) { ax += clamp((this.vSwim - this.vx) * 2.6, -400, 420) * smooth(wet * 4); al += (-0.05 - this.a) * 22; } else this.vx *= 1 - dt * 0.5 * wet; }
     /* clouds throw you back up */
-    if (cl === cl && feet > cl + 18 && this.vy > 0) { this.say('puff', this.x, cl, clamp(this.vy / 400, 0.5, 1.5)); this.vy = -clamp(470 + this.gold * 260 - r.mass * 16, 380, 800) * Math.sqrt(this.g / GR); this.vx = Math.max(96, this.vx * 0.55); this.sv -= 5; this.cool = 0.25; if (this.lift > 0.3) this.st = Math.max(this.st, 0.35); }
+    if (cl === cl && feet > cl + 18 && this.vy > 0) { this.say('puff', this.x, cl, clamp(this.vy / 400, 0.5, 1.5)); this.vy = -clamp(390 + this.gold * 520 - r.mass * 16, 310, 900) * Math.sqrt(this.g / GR); this.vx = Math.max(50, this.vx * (0.25 + this.gold * 0.6)); this.sv -= 5; this.cool = 0.25; if (this.lift > 0.3) this.st = Math.max(this.st, 0.35); }
     /* wings */
     this.wings(dt, land, ground, feet, want0, wet); if (this.fly) ay = this.ayFly;
     else if (this.lift > 0.12 && this.vy > 0 && !ground && !wet) { const vg = 330 / (0.35 + this.lift * 1.7); if (this.vy > vg) ay -= (this.vy - vg) * 9 * Math.min(1, this.lift * 1.6); }
@@ -161,15 +161,15 @@ export class Beast {
   /* ---- snakes: a rope that wants to go somewhere ---- */
   wriggle(dt, land) {
     const r = this.r, N = this.N, n = N.length, th = Math.min(r.spine.thick * 0.5, 14), seg = r.spine.len / (n - 1); let on = 0, wet = 0; for (const p of N) { if (p.g) on++; }
-    const held = on / n, hd = N[0], g0 = land.at(hd.x, hd.y - 40), want0 = this.v0 * this.pace * (this.boost > 0 ? 1.45 : 1), sn = Math.sin(Math.atan(clamp(land.at(this.x, this.y - 60).m, -2, 2))); let want = want0 * (sn < 0 ? 1 + sn * this.up * 1.2 : 1 + sn * this.dn);
-    const wl0 = land.water_(this.x), swim = wl0 === wl0 && this.y > wl0 - 20; if (swim) want = this.vSwim; this.gait = (this.gait + Math.max(60, this.vx) / (seg * 9) * dt) % 1; this.climb = 0;
+    const held = on / n, hd = N[0], g0 = land.at(hd.x, hd.y - 40), snag = g0.k === THORN, want0 = this.v0 * this.pace * (this.boost > 0 ? 1.45 : 1), sn = Math.sin(Math.atan(clamp(land.at(this.x, this.y - 60).m, -2, 2))); let want = want0 * (sn < 0 ? 1 + sn * this.up * 1.2 : 1 + sn * this.dn);
+    if (snag) want *= 0.34; const wl0 = land.water_(this.x), swim = wl0 === wl0 && this.y > wl0 - 20; if (swim) want = this.vSwim; this.gait = (this.gait + Math.max(60, this.vx) / (seg * 9) * dt) % 1; this.climb = 0;
     const ahead = land.at(hd.x + 14, hd.y - 30).y, wall = hd.y + th - ahead; let vhx = this.vx + clamp((want - this.vx) * 3.2, -600, 620) * dt * (held > 0.2 || swim ? 1 : 0.12), vhy;
     const reach = held > 0.42 ? 1 : held / 0.42; // enough body on the bank holds the head up over a gap
     if (wall > 26) { vhx = Math.min(vhx, 8); vhy = -this.climbV * 1.5; this.climb = 1; } else { vhy = clamp((hd.y - hd.oy) / dt, -900, 900) + this.g * dt * (1 - 0.97 * reach * (g0.y - hd.y > 30 ? 1 : 0)); if (reach > 0.9 && g0.y - hd.y > 30) vhy *= 1 - dt * 6; }
-    const cl = land.cloud(hd.x); if (cl === cl && hd.y > cl + 8 && vhy > 0) { this.say('puff', hd.x, cl, 0.8); vhy = -430; vhx = Math.max(110, vhx * 0.7); }
-    hd.ox = hd.x; hd.oy = hd.y; hd.x += vhx * dt; hd.y += vhy * dt;
-    for (let i = 1; i < n; i++) { const p = N[i], vx = (p.x - p.ox) * (p.g ? 0.94 : 0.998), vy = (p.y - p.oy) * 0.998; p.ox = p.x; p.oy = p.y; p.x += vx; p.y += vy + this.g * dt * dt; }
-    for (let it = 0; it < 3; it++) { for (let i = 1; i < n; i++) { const a = N[i - 1], b = N[i], dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || 1e-3, q = (d - seg) / d, w = i === 1 ? 0.06 : 0.28; a.x += dx * q * w; a.y += dy * q * w; b.x -= dx * q * (1 - w); b.y -= dy * q * (1 - w); } for (let i = 2; i < n; i++) { const a = N[i - 2], b = N[i], dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || 1e-3; if (d < seg * 1.72) { const q = (d - seg * 1.72) / d * 0.25; a.x += dx * q; a.y += dy * q; b.x -= dx * q; b.y -= dy * q; } } }
+    const cl = land.cloud(hd.x); if (cl === cl && hd.y > cl + 8 && vhy > 0) { this.say('puff', hd.x, cl, 0.8); vhy = -430; vhx = Math.max(80, vhx * 0.45); }
+    const grip = this.climb ? 0.06 : 1; /* the rest of it holds on to the wall */ hd.ox = hd.x; hd.oy = hd.y; hd.x += vhx * dt; hd.y += vhy * dt;
+    for (let i = 1; i < n; i++) { const p = N[i], hold = this.climb ? 0.86 : 1, vx = (p.x - p.ox) * (p.g ? 0.94 : 0.998) * hold, vy = (p.y - p.oy) * 0.998 * hold; p.ox = p.x; p.oy = p.y; p.x += vx; p.y += vy + this.g * grip * dt * dt; }
+    for (let it = 0; it < 3; it++) { for (let i = 1; i < n; i++) { const a = N[i - 1], b = N[i], dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || 1e-3, q = (d - seg) / d, w = i === 1 ? (this.climb ? 0 : 0.06) : 0.28; a.x += dx * q * w; a.y += dy * q * w; b.x -= dx * q * (1 - w); b.y -= dy * q * (1 - w); } for (let i = 2; i < n; i++) { const a = N[i - 2], b = N[i], dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || 1e-3; if (d < seg * 1.72) { const q = (d - seg * 1.72) / d * 0.25; a.x += dx * q; a.y += dy * q; b.x -= dx * q; b.y -= dy * q; } } }
     let sx = 0, sy = 0; for (let i = 0; i < n; i++) {
       const p = N[i], g = land.at(p.x, p.y - 34), w = land.water_(p.x); p.g = false; if (w === w && p.y > w) { wet++; p.y -= Math.min((p.y - w) * 0.10, 3) * (this.buoy > 1 ? 1 : 0.4); p.g = p.g || i > 2; }
       const d = p.y + th - g.y; if (d > 0) { if (g.k === DRUM && p.y - p.oy > 1.2 && i === 0) { p.y = g.y - th; p.oy = p.y + 620 * dt; this.say('drum', p.x, g.y, 0.7); } else { if (i === 0 && p.y - p.oy > 2.4) { this.say('land', p.x, g.y, 0.4); } p.y -= Math.min(d, i ? 20 : 12); if (p.y - p.oy > 0) p.oy = p.y; p.g = true; } } sx += p.x; sy += p.y;

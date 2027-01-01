@@ -8,3 +8,9 @@ export async function open(b, W = 1600, H = 900, o = {}) {
   await p.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host.startsWith('fonts.')) return r.continue(); if (!u.pathname.startsWith('/farm/')) return r.fulfill({ status: 204, body: '' }); const f = u.pathname.slice(6) || 'index.html'; try { r.fulfill({ body: readFileSync(ROOT + f), contentType: TYPE[f.split('.').pop()] || 'text/plain' }); } catch { r.abort(); } });
   await p.goto('http://farm.test/farm/'); await p.waitForFunction(() => window.wordFarm && window.wordFarm.G.ready, null, { timeout: 20000 }); return p;
 }
+// Plays a farm forward in the page with no clicking, always taking the best planting it finds.
+export const grow = (p, seed, years) => p.evaluate(({ seed, years }) => {
+  const w = window.wordFarm, f = w.make(seed), L = w.words, put = () => { while (f.picks) { const k = f.choices()[f.builds.length % 3], A = [...f.cells.values()]; let best = null; for (let i = 0; i < 160; i++) { const c = A[(i * 37) % A.length], x = c.x + (i * 5) % 7 - 3, y = c.y + (i * 3) % 7 - 3; if (!f.room(k, x, y)) continue; const g = f.tally(f.cells, [...f.builds, { k, x, y }]).total; if (!best || g > best.g) best = { x, y, g }; } if (best) f.raise(k, best.x, best.y); else f.picks = 0; } };
+  while (f.year <= years) { while (f.hand.length) { let best = null; for (const m of f.moves(L, 1500)) { const j = f.judge(m.laid); if (!j.ok) continue; const s = j.gain + m.laid.length * (4 + f.worth / 40) + j.wild.length * (10 + f.worth / 12); if (!best || s > best.s) best = { m, j, s }; } if (best) { f.plant(best.m.laid, best.j); put(); } else if (!f.swap()) break; } f.harvest(); for (const s of f.stalls().reverse()) { f.buy(s.i); put(); } f.next(); put(); }
+  w.farm = f; return { year: f.year, worth: f.worth, years: f.years, words: f.words.length, letters: f.cells.size, builds: f.builds.map((b) => b.k), coins: f.coins, hand: f.hand.length };
+}, { seed, years });

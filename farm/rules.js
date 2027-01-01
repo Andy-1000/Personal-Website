@@ -1,9 +1,5 @@
 // The farm itself: the land, where words may go, and what a day brings. Nothing here
 // touches the screen, so the bot in _src/farm plays by exactly these rules.
-export const START = 'aehnt', HOME = 3;              // the five letters you begin with, three of each
-const WAYS = 14;                                     // how many openings a farm should always keep
-export const ROOM = 16, MOST = 6;                    // what the barn holds at first; how many any-letter seeds you can keep
-export const LONG = 7, FIELD = 4, THREE = 3;         // what earns a seed: a long word, a closed field, three words crossed at once
 const TAU = Math.PI * 2, key = (x, y) => x + ',' + y;
 
 /* ---- chance that always comes out the same for the same place ---- */
@@ -18,8 +14,8 @@ const WIDE = 1.02;
 // Five kinds of country. Home is meadow; the other four lie around it, and mix for ever beyond.
 export const MEADOW = 0, VALLEY = 1, LAKES = 2, SNOW = 3, WOODS = 4, NEAR = 15;
 // How far out each letter starts to grow wild: the handy ones near, the rare ones a long way off.
-export const OUT = { r: 0, s: 0, i: 0, l: 0, o: 0, d: 7, p: 7, c: 8, m: 8, u: 9, g: 12, b: 13, y: 13, w: 14, f: 15, k: 19, v: 20, j: 24, x: 25, z: 26, q: 28 };
-const COMMON = 'eeeaaaiiooorrrnnnttttsssslllcduumpgh', FIRST = 'rslirsoilo', PATCH = 4;
+export const OUT = { u: 0, c: 0, m: 0, p: 0, g: 5, b: 6, y: 7, w: 9, f: 10, k: 14, v: 15, j: 20, x: 21, z: 22, q: 24 };
+const COMMON = 'eeeaaaiiooorrrnnnttttsssslllcduumpgh', FIRST = 'cupmgucpbm', PATCH = 4;
 const PAIRS = ['th', 'st', 'er', 'in', 'an', 'ea', 'ar', 'on', 'le', 'oo', 'ee', 'll', 'ch', 'sh', 'nd', 'ng', 'ou', 'pl', 'gr', 'br', 'ow', 'ck', 'wh', 'fl', 'ly', 'kn', 'ev', 'ox', 'ju', 'qu', 'zz'];
 
 export class Land {
@@ -41,123 +37,145 @@ export class Land {
   water(x, y) { return this.field(x, y) > 0; }
   yard(x, y) { return x >= -14 && x <= -7 && y >= -9 && y <= -5; }      // the farmhouse, with room to grow
   tree(x, y) { if (Math.hypot(x, y) <= 6) return false; const k = this.kind(x, y), h = hash(x, y, this.s + 3), n = noise(x / 5.5, y / 5.5, this.s + 7); return k === WOODS ? n > .6 ? h < .5 : h < .045 : k === VALLEY ? h < .05 : k === SNOW ? n > .7 ? h < .45 : h < .03 : n > .72 ? h < .55 : h < .012; }
+  // Here and there the soil is good, and oftener in the woods: whatever grows there is worth more.
+  rich(x, y) { return hash(x, y, this.s + 41) < (this.kind(x, y) === WOODS ? .085 : .04) && Math.hypot(x, y) > 1.5 && this.at(x, y) === ''; }
   // 'water', 'tree', 'yard', or a wild letter, or nothing
   at(x, y) { const k = key(x, y); let v = this.memo.get(k); if (v === undefined) { v = this.look(x, y, k); this.memo.set(k, v); } return v; }
   look(x, y, k) {
     if (this.spots.has(k)) return this.spots.get(k); if (this.water(x, y)) return 'water'; if (this.yard(x, y)) return 'yard'; if (this.tree(x, y)) return 'tree';
-    const X = Math.floor(x / PATCH), Y = Math.floor(y / PATCH), r = (n) => hash(X, Y, this.s + n), d = Math.hypot(x, y), pair = this.kind(x, y) === WOODS; if (d < 7 || r(11) > .68 || y - Y * PATCH !== Math.floor(r(13) * PATCH)) return ''; const i = x - X * PATCH - Math.floor(r(12) * (pair ? PATCH - 1 : PATCH)); if (i !== 0 && !(pair && i === 1) || this.field(x, y) > -.45) return '';
+    const X = Math.floor(x / PATCH), Y = Math.floor(y / PATCH), r = (n) => hash(X, Y, this.s + n), d = Math.hypot(x, y), pair = this.kind(x, y) === WOODS; if (d < 7 || r(11) > .52 || y - Y * PATCH !== Math.floor(r(13) * PATCH)) return ''; const i = x - X * PATCH - Math.floor(r(12) * (pair ? PATCH - 1 : PATCH)); if (i !== 0 && !(pair && i === 1) || this.field(x, y) > -.45) return '';
     // in the woods letters grow two by two
     if (pair) { const L = PAIRS.filter((p) => [...p].every((c) => (OUT[c] || 0) <= d)); return L[Math.floor(r(14) * L.length)][i]; }
     const near = Object.keys(OUT).filter((c) => OUT[c] <= d && OUT[c] > d - 11); return r(15) < .78 && near.length ? near[Math.floor(r(14) * near.length)] : COMMON[Math.floor(r(14) * COMMON.length)];
   }
 }
 export const isLetter = (v) => v.length === 1;
-const on = (c, n) => String.fromCharCode(97 + (c.charCodeAt(0) - 97 + n) % 26);
+
+/* ---- what things are worth ---- */
+export const VALUE = { a: 1, e: 1, i: 1, o: 1, n: 1, r: 1, t: 1, l: 1, s: 1, u: 2, d: 2, g: 2, b: 3, c: 3, m: 3, p: 3, h: 3, f: 4, v: 4, w: 4, y: 4, k: 5, j: 8, x: 8, q: 10, z: 10 };
+const START = 'eeeeaaatttnnrrssiioolhd*', VOWEL = /[aeiou]/, ABC = 'abcdefghijklmnopqrstuvwxyz';
+export const HAND = 7, SWAPS = 3, RICH = 3, WET = 3, ACRE = 3;      // letters in hand; swaps a year; what good soil, water and each square of a field are worth
+export const TWO = 'ad ah am an as at aw ax be by do go ha he hi ho if in is it ma me my no of oh on or ow ox pa so to uh up us we yo'.split(' ');
+// Buildings help the words around them. Nearby means within three squares, and a word is only helped once by each kind.
+export const BUILDINGS = {
+  well: { w: 1, h: 1, name: 'Well', rule: 'Every word nearby pays half as much again' }, scarecrow: { w: 1, h: 1, name: 'Scarecrow', rule: 'Words of up to four letters nearby pay double' },
+  greenhouse: { w: 2, h: 1, name: 'Greenhouse', rule: 'Vowels nearby are worth 2 more' }, windmill: { w: 2, h: 2, name: 'Windmill', rule: 'Words of six letters or more nearby pay triple' },
+  dovecote: { w: 1, h: 1, name: 'Dovecote', rule: 'Words with a double letter nearby pay triple' }, forge: { w: 2, h: 1, name: 'Forge', rule: 'Letters worth 4 or more nearby count double' },
+  stables: { w: 2, h: 1, name: 'Stables', rule: 'Fields nearby pay four times as much' }, bells: { w: 2, h: 2, name: 'Bell tower', rule: 'Words crossed three times or more nearby pay double' },
+  orchard: { w: 2, h: 2, name: 'Orchard', rule: 'Words with three vowels or more nearby pay triple' }, stones: { w: 2, h: 2, name: 'Stone circle', rule: 'Words without an E nearby pay double' },
+  barn: { w: 2, h: 2, name: 'Barn', rule: 'One more letter in your hand, for good' },
+};
+const NEARBY = 9.5, MOSTHAND = 10;
+// What the farm has to be worth, one goal after another without end.
+export function goal(n) { const v = 40 * (n + 1) ** 2.35, k = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / k) * k; }
 
 /* ---- the farm ---- */
-// How many of each letter it is worth keeping, compared with the others.
-const WORTH = { e: 3, a: 2.3, i: 2, o: 2, t: 2, s: 2, r: 2, n: 1.9, l: 1.6, d: 1.4, u: 1.3, c: 1.2, m: 1.2, p: 1.2, h: 1.1, g: 1, b: 1, y: 1, w: 1, f: 1, k: .9, v: .9, j: .6, x: .6, z: .6, q: .6 };
-// Every word ripens one letter a day. Plant a new word across it and its ripe letters are yours.
 export class Farm {
-  constructor(seed = 1) { this.seed = seed; this.land = new Land(seed); this.day = 1; this.cells = new Map(); this.by = {}; this.words = []; this.sown = []; this.used = new Set(); this.tamed = [...START]; this.barn = {}; for (const c of START) this.barn[c] = HOME; this.any = 0; this.fields = 0; this.plots = []; this.shut = new Set(); this.been = new Set([MEADOW]); this.wish = null; this.granted = 0; this.total = 0; this.best = 0; }
-  get room() { return ROOM + this.fields; }
-  get stored() { let n = 0; for (const c in this.barn) n += this.barn[c]; return n; }
+  constructor(seed = 1, has = () => true) {
+    this.seed = seed; this.has = has; this.land = new Land(seed); this.cells = new Map(); this.builds = []; this.own = [...START]; this.level = {}; this.size = HAND; this.coins = 0; this.year = 1; this.goal = 0; this.picks = 0; this.phase = 'plant'; this.bought = 0; this.gone = []; this.shop = []; this.total = 0; this.years = []; this.best = { w: '', pay: 0 }; this.been = [MEADOW]; this.words = []; this.fields = []; this.worth = 0; this.spring();
+  }
   cell(x, y) { return this.cells.get(key(x, y)); }
-  // The wild letter at a place. In the warm valley each one turns into the next every day.
-  wild(x, y) { if (this.cells.has(key(x, y))) return ''; const v = this.land.at(x, y); return !isLetter(v) ? '' : this.land.kind(x, y) === VALLEY ? on(v, this.day) : v; }
-  // Under snow you can't tell what it is until you have planted close by.
-  hidden(x, y) { if (this.land.kind(x, y) !== SNOW) return false; for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) if (this.cell(x + i, y + j)) return false; return true; }
-  ripe(w) { return Math.min(w.w.length, this.day - w.since); }
-  spots(w) { return [...w.w].map((c, i) => ({ x: w.x + (w.d ? 0 : i), y: w.y + (w.d ? i : 0), c, i })); }
+  build(x, y) { return this.builds.find((b) => { const t = BUILDINGS[b.k]; return x >= b.x && x < b.x + t.w && y >= b.y && y < b.y + t.h; }); }
+  wild(x, y) { if (this.cells.has(key(x, y))) return ''; const v = this.land.at(x, y); return isLetter(v) ? v : ''; }
+  // May a letter go here?
+  open(x, y) { const v = this.land.at(x, y); return (v === '' || v === 'water') && !this.cells.has(key(x, y)) && !this.build(x, y); }
+  get kinds() { return [...new Set(this.own)].filter((c) => c !== '*'); }
+  value(c) { return c === '*' ? 0 : VALUE[c] + (this.level[c] || 0); }
 
-  // Can this word go here? d is 0 for across and 1 for down.
-  fit(w, x, y, d) {
-    const dx = d ? 0 : 1, dy = d ? 1 : 0, n = w.length; if (this.cell(x - dx, y - dy) || this.cell(x + dx * n, y + dy * n)) return null; const need = {}, wild = [], cross = []; let fresh = 0, gives = 0, wet = 0;
-    for (let i = 0; i < n; i++) {
-      const X = x + dx * i, Y = y + dy * i, c = this.cell(X, Y); if (c) { const o = d ? c.h : c.v; if (c.c !== w[i] || (d ? c.v : c.h) !== undefined) return null; cross.push(o); gives += this.ripe(this.words[o]); continue; }
-      const g = this.land.at(X, Y); if (g === 'tree' || g === 'yard' || g === 'water' && (i === 0 || i === n - 1)) return null; if (this.cell(X + dy, Y + dx) || this.cell(X - dy, Y - dx)) return null; if (g === 'water') wet++;
-      if (isLetter(g)) { const q = this.wild(X, Y); if (q !== w[i] || this.hidden(X, Y)) return null; wild.push([X, Y, q]); } else need[w[i]] = (need[w[i]] || 0) + 1; fresh++;
-    }
-    if (!fresh || this.words.length && !cross.length) return null;
-    // letters you are out of can come from an any-letter seed, but only letters you have already won
-    let short = '', any = 0, lock = ''; for (const c in need) { const k = need[c] - (this.barn[c] || 0); if (k > 0) { if (!this.tamed.includes(c)) lock += c; any += k; short += c; } } if (!lock && any <= this.any) short = ''; else any = 0; return { w, x, y, d, need, wild, cross, short, lock, any, gives, wet };
-  }
-  // Every place a word could go (with all: also those that would hem the farm in), best first: new letters, then the biggest gathering, then whatever leads towards a new letter.
-  places(w, all = false) {
-    if (!this.words.length) { const p = this.fit(w, -(w.length >> 1), 0, 0); return p ? [p] : []; } const out = [], seen = new Set();
-    for (let i = 0; i < w.length; i++) for (const c of this.by[w[i]] || []) { const d = c.h === undefined ? 0 : c.v === undefined ? 1 : -1; if (d < 0) continue; const x = c.x - (d ? 0 : i), y = c.y - (d ? i : 0), id = x + ',' + y + ',' + d; if (seen.has(id)) continue; seen.add(id); const f = this.fit(w, x, y, d); if (f) out.push(f); }
-    const goal = this.next()[0]; for (const p of out) { const ex = p.x + (p.d ? 0 : w.length - 1), ey = p.y + (p.d ? w.length - 1 : 0); p.fresh = p.wild.filter((q) => !this.tamed.includes(q[2])).length; p.gain = p.fresh * 30 + p.wild.length * 4 + p.gives * 2 - p.any * 4 + (p.cross.length >= THREE ? 8 : 0) - (goal ? 1.5 * Math.min(Math.hypot(p.x - goal.x, p.y - goal.y), Math.hypot(ex - goal.x, ey - goal.y)) : 0); }
-    out.sort((a, b) => !!a.short - !!b.short || b.gain - a.gain); if (all) return out; return out.filter((p, i) => p.short || i > 5 || this.leavesRoom(p));
-  }
-  // Could some three-letter word still cross here? Wild letters count as in the way, to be safe.
-  way(x, y, d) { const dx = d ? 0 : 1, dy = d ? 1 : 0; for (let b = 0; b < 3; b++) { const X = x - dx * b, Y = y - dy * b; if (this.cell(X - dx, Y - dy) || this.cell(X + dx * 3, Y + dy * 3)) continue; let ok = true; for (let i = 0; i < 3 && ok; i++) { if (i === b) continue; const u = X + dx * i, v = Y + dy * i; if (this.land.at(u, v) !== '' || this.cell(u, v) || this.cell(u + dy, v + dx) || this.cell(u - dy, v - dx)) ok = false; } if (ok) return true; } return false; }
-  // Short words can lock together so tightly that nothing could ever cross them. A word may not be planted where it would seal the farm in.
-  leavesRoom(p) { if (!this.words.length) return true;
-    if (!this.was || this.was.n !== this.words.length) this.was = { n: this.words.length, k: this.words.length ? this.ways(WAYS) : WAYS }; const put = [], over = [], axis = p.d ? 'v' : 'h'; for (let i = 0; i < p.w.length; i++) { const x = p.x + (p.d ? 0 : i), y = p.y + (p.d ? i : 0), c = this.cell(x, y); if (c) { c[axis] = -1; over.push(c); } else { const k = key(x, y); this.cells.set(k, { c: p.w[i], x, y, [axis]: -1 }); put.push(k); } }
-    const n = this.ways(WAYS); for (const k of put) this.cells.delete(k); for (const c of over) delete c[axis]; return n >= Math.max(2, Math.min(WAYS, this.was.k));
-  }
-  ways(want) { let n = 0; const all = [...this.cells.values()]; for (let i = all.length - 1; i >= 0 && n < want; i--) { const c = all[i], d = c.h === undefined ? 0 : c.v === undefined ? 1 : -1; if (d >= 0 && this.way(c.x, c.y, d)) n++; } return n; }
-  box(m) { let a = 0, b = 0, c = 0, d = 0; for (const v of this.cells.values()) { if (v.x < a) a = v.x; if (v.x > b) b = v.x; if (v.y < c) c = v.y; if (v.y > d) d = v.y; } return [a - m, b + m, c - m, d + m]; }
-  // The wild letters still to win, nearest to the farm first, one of each.
-  next() {
-    const now = this.words.length + ',' + this.day + ',' + this.sown.length; if (this.seen && this.seen.now === now) return this.seen.L; const R = 13, [a, b, c, d] = this.box(R), w = b - a + 1, h = d - c + 1, from = new Int32Array(w * h).fill(-1), q = []; for (const v of this.cells.size ? this.cells.values() : [{ x: 0, y: 0 }]) { const i = (v.y - c) * w + v.x - a; from[i] = i; q.push(i); }
-    const best = {}; for (let n = 0; n < q.length; n++) { const i = q[n], x = i % w, y = (i - x) / w, s = from[i], sx = s % w, far = Math.hypot(x - sx, y - (s - sx) / w); if (far > R) continue; const c2 = this.wild(x + a, y + c); if (c2 && !this.tamed.includes(c2) && (!best[c2] || far < best[c2].far) && !this.hidden(x + a, y + c)) best[c2] = { c: c2, x: x + a, y: y + c, far }; if (x > 0 && from[i - 1] < 0) { from[i - 1] = s; q.push(i - 1); } if (x < w - 1 && from[i + 1] < 0) { from[i + 1] = s; q.push(i + 1); } if (y > 0 && from[i - w] < 0) { from[i - w] = s; q.push(i - w); } if (y < h - 1 && from[i + w] < 0) { from[i + w] = s; q.push(i + w); } }
-    this.seen = { now, L: Object.values(best).sort((p, r) => p.far - r.far) }; return this.seen.L;
-  }
-  // Put a letter in the barn. When the barn is full, it makes room by letting go of whatever there is too much of.
-  add(c) {
-    const B = this.barn; this.total++; if (this.stored < this.room) { B[c] = (B[c] || 0) + 1; return true; } let m = '', most = 0; for (const k in B) { const v = B[k] / WORTH[k]; if (v > most) { most = v; m = k; } } if (m === c || ((B[c] || 0) + 1) / WORTH[c] >= most) return false; B[m]--; B[c] = (B[c] || 0) + 1; return true;
-  }
-  lay(id) { const w = this.words[id]; for (const { x, y, c } of this.spots(w)) { let q = this.cell(x, y); if (!q) { this.cells.set(key(x, y), q = { c, x, y, day: w.day }); (this.by[c] ||= []).push(q); } if (w.d) q.v = id; else q.h = id; } this.used.add(w.w); }
-  // Take a word's ripe letters; it starts ripening again from the beginning.
-  gather(id) { const w = this.words[id], got = this.spots(w).slice(0, this.ripe(w)).map((q) => ({ ...q, kept: this.add(q.c) })); w.since = this.day; return got; }
-  ripest() { let b = -1, m = 0; this.words.forEach((w, i) => { const r = this.ripe(w); if (r > m) { m = r; b = i; } }); return b; }
-  win(c) { const fresh = !this.tamed.includes(c); if (fresh) this.tamed.push(c); this.add(c); if (fresh) this.add(c); return fresh; }
-  earn(n = 1) { const k = Math.min(n, MOST - this.any); this.any += Math.max(0, k); return k > 0; }
+  /* ---- the seed bag: everything you own, played through once a year ---- */
+  spring() { this.bag = [...this.own]; const r = (i) => hash(i, this.year, this.land.s + 500); for (let i = this.bag.length - 1; i > 0; i--) { const j = Math.floor(r(i) * (i + 1)); [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; } this.hand = []; this.planted = 0; this.swaps = SWAPS; this.phase = 'plant'; this.draw(); }
+  // Draw up to a full hand, and never a hand with no vowel in it while the bag still has one.
+  draw() { while (this.hand.length < this.size && this.bag.length) { const last = this.hand.length === this.size - 1, dry = !this.hand.some((c) => VOWEL.test(c) || c === '*'), wet = this.hand.filter((c) => VOWEL.test(c)).length >= this.size - 2; let i = this.bag.length - 1; if (last && dry) { const j = this.bag.findLastIndex((c) => VOWEL.test(c)); if (j >= 0) i = j; } else if (wet) { const j = this.bag.findLastIndex((c) => !VOWEL.test(c)); if (j >= 0) i = j; } this.hand.push(...this.bag.splice(i, 1)); } }
+  swap() { if (!this.swaps || !this.bag.length) return false; this.swaps--; const old = this.hand; this.hand = []; this.draw(); for (const c of old) this.bag.splice(Math.floor(hash(this.bag.length, this.swaps + this.planted * 7, this.land.s + this.year) * (this.bag.length + 1)), 0, c); this.draw(); return true; }
+  get share() { return this.planted / Math.max(1, this.planted + this.hand.length + this.bag.length); }
+  get crop() { return Math.round(this.worth * this.share * (this.share === 1 ? 1.25 : 1)); }
 
-  plant(p) {
-    for (const c in p.need) { const k = Math.min(p.need[c], this.barn[c] || 0); this.barn[c] = (this.barn[c] || 0) - k; this.any -= p.need[c] - k; }
-    const got = p.cross.flatMap((id) => this.gather(id)), won = [], why = []; this.words.push({ w: p.w, x: p.x, y: p.y, d: p.d, day: this.day, since: this.day }); this.lay(this.words.length - 1); this.best = Math.max(this.best, got.length);
-    for (const [x, y, c] of p.wild) won.push({ x, y, c, fresh: this.win(c) });
-    // closing a ring of words makes a field, and any wild letters inside it are won
-    const fields = this.fence().filter((f) => f.fresh >= FIELD); for (const f of fields) { this.fields++; why.push('field'); for (const [x, y] of f.cells) { const c = this.wild(x, y); if (c && f.now.has(key(x, y))) won.push({ x, y, c, fresh: this.win(c), inside: true }); } }
-    if (p.w.length >= LONG) why.push('long'); if (p.cross.length >= THREE) why.push('three'); const ok = this.wish && grants(this.wish, p, { won, fields }); if (ok) { why.push('wish'); this.granted++; this.wish = null; } const seeds = why.filter(() => this.earn()).length, lands = []; for (const { x, y } of this.spots(this.words[this.words.length - 1])) { const k = this.land.kind(x, y); if (!this.been.has(k)) { this.been.add(k); lands.push(k); } } return { got, won, fields, why, seeds, lands, wish: ok };
+  /* ---- what the farm is worth ---- */
+  // Each word pays the value of its letters, times the words that cross it, times whatever stands nearby.
+  tally(cells = this.cells, builds = this.builds) {
+    const land = this.land, B = builds.map((b) => ({ k: b.k, x0: b.x, y0: b.y, x1: b.x + BUILDINGS[b.k].w - 1, y1: b.y + BUILDINGS[b.k].h - 1 })), far = (b, x0, y0, x1, y1) => { const dx = Math.max(b.x0 - x1, x0 - b.x1, 0), dy = Math.max(b.y0 - y1, y0 - b.y1, 0); return dx * dx + dy * dy; }, V = new Map(), words = [], K = (x, y) => cells.get(key(x, y));
+    const val = (c) => { const k = key(c.x, c.y); let v = V.get(k); if (v !== undefined) return v; v = c.b ? 0 : this.value(c.c); if (v && land.kind(c.x, c.y) === VALLEY) v++; if (B.length && v) { const vowel = VOWEL.test(c.c); let add = 0, by = 1; for (const b of B) { if (b.k === 'greenhouse' && vowel && !add && far(b, c.x, c.y, c.x, c.y) <= NEARBY) add = 2; if (b.k === 'forge' && v >= 4 && far(b, c.x, c.y, c.x, c.y) <= NEARBY) by = 2; } v = (v + add) * by; } if (land.at(c.x, c.y) === 'water') v *= WET; else if (land.rich(c.x, c.y)) v *= RICH; V.set(k, v); return v; };
+    for (const c of cells.values()) for (const d of [0, 1]) { const dx = d ? 0 : 1, dy = d ? 1 : 0; if (K(c.x - dx, c.y - dy) || !K(c.x + dx, c.y + dy)) continue; let w = '', sum = 0, cross = 0, x = c.x, y = c.y, q = c; const at = []; while (q) { w += q.c; sum += val(q); at.push(q); if (K(x + dy, y + dx) || K(x - dy, y - dx)) cross++; x += dx; y += dy; q = K(x, y); }
+      const n = w.length, X = c.x + dx * (n - 1), Y = c.y + dy * (n - 1); let by = 1, got = ''; for (const b of B) { if (got.includes(b.k) || far(b, c.x, c.y, X, Y) > NEARBY) continue; got += b.k + ' '; if (b.k === 'well') by *= 1.5; else if (b.k === 'scarecrow') { if (n < 5) by *= 2; } else if (b.k === 'windmill') { if (n > 5) by *= 3; } else if (b.k === 'dovecote') { if (/(.)\1/.test(w)) by *= 3; } else if (b.k === 'bells') { if (cross > 2) by *= 2; } else if (b.k === 'orchard') { if (w.replace(/[^aeiou]/g, '').length > 2) by *= 3; } else if (b.k === 'stones') { if (!w.includes('e')) by *= 2; } } if (land.kind(at[n >> 1].x, at[n >> 1].y) === SNOW) by *= n > 4 ? 2 : 0; words.push({ w, x: c.x, y: c.y, d, n, sum, cross: Math.max(1, cross), by, pay: Math.round(sum * Math.max(1, cross) * by) }); }
+    // the same word twice pays only once, where it pays best
+    const top = new Map(); for (const w of words) { const o = top.get(w.w); if (!o) top.set(w.w, w); else { const [a, b] = o.pay >= w.pay ? [o, w] : [w, o]; b.twin = true; b.pay = 0; top.set(w.w, a); } }
+    const fields = this.fence(cells); for (const f of fields) { let by = 1; for (const b of B) if (b.k === 'stables' && f.cells.some(([x, y]) => far(b, x, y, x, y) <= NEARBY)) by = 4; f.pay = f.cells.length * ACRE * by; } let total = 0; for (const w of words) total += w.pay; for (const f of fields) total += f.pay; return { total, words, fields };
   }
-  // Land with words all round it. Returns the pieces that hold newly enclosed ground.
-  fence() {
-    const [a, b, c, d] = this.box(1), w = b - a + 1, h = d - c + 1, s = new Uint8Array(w * h), q = [0]; for (const v of this.cells.values()) s[(v.y - c) * w + v.x - a] = 2; s[0] = 1; const fill = (q, mark) => { for (let n = 0; n < q.length; n++) { const i = q[n], x = i % w; if (x > 0 && !s[i - 1]) { s[i - 1] = mark; q.push(i - 1); } if (x < w - 1 && !s[i + 1]) { s[i + 1] = mark; q.push(i + 1); } if (i >= w && !s[i - w]) { s[i - w] = mark; q.push(i - w); } if (i < w * (h - 1) && !s[i + w]) { s[i + w] = mark; q.push(i + w); } } return q; }; fill(q, 1);
-    const out = [], had = this.shut, all = new Set(); this.plots = []; for (let i = 0; i < s.length; i++) if (!s[i]) { s[i] = 3; const cells = fill([i], 3).map((j) => [j % w + a, Math.floor(j / w) + c]), now = new Set(); for (const [x, y] of cells) { const k = key(x, y); all.add(k); if (!had.has(k)) now.add(k); } const f = { cells, now, fresh: now.size }; this.plots.push(f); if (now.size) out.push(f); } this.shut = all; return out;
+  // Land with words all round it.
+  fence(cells) {
+    if (cells.size < 8) return []; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const v of cells.values()) { a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.y); d = Math.max(d, v.y); } a--; b++; c--; d++; const w = b - a + 1, h = d - c + 1, s = new Uint8Array(w * h); for (const v of cells.values()) s[(v.y - c) * w + v.x - a] = 2;
+    const fill = (i) => { const q = [i]; s[i] = 1; for (let n = 0; n < q.length; n++) { const i = q[n], x = i % w; for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < s.length && !s[j]) { s[j] = 1; q.push(j); } } return q; }; fill(0); const out = []; for (let i = 0; i < s.length; i++) if (!s[i]) out.push({ cells: fill(i).map((j) => [j % w + a, Math.floor(j / w) + c]) }); return out;
   }
-  // A day spent only gathering: the wind also seeds a letter close by, so the farm can always grow.
-  rest(id) { const got = this.gather(id), sown = this.sow(); return { got, sown }; }
-  sow() {
-    const reach = Math.max(8, ...[...this.cells.values()].map((v) => Math.hypot(v.x, v.y))), can = Object.keys(OUT).filter((c) => !this.tamed.includes(c) && OUT[c] <= reach), L = can.length ? can : [...COMMON], r = (n) => hash(this.day, n, this.land.s + 50), all = [...this.cells.values()];
-    for (let t = 0; t < 300; t++) { const v = all[Math.floor(r(t * 3) * all.length)], far = 2 + Math.floor(r(t * 3 + 1) * (2 + t / 40)), side = r(t * 3 + 2) < .5 ? -far : far, x = v.x + (v.v === undefined ? 0 : side), y = v.y + (v.v === undefined ? side : 0); if (v.h !== undefined && v.v !== undefined || this.land.at(x, y) !== '' || this.land.kind(x, y) === VALLEY) continue; let clear = true; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (this.cell(x + i, y + j) || this.wild(x + i, y + j)) clear = false; if (!clear) continue; const q = { x, y, c: L[Math.floor(r(t + 999) * L.length)] }; this.sown.push(q); this.seed1(q); return q; } return null;
-  }
-  seed1(q) { this.land.spots.set(key(q.x, q.y), q.c); this.land.memo.set(key(q.x, q.y), q.c); }
-  sleep() { this.day++; }
+  count() { const t = this.tally(); this.worth = t.total; this.words = t.words; this.fields = t.fields; return t; }
+  box(m = 0) { let a = 0, b = 0, c = 0, d = 0; const see = (x, y) => { if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; }; for (const v of this.cells.values()) see(v.x, v.y); for (const v of this.builds) see(v.x + 1, v.y + 1); return [a - m, b + m, c - m, d + m]; }
 
-  save() { return JSON.stringify({ v: 2, seed: this.seed, day: this.day, barn: this.barn, tamed: this.tamed.join(''), any: this.any, fields: this.fields, been: [...this.been], wish: this.wish, granted: this.granted, total: this.total, best: this.best, sown: this.sown, words: this.words.map((w) => [w.w, w.x, w.y, w.d, w.day, w.since]) }); }
-  static load(t) {
-    const o = JSON.parse(t); if (o.v !== 1 && o.v !== 2) return null; const f = new Farm(o.seed); f.day = o.day; f.barn = o.barn; f.tamed = [...o.tamed]; (o.sown || []).forEach((q) => { f.sown.push(q); f.seed1(q); }); o.words.forEach(([w, x, y, d, day, since], id) => { f.words.push({ w, x, y, d, day, since }); f.lay(id); });
-    // a farm from the first version may lie where there are trees or buildings now: clear them
-    for (const v of f.cells.values()) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const g = f.land.at(v.x + i, v.y + j); if (g === 'tree' && !(i && j) && f.cell(v.x + i, v.y + j) || g === 'yard' && f.cell(v.x + i, v.y + j)) f.land.memo.set(key(v.x + i, v.y + j), ''); }
-    f.fence(); f.fields = o.fields ?? f.plots.filter((p) => p.cells.length >= FIELD).length; f.any = o.any ?? 1; f.wish = o.wish || null; f.granted = o.granted || 0; f.total = o.total || f.words.length * 3; if (o.v === 1) while (f.stored > f.room) { let m = '', most = 0; for (const k in f.barn) { const v = f.barn[k] / WORTH[k]; if (v > most) { most = v; m = k; } } f.barn[m]--; } f.best = o.best || 0; for (const k of o.been || []) f.been.add(k); if (!o.been) for (const v of f.cells.values()) f.been.add(f.land.kind(v.x, v.y)); return f;
+  /* ---- planting ---- */
+  // Look at letters laid on the land: [{x, y, c, b}], b for a blank. Says which words they make, and whether they may be planted.
+  // A wild letter joins in wherever that makes a word.
+  judge(laid) {
+    const out = { ok: false, why: '', words: [], wild: [], gain: 0 }; if (!laid.length) return out; const put = new Map(laid.map((t) => [key(t.x, t.y), t])), solid = (x, y) => put.get(key(x, y)) || this.cells.get(key(x, y)), wild = (x, y) => { const c = this.wild(x, y); return c && !put.has(key(x, y)) ? { x, y, c, wild: true } : null; }, seen = new Set();
+    const line = (x, y, d, a = 0, b = 0, join = true) => { // the word through a place, reaching at least from a to b
+      const dx = d ? 0 : 1, dy = d ? 1 : 0, S = (i) => solid(x + dx * i, y + dy * i), W = (i) => wild(x + dx * i, y + dy * i), ends = (p, s, to) => { while (s * p < s * to || S(p + s)) { p += s; if (!S(p) && !W(p)) return null; } const L = [p]; if (join) for (let k = 0; k < 3 && W(p + s); k++) { p += s; while (S(p + s)) p += s; L.push(p); } return L; }, A = ends(0, -1, a), B = ends(0, 1, b); if (!A || !B) return { gap: true }; let core = null, best = null;
+      for (const p of A) for (const q of B) { const cells = []; for (let i = p; i <= q; i++) cells.push(S(i) || W(i)); const r = { cells, w: cells.map((c) => c.c).join(''), d }; core ||= r; if (cells.length > 1 && this.has(r.w) && (!best || cells.length > best.cells.length)) best = r; } if (best) { best.ok = true; return best; } return core.cells.length > 1 ? core : null; };
+    const take = (r) => { if (!r || r.gap) return; const id = r.cells[0].x + ',' + r.cells[0].y + ',' + r.d; if (seen.has(id)) return; seen.add(id); out.words.push(r); }, X = laid.map((t) => t.x), Y = laid.map((t) => t.y), flat = new Set(Y).size === 1, tall = new Set(X).size === 1; if (!flat && !tall) { out.why = 'Keep to one line'; return out; }
+    for (const d of laid.length === 1 ? [0, 1] : [flat ? 0 : 1]) { const p = laid[0], L = laid.map((t) => d ? t.y - p.y : t.x - p.x), r = line(p.x, p.y, d, Math.min(...L), Math.max(...L)); if (r && r.gap) { out.why = 'There’s a gap in it'; return out; } take(r); if (laid.length > 1) for (const t of laid) take(line(t.x, t.y, 1 - d)); }
+    for (const r of [...out.words]) if (r.ok) for (const c of r.cells) if (c.wild && !put.has(key(c.x, c.y))) { put.set(key(c.x, c.y), c); out.wild.push(c); } for (const c of out.wild) for (const d of [0, 1]) take(line(c.x, c.y, d, 0, 0, false));
+    if (!out.words.length) { out.why = ''; return out; } const bad = out.words.find((r) => !r.ok); if (bad) { out.why = `${bad.w.toUpperCase()} isn’t a word`; return out; } if (out.words.some((r) => [r.cells[0], r.cells[r.cells.length - 1]].some((c) => this.land.at(c.x, c.y) === 'water'))) { out.why = 'A word must begin and end on land'; return out; } if (this.cells.size && !out.words.some((r) => r.cells.some((c) => this.cells.has(key(c.x, c.y))))) { out.why = 'It has to join your farm'; return out; }
+    const next = new Map(this.cells); for (const t of [...laid, ...out.wild]) next.set(key(t.x, t.y), { c: t.c, x: t.x, y: t.y, b: t.b ? 1 : 0 }); out.ok = true; out.next = next; out.after = this.tally(next); out.gain = out.after.total - this.worth; return out;
   }
-}
+  // Plant what has been laid. Letters come out of the hand; wild letters join the bag for good.
+  plant(laid, j = this.judge(laid)) {
+    if (!j.ok) return null; for (const t of laid) { const i = this.hand.indexOf(t.b ? '*' : t.c); if (i < 0) return null; this.hand.splice(i, 1); } const had = new Set(this.own), was = this.fields.reduce((n, f) => n + (f.cells.length > 3 ? 1 : 0), 0); this.cells = j.next; this.planted += laid.length; const won = j.wild.map((c) => ({ ...c, fresh: !had.has(c.c) }));
+    for (const c of won) { this.own.push(c.c); this.bag.splice(Math.floor(hash(c.x, c.y, this.land.s + 9) * (this.bag.length + 1)), 0, c.c); } const all = laid.length >= HAND; if (all) { this.own.push('*'); this.bag.push('*'); } this.count(); for (const w of this.words) if (w.pay > this.best.pay) this.best = { w: w.w, pay: w.pay }; this.draw(); this.reach();
+    const lands = []; for (const t of laid) { const k = this.land.kind(t.x, t.y); if (!this.been.includes(k)) { this.been.push(k); lands.push(k); } } return { won, all, lands, gain: j.gain, field: this.fields.reduce((n, f) => n + (f.cells.length > 3 ? 1 : 0), 0) > was };
+  }
 
-/* ---- wishes: one small thing to aim for at a time ---- */
-const INSIDE = ['ear', 'hen', 'tea', 'ant', 'rat', 'owl', 'pea', 'oat', 'ham', 'ash', 'art', 'ten', 'air', 'pin', 'end', 'all', 'old', 'ice', 'row', 'our', 'eat', 'lid', 'man', 'car', 'ink', 'one', 'pan', 'rest', 'rain', 'and'], vowels = (w) => w.replace(/[^aeiou]/g, '').length;
-export const WISHES = {
-  end: { args: ['y', 'ed', 'er', 'ing', 'al', 'le', 'st', 'th', 'ness', 'ly', 'ch', 'o', 'a', 'et', 'on', 'ar'], is: (w, a) => w.length > a.length + 1 && w.endsWith(a) }, begin: { args: ['st', 'th', 'sh', 'ch', 'un', 're', 'in', 'pl', 'tr', 'br', 'o', 'u', 'i', 'wh', 'ca', 'pa'], is: (w, a) => w.startsWith(a) }, inside: { args: INSIDE, is: (w, a) => w.length > a.length && w.includes(a) },
-  twin: { is: (w) => /(.)\1/.test(w) }, same: { is: (w) => w[0] === w[w.length - 1] }, noe: { is: (w) => w.length > 4 && !/[e]/.test(w) }, lone: { is: (w) => w.length > 4 && vowels(w) === 1 && !w.includes('y') }, rich: { is: (w) => vowels(w) > 2 }, order: { is: (w) => w.length > 3 && [...w].every((c, i) => !i || c > w[i - 1]) }, apart: { is: (w) => w.length > 5 && new Set(w).size === w.length }, mirror: { is: (w) => w === [...w].reverse().join('') },
-  size: { args: [5, 6, 7], is: (w, a) => w.length === a },
-  two: { act: (p) => p.cross.length > 1 }, field: { act: (p, r) => r.fields.length > 0 }, stream: { act: (p) => p.wet > 0 }, white: { act: (p, r) => r.won.length > 1 },
-};
-export function grants(q, p, r) { const t = WISHES[q.k]; return t.is ? t.is(p.w, q.a) : t.act(p, r); }
-// Choose the next wish: the first two teach, and after that only things this farm can really do. easy is a list of everyday words.
-export function wishFor(farm, easy) {
-  const n = farm.granted, r = (k) => hash(farm.day * 7 + k, n, farm.land.s + 90); if (n === 0) return { k: 'two', day: farm.day }; if (n === 1) return { k: 'field', day: farm.day }; const have = new Set(farm.tamed), L = easy.filter((w) => !farm.used.has(w) && [...w].every((c) => have.has(c)));
-  const wet = [...farm.cells.values()].some((v) => farm.land.at(v.x + 3, v.y) === 'water' || farm.land.at(v.x - 3, v.y) === 'water' || farm.land.at(v.x, v.y + 3) === 'water' || farm.land.at(v.x, v.y - 3) === 'water'), names = Object.keys(WISHES);
-  for (let t = 0; t < 60; t++) { const k = names[Math.floor(r(t) * names.length)], w = WISHES[k], a = w.args ? w.args[Math.floor(r(t + 100) * w.args.length)] : undefined; if (farm.last && farm.last === k) continue; if (w.act ? k !== 'stream' || wet : L.filter((x) => w.is(x, a)).length >= (L.length > 200 ? 5 : 3)) { farm.last = k; return { k, a, day: farm.day }; } } return { k: 'two', day: farm.day };
+  /* ---- the year's end ---- */
+  harvest() { const pay = this.crop, full = this.share === 1; this.coins += pay; this.total += pay; this.years.push(pay); this.phase = 'market'; this.gone = []; this.shop = this.goods(); return { pay, full }; }
+  // The farm's worth only ever grows. Each time it passes a goal you may put up a building.
+  reach() { let n = 0; while (this.picks < 3 && this.worth >= goal(this.goal)) { this.goal++; this.picks++; n++; } return n; }
+  // Three buildings to choose from, always the same three until one is taken.
+  choices() { const K = Object.keys(BUILDINGS).filter((k) => k !== 'barn' || this.size < MOSTHAND), r = (n) => hash(n, this.builds.length, this.land.s + 600), L = []; if (!this.builds.length) return ['well', 'scarecrow', 'greenhouse']; for (let t = 0; L.length < 3 && t < 50; t++) { const k = K[Math.floor(r(t) * K.length)]; if (!L.includes(k)) L.push(k); } return L; }
+  room(k, x, y) { const t = BUILDINGS[k]; for (let j = 0; j < t.h; j++) for (let i = 0; i < t.w; i++) if (this.land.at(x + i, y + j) !== '' || !this.open(x + i, y + j)) return false; return true; }
+  raise(k, x, y) { if (!this.picks || !this.room(k, x, y)) return false; this.builds.push({ k, x, y }); this.picks--; this.count(); if (k === 'barn') { this.size = Math.min(MOSTHAND, this.size + 1); if (this.phase === 'plant') this.draw(); } this.reach(); return true; }
+  // The market after each harvest: letters for the bag, better seed, which makes every letter of a kind worth more, and a building. What is for sale is settled when the market opens.
+  goods() {
+    const r = (n) => hash(n, this.year, this.land.s + 700), pool = 'eeeaaiiooounnrrttsslldducgmpbhfyw' + (this.year > 3 ? 'kvbmpcgfyw' : '') + (this.year > 7 ? 'jxqzkv' : ''), L = [], mine = new Set(this.own), names = [], news = [...'cumpgbywfkvjxzq'].slice(0, 5 + this.year).filter((c) => !mine.has(c)); if (news.length) names.push(news[Math.floor(r(90) * Math.min(4, news.length))]); for (let t = 0; names.length < (this.year % 3 === 2 ? 2 : 3) && t < 40; t++) { const c = pool[Math.floor(r(t) * pool.length)]; if (!names.includes(c)) names.push(c); } for (const c of names) L.push({ k: 'letter', c }); if (this.year % 3 === 2) L.push({ k: 'letter', c: '*' });
+    const on = {}; for (const c of this.cells.values()) if (!c.b) on[c.c] = (on[c.c] || 0) + 1; const many = Object.keys(on).sort((a, b) => on[b] - on[a]).slice(0, 12), two = []; for (let t = 50; two.length < Math.min(2, many.length) && t < 90; t++) { const c = many[Math.floor(r(t) * many.length)]; if (!two.includes(c)) two.push(c); } for (const c of two) L.push({ k: 'raise', c }); L.push({ k: 'build', c: '' }); return L;
+  }
+  price(s) { const n = this.builds.length + this.picks + 1, v = s.k === 'build' ? 30 * n * n : (s.k === 'raise' ? 12 : s.c === '*' ? 14 : 6 + VALUE[s.c] * 2) * (1 + this.bought / 2.5) ** 2; return v < 100 ? Math.round(v) : Math.round(v / 10) * 10; }
+  stalls() { return this.shop.map((s, i) => ({ ...s, i, price: this.price(s), sold: this.gone.includes(i) })); }
+  buy(i) { const s = this.stalls()[i]; if (this.phase !== 'market' || !s || s.sold || s.price > this.coins) return false; this.coins -= s.price; this.gone.push(i); if (s.k === 'build') this.picks++; else { this.bought++; if (s.k === 'letter') this.own.push(s.c); else { this.level[s.c] = (this.level[s.c] || 0) + 1; this.count(); } } return s; }
+  next() { this.year++; this.gone = []; this.spring(); this.reach(); }
+
+  /* ---- finding words, for hints and for the bot ---- */
+  // Every way to plant any of these words with what is in hand: a list of laid letters.
+  // near: only look within these squares [left, right, top, bottom].
+  moves(list, most = 4000, near = null) {
+    const have = {}; let any = 0; for (const c of this.hand) if (c === '*') any++; else have[c] = (have[c] || 0) + 1; const out = [], code = (c) => c.charCodeAt(0) - 97, left = new Int8Array(26); for (const c in have) left[code(c)] = have[c];
+    if (!this.cells.size) { for (const w of list) { const h = { ...have }; let a = any; const x0 = -(w.length >> 1), laid = []; let ok = true; for (let i = 0; i < w.length && ok; i++) { const c = w[i]; if (h[c] > 0) { h[c]--; laid.push({ x: x0 + i, y: 0, c }); } else if (a-- > 0) laid.push({ x: x0 + i, y: 0, c, b: 1 }); else ok = false; } if (ok) out.push({ w, laid }); } return out; }
+    // what each word needs beyond the hand has to come from the line it lies along
+    const words = []; for (const w of list) { const L = Array.from(w, code), n = new Int8Array(26); let short = 0, mask = 0; for (const c of L) if (++n[c] > left[c]) { short++; mask |= 1 << c; } if (short - any < L.length) words.push([w, L, short - any, mask]); }
+    for (const d of [0, 1]) {
+      const span = new Map(), grow = (k, p) => { const s = span.get(k); if (!s) span.set(k, [p, p]); else { if (p < s[0]) s[0] = p; if (p > s[1]) s[1] = p; } }; for (const c of this.cells.values()) for (let j = -1; j < 2; j++) grow((d ? c.x : c.y) + j, d ? c.y : c.x);
+      for (const [k, [a, b]] of span) { if (near && (k < near[d ? 0 : 2] || k > near[d ? 1 : 3])) continue; const lo = near ? Math.max(a - 8, near[d ? 2 : 0]) : a - 8, n = (near ? Math.min(b + 8, near[d ? 3 : 1]) : b + 8) - lo + 1; if (n < 4) continue; const fix = new Int8Array(n).fill(-1), wild = new Int8Array(n).fill(-1), shut = new Uint8Array(n), mask = new Int32Array(n).fill(-1), touch = new Uint8Array(n); for (let i = 0; i < n; i++) { const x = d ? k : lo + i, y = d ? lo + i : k, c = this.cell(x, y); if (c) { fix[i] = code(c.c); touch[i] = 1; continue; } const v = this.wild(x, y); if (v) { wild[i] = code(v); continue; } if (!this.open(x, y)) { shut[i] = 1; continue; } const dx = d ? 1 : 0, dy = d ? 0 : 1; let u = '', v2 = ''; for (let q = this.cell(x - dx, y - dy), t = 1; q; q = this.cell(x - dx * ++t, y - dy * t)) u = q.c + u; for (let q = this.cell(x + dx, y + dy), t = 1; q; q = this.cell(x + dx * ++t, y + dy * t)) v2 += q.c; if (u || v2) { touch[i] = 1; let m = 0; for (let c = 0; c < 26; c++) if (this.has(u + ABC[c] + v2)) m |= 1 << c; mask[i] = m; } }
+        let here = 0, many = 0; for (let i = 0; i < n; i++) { const c = fix[i] >= 0 ? fix[i] : wild[i]; if (c >= 0) { here |= 1 << c; many++; } }
+        for (const [w, L, short, need] of words) {
+          if (short > many || !any && need & ~here) continue; const len = L.length; for (let s = 1; s + len < n; s++) {
+            if (fix[s - 1] >= 0 || fix[s + len] >= 0) continue; let a = any, used = 0, on = 0, i = 0; for (; i < len; i++) { const p = s + i, c = L[i]; if (touch[p]) on = 1; if (fix[p] >= 0) { if (fix[p] !== c) break; continue; } if (wild[p] >= 0) { if (wild[p] !== c) break; continue; } if (shut[p] || !(mask[p] >> c & 1)) break; if (left[c] <= 0) { if (!a) break; a--; } left[c]--; used++; }
+            const ok = i === len && used && on; for (let j = 0; j < i; j++) { const p = s + j; if (fix[p] < 0 && wild[p] < 0) left[L[j]]++; } if (!ok) continue;
+            const laid = []; for (let j = 0; j < len; j++) { const p = s + j; if (fix[p] >= 0 || wild[p] >= 0) continue; const t = { x: d ? k : lo + p, y: d ? lo + p : k, c: w[j] }; if (left[L[j]]-- <= 0) t.b = 1; laid.push(t); } for (const t of laid) left[code(t.c)]++; out.push({ w, laid }); if (out.length >= most) return out;
+          }
+        }
+      }
+    } return out;
+  }
+  // The wild letters you don't have yet, nearest to the farm first, one of each.
+  wanted() {
+    const now = this.cells.size + ',' + this.own.length; if (this.seen && this.seen.now === now) return this.seen.L; const R = 13, [a, b, c, d] = this.box(R), w = b - a + 1, h = d - c + 1, from = new Int32Array(w * h).fill(-1), q = [], kinds = new Set(this.own); for (const v of this.cells.size ? this.cells.values() : [{ x: 0, y: 0 }]) { const i = (v.y - c) * w + v.x - a; from[i] = i; q.push(i); } const best = {};
+    for (let n = 0; n < q.length; n++) { const i = q[n], x = i % w, y = (i - x) / w, s = from[i], sx = s % w, far = Math.hypot(x - sx, y - (s - sx) / w); if (far > R) continue; const v = this.wild(x + a, y + c); if (v && !kinds.has(v) && (!best[v] || far < best[v].far)) best[v] = { c: v, x: x + a, y: y + c, far }; for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < from.length && from[j] < 0) { from[j] = s; q.push(j); } } this.seen = { now, L: Object.values(best).sort((p, r) => p.far - r.far) }; return this.seen.L;
+  }
+
+  save() { const o = { v: 3 }; for (const k of ['seed', 'level', 'size', 'coins', 'year', 'goal', 'picks', 'phase', 'bought', 'gone', 'shop', 'total', 'years', 'best', 'been', 'builds', 'planted', 'swaps']) o[k] = this[k]; for (const k of ['own', 'bag', 'hand']) o[k] = this[k].join(''); o.cells = [...this.cells.values()].map((c) => [c.c, c.x, c.y, c.b ? 1 : 0]); return JSON.stringify(o); }
+  static load(t, has) { const o = JSON.parse(t); if (o.v !== 3) return null; const f = new Farm(o.seed, has); for (const k in o) if (!['v', 'own', 'bag', 'hand', 'cells'].includes(k)) f[k] = o[k]; for (const k of ['own', 'bag', 'hand']) f[k] = [...o[k]]; for (const [c, x, y, b] of o.cells) f.cells.set(key(x, y), { c, x, y, b }); f.count(); return f; }
 }

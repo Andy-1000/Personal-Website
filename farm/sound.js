@@ -13,6 +13,10 @@ export class Sound {
   no() { this.pluck(45, 0, .13, .25); this.pluck(44, .09, .11, .3); }
   plant(n) { for (let i = 0; i < n; i++) { this.earth(i * .065, .34, 380 + i * 30); this.pluck(note(i), i * .065, .08, .4); } }
   gather(i) { this.pluck(note(5 + i), .5 + i * .05, .09, .45); }
+  good() { this.pluck(note(6), 0, .1, .4); this.pluck(note(8), .07, .1, .5); }
+  reap(k) { this.pluck(note(3 + Math.floor(k * 11)), 0, .1, .45); }
+  coin() { this.pluck(note(9), 0, .16, .35); this.pluck(note(12), .06, .16, .6); }
+  build() { for (let i = 0; i < 4; i++) this.earth(i * .09, .5, 300 - i * 30); [0, 2, 4].forEach((d, i) => this.pluck(note(d + 2), .36 + i * .07, .14, .9)); }
   seed(when) { [0, 2, 4].forEach((d, i) => this.pluck(note(10 + d), when + i * .07, .08, .8)); }
   land(when) { [0, 1, 2, 4, 5, 7].forEach((d, i) => this.pluck(note(d), when + i * .16, .12, 2.2)); }
   won() { [0, 2, 4, 7].forEach((d, i) => this.pluck(note(5 + d), .35 + i * .09, .15, 1.5)); }

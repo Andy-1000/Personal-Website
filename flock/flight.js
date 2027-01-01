@@ -4,7 +4,7 @@ import { land } from './land.js';
 export const KINDS = [...FLOCKERS, 'falcon', 'eagle', 'white'], SP = KINDS.map((k) => SPECIES[k]), OF = FLOCKERS.length, K = Object.fromEntries(KINDS.map((k, i) => [k, i]));
 const PI2 = Math.PI * 2, cl = (x, a, b) => (x < a ? a : x > b ? b : x), sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 // small birds really beat their wings faster than a screen can show: slowed a little, so that it reads as flying and not as a shiver
-const BEAT = SP.map((s) => Math.min(s.freq, 2.6 + s.freq * 0.24));
+const BEAT = SP.map((s) => Math.min(s.freq, 2.6 + s.freq * 0.24)), HEFT = SP.map((s) => 1 / (0.55 + 0.55 * Math.max(0.8, s.size)));   // and the heavy ones take longer to begin and to leave off
 const F = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'ux', 'uy', 'uz', 'ph', 'am', 'sh', 'tl', 'tn', 'sd', 'dk', 'j', 'g', 'gs', 'a', 'b', 'c', 'd', 'al', 'sx', 'sy', 'sz', 'hx', 'hy', 'hz', 'px', 'py', 'pz'];
 
 export class Birds {
@@ -24,7 +24,7 @@ export class Birds {
     // work when climbing or hurrying, rest on open wings when not
     const work = fy * 2.3 + push + q * 0.030 + am0 * 0.010, r = wave === null ? Math.sin(t * (1.1 + s.freq * 0.13) + sd * 90) * 0.6 + Math.sin(t * 0.47 + sd * 41) * 0.4 : Math.sin(t * 1.25 + wave) * 0.78 + Math.sin(t * 0.47 + sd * 41) * 0.22, rest = r * 0.5 + 0.5 < s.glide - work * 0.9 || fy < -0.36;
     const am = rest ? 0 : cl(0.62 + work * 0.55, 0.5, 1.08), dive = sm(0.22, 0.80, -fy), sh = Math.max(dive * 0.80, tuck * 0.30, rest && s.bound > 0.5 && !dive ? 0.34 * sm(0.3, 1, sd + 0.35) : 0);
-    this.am[i] += (am - this.am[i]) * Math.min(1, dt * (am > this.am[i] ? 9 : 6)); this.sh[i] += (sh - this.sh[i]) * Math.min(1, dt * 6); this.tl[i] += (cl(0.28 + Math.abs(lat) * 0.6 - q * 0.02 - tuck * 0.15, 0.10, 1) - this.tl[i]) * Math.min(1, dt * 7); this.tn[i] += (lat - this.tn[i]) * Math.min(1, dt * 7);
+    this.am[i] += (am - this.am[i]) * Math.min(1, dt * (am > this.am[i] ? 9 : 6) * HEFT[this.k[i]]); this.sh[i] += (sh - this.sh[i]) * Math.min(1, dt * 6); this.tl[i] += (cl(0.28 + Math.abs(lat) * 0.6 - q * 0.02 - tuck * 0.15, 0.10, 1) - this.tl[i]) * Math.min(1, dt * 7); this.tn[i] += (lat - this.tn[i]) * Math.min(1, dt * 7);
     this.ph[i] += PI2 * BEAT[this.k[i]] * beat * (0.86 + 0.26 * sd) * (0.55 + 0.48 * this.am[i]) * dt; if (this.ph[i] > 1e4) this.ph[i] -= PI2 * 1000;
   }
   draw(av) {
@@ -41,31 +41,32 @@ export function put(av, id, x, y, z, size, vx, vy, vz, ux, uy, uz, ph, am, sh, t
 
 // each bird's own place in a ball of birds
 export const HOME = 3200, BX = new Float32Array(HOME), BY = new Float32Array(HOME), BZ = new Float32Array(HOME), R1 = new Float32Array(HOME), R2 = new Float32Array(HOME);
+const SPAN = SP.map((s) => s.size * (s.arm + s.hand + s.pLen[1]) * 2);   // wide wings want more room
 const RS = SP.map((s) => Math.min(2.4, 0.95 + s.size * 1.0));
 // the first so many of these always fill the ball evenly, however many there are, so nobody is born on top of a neighbour
 { let s = 20477, m = 0; const R = () => { s = (s * 48271) % 2147483647; return s / 2147483647; }, q = (n, a) => (0.5 + n * a) % 1; for (let i = 0; i < HOME; i++) { let x, y, z; do { m++; x = q(m, 0.8191725134) * 2 - 1; y = q(m, 0.6710436067) * 2 - 1; z = q(m, 0.5497004779) * 2 - 1; } while (x * x + y * y + z * z > 1); BX[i] = x + (R() - 0.5) * 0.03; BY[i] = y + (R() - 0.5) * 0.03; BZ[i] = z + (R() - 0.5) * 0.03; R1[i] = R(); R2[i] = R(); } }
 const CS = 2.4, GX = 46, GY = 26, GZ = 46, head = new Int32Array(GX * GY * GZ), HN = 1024, LAG = 130;
 const CROW = K.crow;
 export class Flock extends Birds {
-  constructor(cap) { super(cap); this.next = new Int32Array(cap); this.lead = { x: 0, y: 30, z: 0, vx: 0, vy: 0, vz: -27, yaw: 0, pitch: 0, roll: 0, v: 27 }; this.hist = new Float64Array(HN * 3); this.hi = 0; this.P = new Float64Array(LAG * 3); this.R = new Float64Array(LAG * 2); this.q = 0; this.qh = new Float32Array(LAG); this.ns = 0; this.waves = []; this.calm = 2; this.hawks = []; this.f = 0; this.extra = 0; this.eye = null; this.cx = 0; this.cy = 0; this.cz = 0; this.bloom = 0; this.held = 0; this.used = new Uint8Array(HOME); this.lo = 0; this.hf = new Float64Array(HN); this.fr = 0; this.lift = 0; this.gl = 0; this.off = [0, 0, 0]; this.gift = new Float32Array(KINDS.length); this.trust = 1; this.foe = null; }
+  constructor(cap) { super(cap); this.next = new Int32Array(cap); this.lead = { x: 0, y: 30, z: 0, vx: 0, vy: 0, vz: -27, yaw: 0, pitch: 0, roll: 0, v: 27 }; this.hist = new Float64Array(HN * 3); this.hi = 0; this.P = new Float64Array(LAG * 3); this.R = new Float64Array(LAG * 2); this.q = 0; this.qh = new Float32Array(LAG); this.ns = 0; this.waves = []; this.calm = 2; this.hawks = []; this.f = 0; this.extra = 0; this.eye = null; this.cx = 0; this.cy = 0; this.cz = 0; this.bloom = 0; this.held = 0; this.used = new Uint8Array(HOME); this.lo = 0; this.hf = new Float64Array(HN); this.fr = 0; this.lift = 0; this.gl = 0; this.off = [0, 0, 0]; this.gift = new Float32Array(KINDS.length); this.trust = 1; this.foe = null; this.room = this.bulk = 1; }
   // each takes the lowest place going free, so the company stays evenly filled
   add(...v) { const i = super.add(...v); if (i >= 0) { while (this.used[this.lo]) this.lo++; this.used[this.id[i] = this.lo] = 1; } return i; }
   drop(i) { const id = this.id[i]; this.used[id] = 0; if (id < this.lo) this.lo = id; super.drop(i); }
   get count() { return this.n + this.extra + 1; }   // and you
   // every kind brings something, and more of them bring more of it, up to half a dozen or so
-  tally() { const g = this.gift, c = new Uint16Array(g.length); for (let i = 0; i < this.n; i++) c[this.k[i]]++; for (let k = 0; k < g.length; k++) g[k] = 1 - Math.exp(-c[k] / 3); }
+  tally() { const g = this.gift, c = new Uint16Array(g.length); for (let i = 0; i < this.n; i++) c[this.k[i]]++; for (let k = 0; k < g.length; k++) g[k] = 1 - Math.exp(-c[k] / 3); let w = 0; for (let k = 0; k < g.length; k++) w += c[k] * SPAN[k]; this.room = Math.min(1.5, Math.max(1, (w / Math.max(1, this.n) / 1.5) ** 0.75)); }
   // sizes the rest of the game asks about
-  get wide() { return 0.5 + 1.04 * Math.max(1, this.ns) ** 0.385; }
+  get wide() { return (0.5 + 1.04 * Math.max(1, this.ns) ** 0.385) * this.bulk; }
   get deep() { return 0.8 + this.wide * 0.72; }
   get tight() { return 0.7 + 0.27 * Math.cbrt(Math.max(1, this.ns)); }
   get rope() { return 2 + 3.0 * Math.cbrt(Math.max(1, this.ns)); }
   reset(x, y, z, yaw) { const L = this.lead; this.n = 0; this.extra = 0; Object.assign(L, { x, y, z, yaw, pitch: 0, roll: 0, v: 27, vx: -Math.sin(yaw) * 27, vy: 0, vz: -Math.cos(yaw) * 27 }); this.hi = HN - 1; for (let i = 0; i < HN; i++) { const d = (HN - 1 - i) * 0.4; this.hist[i * 3] = x + Math.sin(yaw) * d; this.hist[i * 3 + 1] = y; this.hist[i * 3 + 2] = z + Math.cos(yaw) * d; } this.waves.length = 0; this.used.fill(0); this.lo = 0; this.hf.fill(yaw); this.fr = yaw; this.lift = 0; this.gl = 0; }
   ripple(x, y, z, k = 1) { if (this.waves.length < 4) this.waves.push({ x: x - this.cx, y: y - this.cy, z: z - this.cz, r: 0, k, sg: Math.random() < 0.5 ? -1 : 1 }); }
   // is this spot within the flock's reach?
-  near(x, y, z, pad = 0) { const L = this.lead, q = this.q; const i = Math.min(LAG - 1, Math.round((0.9 + this.deep) * (1 - q) + 2 * q)) * 3, dx = x - this.P[i], dy = y - this.P[i + 1] - this.lift * (1 - q), dz = z - this.P[i + 2], rx = this.R[(i / 3) * 2], rz = this.R[(i / 3) * 2 + 1], s = dx * rx + dz * rz, f = dx * rz - dz * rx, W = this.wide, a = (W * 1.3 + 3.2) * (1 - q) + (this.tight + 2.8) * q + pad, b = (W * 0.85 + 3.0) * (1 - q) + (this.tight + 2.6) * q + pad, c = (this.deep * 1.9 + 3) * (1 - q) + (this.rope * 0.6 + 3) * q + pad; if ((s / a) ** 2 + (dy / b) ** 2 + (f / c) ** 2 < 1) return true; const lx = x - L.x, ly = y - L.y, lz = z - L.z, r = 3.4 + pad; return lx * lx + ly * ly + lz * lz < r * r; }
+  near(x, y, z, pad = 0) { const L = this.lead, q = this.q; const i = Math.min(LAG - 1, Math.round((0.9 + this.deep) * (1 - q) + 2 * q)) * 3, dx = x - this.P[i], dy = y - this.P[i + 1] - this.lift * (1 - q), dz = z - this.P[i + 2], rx = this.R[(i / 3) * 2], rz = this.R[(i / 3) * 2 + 1], s = dx * rx + dz * rz, f = dx * rz - dz * rx, W = this.wide / this.bulk, a = (W * 1.3 + 3.2) * (1 - q) + (this.tight + 2.8) * q + pad, b = (W * 0.85 + 3.0) * (1 - q) + (this.tight + 2.6) * q + pad, c = (this.deep * 1.9 + 3) * (1 - q) + (this.rope * 0.6 + 3) * q + pad; if ((s / a) ** 2 + (dy / b) ** 2 + (f / c) ** 2 < 1) return true; const lx = x - L.x, ly = y - L.y, lz = z - L.z, r = 3.4 + pad; return lx * lx + ly * ly + lz * lz < r * r; }
 
   update(dt, hold, solids) {
-    this.t += dt; this.f++; this.tt = (this.tt || 0) + dt * Math.min(1, Math.sqrt(6 / this.wide)); const L = this.lead, t = this.tt, H = this.hist; if (hold) this.held += dt; else { if (this.held > 0.45) { this.bloom = Math.min(1, 0.4 + this.held * 0.5); this.ripple(this.cx, this.cy, this.cz, 0.9); this.onBloom?.(this.bloom); } this.held = 0; } this.bloom *= Math.exp(-dt * 1.7); if (this.bloom < 0.02) this.bloom = 0; this.ns += (this.count - this.ns) * (1 - Math.exp(-dt * 2.2)); this.q += ((hold ? 1 : 0) - this.q) * (1 - Math.exp(-dt * (hold ? 8 : 5)));
+    this.t += dt; this.f++; this.tt = (this.tt || 0) + dt * Math.min(1, Math.sqrt(6 / this.wide)); const L = this.lead, t = this.tt, H = this.hist; if (hold) this.held += dt; else { if (this.held > 0.45) { this.bloom = Math.min(1, 0.4 + this.held * 0.5); this.ripple(this.cx, this.cy, this.cz, 0.9); this.onBloom?.(this.bloom); } this.held = 0; } this.bulk += (this.room - this.bulk) * (1 - Math.exp(-dt * 0.8)); this.bloom *= Math.exp(-dt * 1.7); if (this.bloom < 0.02) this.bloom = 0; this.ns += (this.count - this.ns) * (1 - Math.exp(-dt * 2.2)); this.q += ((hold ? 1 : 0) - this.q) * (1 - Math.exp(-dt * (hold ? 8 : 5)));
     this.hi = (this.hi + 1) % HN; H[this.hi * 3] = L.x; H[this.hi * 3 + 1] = L.y; H[this.hi * 3 + 2] = L.z;
     // a big flock does not swing round like a plank: each keeps its own line and the shape comes round after
     { const e = Math.atan2(Math.sin(L.yaw - this.fr), Math.cos(L.yaw - this.fr)), most = 8.5 / this.wide; this.fr += cl(e * 3.5, -most, most) * dt; this.hf[this.hi] = this.fr; }

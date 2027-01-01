@@ -22,7 +22,7 @@ export class Midges {
   put(x, y, z, now, tr) { const s = this.s.find((q) => !q.on && !(q.e > now - 0.6)); if (!s) return null; Object.assign(s, { on: true, x, y, z, tr, e: 0 }); this.write(s); for (let k = 0; k < PER; k++) { const i = (s.i * PER + k) * 2; this.e[i] = now + (tr ? tr.n * 0.09 : 0); this.e[i + 1] = 0; } this.ae.needsUpdate = true; if (tr) tr.n++; return s; }
   // a trail from just ahead of you to whatever is worth finding
   lay(L, to, now, solid) {
-    let h = L.yaw, x = L.x - Math.sin(h) * (22 + L.v * 1.5), z = L.z - Math.cos(h) * (22 + L.v * 1.5), y = L.y, tr = { n: 0, got: 0, x, z }; const ph = rr(0, 6), low = Math.random() < 0.45, base = low ? 3.4 : rr(9, 17), n = 10;
+    let h = L.yaw, x = L.x - Math.sin(h) * (22 + L.v * 1.5), z = L.z - Math.cos(h) * (22 + L.v * 1.5), y = L.y, tr = { n: 0, got: 0, x, z }; const ph = rr(0, 6), low = Math.random() < 0.45, base = low ? 3.4 : rr(9, 17), n = 8;
     for (let i = 0; i < n; i++) {
       const g = Math.max(0, land(x, z), land(x - Math.sin(h) * 9, z - Math.cos(h) * 9)), sea = at.h < 0; let up = sea && low ? 2.8 : base + (low ? 0 : 7 * Math.sin(i * 0.75 + ph)) + at.w[2] * 26 + (sea ? 0 : at.w[1] * 7); const k = i / n; if (to) up += (cl(to.y - g, 3, 46) - up) * k * k; y += cl(g + up - y, i ? -7.5 : -14, i ? 7 : 10); if (y < g + 2.4) y = g + 2.4;
       if (!solid || !solid(x, y, z, 2.5)) this.put(x, y, z, now, tr); if (to && Math.hypot(to.x - x, to.z - z) < 24) break;

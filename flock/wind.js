@@ -5,7 +5,7 @@ const N = 240, STEP = 4, STR = 18, cl = (x, a, b) => (x < a ? a : x > b ? b : x)
 export const LONG = (N - 1) * STEP;
 export class Wind {
   constructor(scene) {
-    this.P = new Float64Array(N * 3); this.on = false; this.a = 0; this.i = 0; this.d = 999; this.riding = false; this.rode = 0; this.t = 0; this.wait = 9; this.f = 0; this.o = new T.Vector3(); this.u = { uA: { value: 0 }, uIn: { value: 0 } };
+    this.P = new Float64Array(N * 3); this.on = false; this.a = 0; this.i = 0; this.d = 999; this.riding = false; this.rode = 0; this.t = 0; this.wait = 24; this.f = 0; this.o = new T.Vector3(); this.u = { uA: { value: 0 }, uIn: { value: 0 } };
     const g = new T.BufferGeometry(), n = N * 2 * STR, idx = []; this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); const e = new Float32Array(n * 2), r = new Float32Array(n * 4);
     for (let s = 0; s < STR; s++) { const a = [Math.random(), Math.random(), Math.random(), Math.random()]; for (let i = 0; i < N; i++) for (let k = 0; k < 2; k++) { const v = (s * N + i) * 2 + k; e[v * 2] = k * 2 - 1; e[v * 2 + 1] = i * STEP; r.set(a, v * 4); if (k && i < N - 1) { const b = v - 1; idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); } } }
     g.setAttribute('position', (this.ap = new T.BufferAttribute(this.p, 3))); g.setAttribute('aT', (this.at = new T.BufferAttribute(this.q, 3))); g.setAttribute('aE', new T.BufferAttribute(e, 2)); g.setAttribute('aR', new T.BufferAttribute(r, 4)); g.setIndex(new T.Uint32BufferAttribute(idx, 1));
@@ -16,7 +16,7 @@ export class Wind {
         #include <colorspace_fragment>
       }` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 7; this.mesh.visible = false; scene.add(this.mesh);
   }
-  clear() { this.on = this.riding = false; this.a = 0; this.wait = 9; this.mesh.visible = false; }
+  clear() { this.on = this.riding = false; this.a = 0; this.wait = 24; this.mesh.visible = false; }
   // lay one across the country ahead: valleys and shores, never a crowded street
   lay(L) {
     let best = null, top = -1e9; for (let k = 0; k < 9; k++) { const a = L.yaw + rr(-0.5, 0.5), d = rr(120, 210), c = { x: L.x - Math.sin(a) * d, z: L.z - Math.cos(a) * d, yaw: L.yaw + rr(-0.45, 0.45), p: [rr(0, 6.3), rr(0, 6.3), rr(0, 6.3)] }; let x = c.x, z = c.z, y = c.yaw, s = Math.random() * 0.4; for (let i = 0; i < N; i += 10) { y += this.curve(c, i) * 10; x -= Math.sin(y) * STEP * 10; z -= Math.cos(y) * STEP * 10; const w = places(x, z); s += -w[2] * 0.5 + w[3] * 0.10 + w[5] * 0.08 + (river(x, z) < 60 ? 0.05 : 0); } if (s > top) { top = s; best = c; } } if (top < -1.6) return false;
@@ -33,9 +33,9 @@ export class Wind {
   update(dt, L, steer) {
     let news = null; this.u.uIn.value += ((this.riding ? 1 : 0) - this.u.uIn.value) * Math.min(1, dt * 3); this.a += ((this.on ? 1 : 0) - this.a) * Math.min(1, dt * (this.on ? 0.9 : 1.6)); this.u.uA.value = this.a; this.mesh.visible = this.a > 0.01; if (!this.on) { this.wait -= dt; return null; } this.t += dt;
     const P = this.P, far = (i) => (P[i * 3] - L.x) ** 2 + (P[i * 3 + 1] - L.y) ** 2 + (P[i * 3 + 2] - L.z) ** 2; if (this.riding || this.f++ % 6 === 0) { let b = this.i, m = 1e18; const lo = this.riding ? Math.max(0, this.i - 3) : 0, hi = this.riding ? Math.min(N, this.i + 14) : N; for (let i = lo; i < hi; i++) { const d = far(i); if (d < m) { m = d; b = i; } } this.i = b; this.d = Math.sqrt(m); }
-    if (!this.riding) { if (this.d < 11 && this.i < N - 25) { this.riding = true; news = 'in'; } else if (this.d > 520 || this.t > 75) { this.on = false; this.wait = 4; } return news; }
+    if (!this.riding) { if (this.d < 11 && this.i < N - 25) { this.riding = true; news = 'in'; } else if (this.d > 520 || this.t > 75) { this.on = false; this.wait = 26; } return news; }
     // carried: it pulls you along and gently to the middle, and lets go if you insist
     const j = Math.min(N - 1, this.i + 3 + ((L.v * 0.42 / STEP) | 0)) * 3, dx = P[j] - L.x, dy = P[j + 1] - L.y, dz = P[j + 2] - L.z, h = Math.hypot(dx, dz), hold = 1 - 0.75 * Math.min(1, Math.abs(steer.mx)); L.yaw += cl(wrap(Math.atan2(-dx, -dz) - L.yaw), -0.8, 0.8) * Math.min(1, dt * 3.4 * hold); L.pitch += cl(Math.atan2(dy, h) - L.pitch, -0.7, 0.7) * Math.min(1, dt * 5 * (1 - 0.75 * Math.min(1, Math.abs(steer.my)))); L.v += (72 - L.v) * Math.min(1, dt * 1.5); this.rode += L.v * dt;
-    if (this.i > N - 8) { this.riding = this.on = false; this.wait = 11; return 'end'; } if (this.d > 24) { this.riding = false; return 'out'; } return news;
+    if (this.i > N - 8) { this.riding = this.on = false; this.wait = 40; return 'end'; } if (this.d > 24) { this.riding = false; return 'out'; } return news;
   }
 }

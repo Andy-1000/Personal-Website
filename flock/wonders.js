@@ -1,5 +1,5 @@
-// The great and the dangerous. Something is always on its way: one large thing at a time,
-// something in the air to use, and in the sea something to watch for.
+// The great and the dangerous, one at a time. When something is over there is a stretch of
+// plain flying before the next, and nothing ever begins on top of something else.
 import { T, U } from './kit.js';
 import { land, places, at, river, ih } from './land.js';
 import { K, SP } from './flight.js';
@@ -15,16 +15,16 @@ export class Wonders {
     this.c = c; this.warm = new Column(scene); this.whirl = new Column(scene); this.storm = new Storm(scene); this.rings = new Rings(scene); this.shade = new Shade(scene); this.lot = {}; for (const [k, n] of [['tower', 36], ['rotor', 36], ['plane', 1], ['prop', 1], ['whale', 2], ['fluke', 2], ['orca', 2], ['fish', 44]]) this.lot[k] = new Lot(scene, THINGS[k](), n);
     this.farms = new Map(); this.near = []; this.o = new T.Vector3(); this.clear();
   }
-  clear() { this.t = 0; this.big = null; this.side = null; this.rest = 36; this.rest2 = 46; this.seen = {}; this.before = ''; this.orca = null; this.dare = 0; this.orcaRest = 0; this.bow = 0; this.roosted = false; this.whale = null; this.smoke = []; if (this.c.sky) this.c.sky.storm = this.c.sky.hue = 0; }
+  clear() { this.t = 0; this.big = null; this.side = null; this.rest = 48; this.rest2 = 84; this.seen = {}; this.before = ''; this.orca = null; this.dare = 0; this.orcaRest = 0; this.bow = 0; this.roosted = false; this.whale = null; this.smoke = []; if (this.c.sky) this.c.sky.storm = this.c.sky.hue = 0; }
   // somewhere out ahead that will do
   find(d0, d1, ok, spread = 0.75, tries = 18) { const L = this.c.L; for (let i = 0; i < tries; i++) { const a = L.yaw + rr(-spread, spread), d = rr(d0, d1), x = L.x - Math.sin(a) * d, z = L.z - Math.cos(a) * d, h = land(x, z); if (ok(h, x, z, at.w)) return { x, z, h: Math.max(0, h) }; } return null; }
 
   update(dt) {
     const c = this.c, L = c.L, S = this; this.t += dt; if (this.bow > 0) this.bow -= dt; c.sky.hue = this.bow > 0 ? 1 : 0;
-    if (this.big) { if (EV[this.big.e].step(this, c, this.big, dt) === false) { c.aims.over(EV[this.big.e].aim); this.big = null; this.rest = rr(18, 28); } }
-    else { if (!c.sky.falling) this.roosted = false; const dusk = c.sky.falling && c.sky.high < 0.5 && c.sky.high > 0.05 && !this.roosted; if (dusk) this.rest = Math.min(this.rest, 2.5); if ((this.rest -= dt) < 0) this.big = this.choose(dusk ? ['roost'] : BIG) || ((this.rest = dusk ? 1.5 : 4), null); }
-    if (this.side) { if (EV[this.side.e].step(this, c, this.side, dt) === false) { c.aims.over(EV[this.side.e].aim); this.side = null; this.rest2 = rr(16, 30); } }
-    else if ((this.rest2 -= dt) < 0) this.side = this.choose(SIDE) || ((this.rest2 = 4), null);
+    if (this.big) { if (EV[this.big.e].step(this, c, this.big, dt) === false) { c.aims.over(EV[this.big.e].aim); this.big = null; this.rest = rr(40, 62); } }
+    else { if (!c.sky.falling) this.roosted = false; const dusk = c.sky.falling && c.sky.high < 0.5 && c.sky.high > 0.05 && !this.roosted; if (dusk) this.rest = Math.min(this.rest, 2.5); if ((this.rest -= dt) < 0 && (c.G.quiet > c.G.lull || (dusk && !this.side))) this.big = this.choose(dusk ? ['roost'] : BIG) || ((this.rest = dusk ? 1.5 : 4), null); }
+    if (this.side) { if (EV[this.side.e].step(this, c, this.side, dt) === false) { c.aims.over(EV[this.side.e].aim); this.side = null; this.rest2 = rr(46, 72); } }
+    else if ((this.rest2 -= dt) < 0 && !this.big && c.G.quiet > c.G.lull) this.side = this.choose(SIDE) || ((this.rest2 = 4), null);
     this.hunt(dt); this.mills(dt); if (this.whale && EV.whale.swim(this, c, this.whale, dt) === false) this.whale = null; for (let i = this.smoke.length - 1; i >= 0; i--) if ((this.smoke[i].t += dt) > this.smoke[i].life) this.smoke.splice(i, 1);
   }
   choose(list) { const c = this.c, o = []; let s = 0; for (const e of list) { if (e === this.before && list.length > 2) continue; const w = EV[e].w(c, this) / (1 + (this.seen[e] || 0) * 1.7); if (w > 0) { o.push([e, w]); s += w; } } while (o.length) { let r = Math.random() * s, i = 0; while (i < o.length - 1 && (r -= o[i][1]) > 0) i++; const [e, w] = o[i], q = this.start(e); if (q) return q; o.splice(i, 1); s -= w; } return null; }

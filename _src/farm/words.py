@@ -38,3 +38,6 @@ open('farm/words.txt','w',newline='\n').write('\n'.join(sorted(out)))
 open('_src/farm/base.txt','w',newline='\n').write('\n'.join(sorted(base)))
 print(len(out),'words',len(base),'base')
 for t in 'hen hens tree trees planted planting heathen colour color teeth farmer zoo quiz ox ran mice children pea aa st'.split(): print(t,t in out,end='  ')
+# everyday words, for hints and wishes: plain ones only, so nobody is sent looking for something strange
+easy=sorted({w for f in ('nouns.txt','everyday.txt') for w in open('_src/farm/'+f).read().split() if w in out and 3<=len(w)<=9})
+open('farm/easy.txt','w',newline='\n').write('\n'.join(easy)); print('\n',len(easy),'everyday words')

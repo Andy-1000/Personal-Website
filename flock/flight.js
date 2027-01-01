@@ -5,7 +5,7 @@ export const KINDS = [...FLOCKERS, 'falcon', 'eagle', 'white'], SP = KINDS.map((
 const PI2 = Math.PI * 2, cl = (x, a, b) => (x < a ? a : x > b ? b : x), sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 // small birds really beat their wings faster than a screen can show: slowed a little, so that it reads as flying and not as a shiver
 const BEAT = SP.map((s) => Math.min(s.freq, 2.6 + s.freq * 0.24)), HEFT = SP.map((s) => 1 / (0.55 + 0.55 * Math.max(0.8, s.size)));   // and the heavy ones take longer to begin and to leave off
-const F = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'ux', 'uy', 'uz', 'ph', 'am', 'sh', 'tl', 'tn', 'sd', 'dk', 'j', 'g', 'gs', 'a', 'b', 'c', 'd', 'al', 'sx', 'sy', 'sz', 'hx', 'hy', 'hz', 'px', 'py', 'pz'];
+const F = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'ux', 'uy', 'uz', 'ph', 'am', 'sh', 'tl', 'tn', 'sd', 'dk', 'j', 'g', 'gs', 'a', 'b', 'c', 'd', 'al', 'sx', 'sy', 'sz', 'hx', 'hy', 'hz', 'px', 'py', 'pz', 'fd'];   // fd: how far gone from sight, 0 to 1
 
 export class Birds {
   constructor(cap) { this.cap = cap; this.n = 0; for (const f of F) this[f] = new Float32Array(cap); this.x = new Float64Array(cap); this.z = new Float64Array(cap); this.k = new Uint8Array(cap); this.gr = new Int16Array(cap); this.id = new Int16Array(cap); this.lod = new Uint8Array(cap); this.nid = 0; this.t = 0; }
@@ -28,7 +28,7 @@ export class Birds {
     this.ph[i] += PI2 * BEAT[this.k[i]] * beat * (0.86 + 0.26 * sd) * (0.55 + 0.48 * this.am[i]) * dt; if (this.ph[i] > 1e4) this.ph[i] -= PI2 * 1000;
   }
   draw(av) {
-    for (let i = 0; i < this.n; i++) { const s = SP[this.k[i]]; this.lod[i] = put(av, KINDS[this.k[i]], this.x[i], this.y[i], this.z[i], s.size * (0.93 + 0.14 * this.sd[i]), this.hx[i], this.hy[i], this.hz[i], this.ux[i], this.uy[i], this.uz[i], this.ph[i], this.am[i], this.sh[i], this.tl[i], this.tn[i], this.dk[i], this.sd[i], this.lod[i]); }
+    for (let i = 0; i < this.n; i++) { const s = SP[this.k[i]], see = 1 - this.fd[i]; if (see < 0.04) continue; this.lod[i] = put(av, KINDS[this.k[i]], this.x[i], this.y[i], this.z[i], s.size * (0.93 + 0.14 * this.sd[i]) * see, this.hx[i], this.hy[i], this.hz[i], this.ux[i], this.uy[i], this.uz[i], this.ph[i], this.am[i], this.sh[i], this.tl[i], this.tn[i], this.dk[i], this.sd[i], this.lod[i]); }
   }
 }
 // stand a bird along its path, back upwards

@@ -263,3 +263,6 @@ director makes sure that something is always coming, one great thing at a time.
 | 18 | Humpback whale | Fly through its breath | A sight, and an aim |
 | 19 | Stunt plane | Thread its smoke rings | Speed, and a flock drawn to the show |
 | 20 | Night | Follow the fireflies | Owls, stars, northern lights |
+
+
+Removed on 2027-01-01, at Andy's request: midges and fireflies (feature 7). No insects or glowing dots in the sky.

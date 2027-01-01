@@ -111,7 +111,7 @@ export class Sound {
   motor(k, p = 1) { if (!this.a) return; const t = this.a.currentTime; this.prop.g.gain.setTargetAtTime(k * k * 0.075, t, 0.12); this.prop.o.frequency.setTargetAtTime(74 * p, t, 0.15); this.prop.o2.frequency.setTargetAtTime(37 * p, t, 0.15); }
   sfx(n, x = 0, y = 0) {
     const a = this.a; if (!a) return; const t = a.currentTime + 0.003, W = this.wet, r = Math.random(), L = LAND[this.land || 0], ago = t - (this.last[n] || -9); const P = (...k) => this.play(...k);
-    const gap = { join: 0.06, lost: 0.07, tick: 0.035, splash: 0.12, leaves: 0.07, skim: 0.2, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05, eat: 0.03, scream: 0.6, caw: 0.15, deep: 0.8 }[n]; if (gap && ago < gap) return; this.last[n] = t;
+    const gap = { join: 0.06, lost: 0.07, tick: 0.035, splash: 0.12, leaves: 0.07, skim: 0.2, warn: 0.5, cry: 0.4, stoop: 0.2, toss: 0.3, bonk: 0.12, hoop: 0.05, scream: 0.6, caw: 0.15, deep: 0.8 }[n]; if (gap && ago < gap) return; this.last[n] = t;
     switch (n) {
       case 'join': { const k = x < 16 ? x - 1 : 9 + ((x * 5) % 7), m = 60 + (L.root % 12) + PENTA[(k % 5 + 5) % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 91) q -= 12; this.play('harp', t, 0.20, 2 ** ((q - 64) / 12), this.fx, r - 0.5, W); if (r < 0.5) P('chirp', t, 0.07, 0.85 + Math.random() * 0.5, this.fx, r * 2 - 0.5, W); break; }
       case 'lost': P('pip', t, 0.13, 0.75 + r * 0.5, this.fx, r - 0.5, W); break;
@@ -124,7 +124,6 @@ export class Sound {
       case 'leaves': P('brush', t, 0.30, 0.8 + r * 0.5, this.fx, r - 0.5); break;
       case 'skim': this.phrase('celesta', [Math.min(15, x)], 0.08, 0.22, t); break;
       case 'honk': P('chirp', t, 0.10, 0.22 + r * 0.05, this.fx, x, W); break; case 'gull': P('cry', t, 0.07, 1.5 + r * 0.4, this.fx, x, W); break; case 'call': P('chirp', t, 0.06, 0.8 + r * 0.7, this.fx, x, W); P('chirp', t + 0.11, 0.05, 0.9 + r * 0.7, this.fx, x, W); break;
-      case 'eat': { const k = Math.min(14, x), m = 60 + (L.root % 12) + PENTA[k % 5] + 12 * Math.floor(k / 5); let q = m; while (q > 93) q -= 12; P('ting', t, 0.10, 0.9 + k * 0.05, this.fx, r - 0.5, W); this.play('celesta', t, 0.22, 2 ** ((q - 76) / 12), this.fx, r - 0.5, W); break; }
       case 'aim': this.phrase('harp', [1, 5], 0.10, 0.20, t); break; case 'won': this.phrase('celesta', [5, 8, 10, 12, 15], 0.08, 0.36, t); this.phrase('horn', [1, 5, 8], 0.11, 0.5, t, 3); break;
       case 'caw': P('cry', t, 0.20, 0.42 + r * 0.05, this.fx, r - 0.5, W); break; case 'scream': P('cry', t, 0.46, 0.60 + r * 0.05, this.fx, r - 0.5, W); P('cry', t + 0.42, 0.34, 0.56, this.fx, 0.2 - r * 0.4, W); break;
       case 'honks': for (let i = 0; i < 9; i++) P('chirp', t + i * 0.16 + Math.random() * 0.1, 0.09, 0.19 + Math.random() * 0.07, this.fx, Math.random() * 1.4 - 0.7, W); break;

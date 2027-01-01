@@ -38,7 +38,6 @@
   #title { position: fixed; inset: auto 0 0; padding: 0 24px max(8vh, 30px); display: grid; justify-items: center; gap: 26px; text-align: center; pointer-events: none; transition: opacity .3s; opacity: 0; }
   .ready #title { opacity: 1; transition: opacity 1s .7s; }
   #title > * { pointer-events: auto; }
-  #title p { font-size: clamp(20px, 2vw, 25px); max-width: 23em; text-wrap: balance; }
   .playing #title { opacity: 0; visibility: hidden; transition: none; }
 
   #hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
@@ -104,7 +103,6 @@
 
 <main id="title">
   <h1 class="sr">Flock</h1>
-  <p class="ink">You start alone. Fly close beside other birds until they follow you.</p>
   <button class="go" id="go" type="button">Fly</button>
   <button class="more ink" id="on" type="button" hidden>Carry on with <span id="on-n">0</span> birds</button>
 </main>

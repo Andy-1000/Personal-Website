@@ -106,7 +106,7 @@ export class Farm {
     if (cells.size < 8) return []; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const v of cells.values()) { a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.y); d = Math.max(d, v.y); } a--; b++; c--; d++; const w = b - a + 1, h = d - c + 1, s = new Uint8Array(w * h); for (const v of cells.values()) s[(v.y - c) * w + v.x - a] = 2;
     const fill = (i) => { const q = [i]; s[i] = 1; for (let n = 0; n < q.length; n++) { const i = q[n], x = i % w; for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < s.length && !s[j]) { s[j] = 1; q.push(j); } } return q; }; fill(0); const out = []; for (let i = 0; i < s.length; i++) if (!s[i]) out.push({ cells: fill(i).map((j) => [j % w + a, Math.floor(j / w) + c]) }); return out;
   }
-  count() { const t = this.tally(); this.worth = t.total; this.words = t.words; this.fields = t.fields; return t; }
+  count() { const t = this.tally(); this.worth = t.total; this.words = t.words; this.fields = t.fields; for (const w of this.words) if (w.pay > this.best.pay) this.best = { w: w.w, pay: w.pay }; return t; }
   box(m = 0) { let a = 0, b = 0, c = 0, d = 0; const see = (x, y) => { if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; }; for (const v of this.cells.values()) see(v.x, v.y); for (const v of this.builds) see(v.x + 1, v.y + 1); return [a - m, b + m, c - m, d + m]; }
 
   /* ---- planting ---- */
@@ -132,7 +132,7 @@ export class Farm {
   // Plant what has been laid. Letters come out of the hand; wild letters join the bag for good.
   plant(laid, j = this.judge(laid)) {
     if (!j.ok) return null; for (const t of laid) { const i = this.hand.indexOf(t.b ? '*' : t.c); if (i < 0) return null; this.hand.splice(i, 1); } const had = new Set(this.own), was = this.fields.reduce((n, f) => n + (f.cells.length > 3 ? 1 : 0), 0); this.cells = j.next; this.planted += laid.length; const won = j.wild.map((c) => ({ ...c, fresh: !had.has(c.c) }));
-    for (const c of won) { this.own.push(c.c); this.bag.splice(Math.floor(hash(c.x, c.y, this.land.s + 9) * (this.bag.length + 1)), 0, c.c); } const all = laid.length >= HAND; if (all) { this.own.push('*'); this.bag.push('*'); } this.count(); for (const w of this.words) if (w.pay > this.best.pay) this.best = { w: w.w, pay: w.pay }; this.draw(); this.reach();
+    for (const c of won) { this.own.push(c.c); this.bag.splice(Math.floor(hash(c.x, c.y, this.land.s + 9) * (this.bag.length + 1)), 0, c.c); } const all = laid.length >= HAND; if (all) { this.own.push('*'); this.bag.push('*'); } this.count(); this.draw(); this.reach();
     const lands = []; for (const t of laid) { const k = this.land.kind(t.x, t.y); if (!this.been.includes(k)) { this.been.push(k); lands.push(k); } } return { won, all, lands, gain: j.gain, field: this.fields.reduce((n, f) => n + (f.cells.length > 3 ? 1 : 0), 0) > was };
   }
 

@@ -1,43 +1,20 @@
-# Builds farm/words.txt: every 3 to 12 letter word, American and British, from the
-# Hunspell dictionaries that come with RStudio, with their endings filled in.
-# Run from the repo root: python _src/farm/words.py
-import re
-DIR='C:/Program Files/RStudio/resources/app/resources/dictionaries/'
-out=set(); base=set()
-for name in ('en_US','en_GB'):
-    txt=lambda ext:open(DIR+name+ext,encoding='latin-1').read().splitlines()
-    rules={}; cross={}
-    for l in txt('.aff'):
-        p=l.split()
-        if len(p)>=4 and p[0] in('SFX','PFX'):
-            if len(p)==4 and p[2] in 'YN' and p[3].isdigit(): cross[p[1]]=p[2]=='Y'; rules.setdefault(p[1],[])
-            elif len(p)>=5:
-                add=p[3].split('/')[0]; cond=p[4]
-                rx=None if cond=='.' else re.compile(cond+'$' if p[0]=='SFX' else '^'+cond)
-                rules[p[1]].append((p[0],'' if p[2]=='0' else p[2],'' if add=='0' else add,rx))
-    def apply(w,f):
-        for kind,strip,add,rx in rules.get(f,()):
-            if rx and not rx.search(w): continue
-            if kind=='SFX' and w.endswith(strip): yield kind,w[:len(w)-len(strip)]+add
-            elif kind=='PFX' and w.startswith(strip): yield kind,add+w[len(strip):]
-    ok=re.compile('[a-z]{3,12}')
-    for l in txt('.dic')[1:]:
-        m=re.match(r"([a-z]+)(?:/(\S+))?",l)
-        if not m or (len(l)>m.end(1) and l[m.end(1)] not in '/ \t'): continue
-        w,fl=m.group(1),m.group(2) or ''
-        if '!' in fl: continue
-        forms=[w]; suf=[]
-        for f in fl:
-            for kind,x in apply(w,f): forms.append(x); (suf if kind=='SFX' else forms).append(x)
-        for f in fl:
-            if cross.get(f) and rules.get(f) and rules[f][0][0]=='PFX':
-                for s in suf: forms+= [x for _,x in apply(s,f)]
-        out.update(x for x in forms if ok.fullmatch(x) and re.search('[aeiouy]',x))
-        if ok.fullmatch(w): base.add(w)
-open('farm/words.txt','w',newline='\n').write('\n'.join(sorted(out)))
-open('_src/farm/base.txt','w',newline='\n').write('\n'.join(sorted(base)))
-print(len(out),'words',len(base),'base')
-for t in 'hen hens tree trees planted planting heathen colour color teeth farmer zoo quiz ox ran mice children pea aa st'.split(): print(t,t in out,end='  ')
-# everyday words, for hints and wishes: plain ones only, so nobody is sent looking for something strange
-easy=sorted({w for f in ('nouns.txt','everyday.txt') for w in open('_src/farm/'+f).read().split() if w in out and 3<=len(w)<=9})
-open('farm/easy.txt','w',newline='\n').write('\n'.join(easy)); print('\n',len(easy),'everyday words')
+# Builds farm/words.txt: every word of 2 to 15 letters that word game players use, packed small.
+#   python _src/farm/words.py <folder>     from the repo root
+# The folder holds two lists given to the public domain for word games: enable1.txt (ENABLE, by Alan Beale and
+# M. Cooper) and yawl.txt (YAWL 0.3.2, by M. L. Cooper, word.list in github.com/elasticdog/yawl). Newer words are
+# in newer.txt. The game's own first list, kept in base.txt and easy.txt, came from the Hunspell dictionaries.
+# Words of abuse are left out, as the official lists have done since 2021; leftout.txt knows them by their hashes.
+import re,sys,hashlib
+d=sys.argv[1]; rd=lambda p:open(p,encoding='latin-1').read().split(); ok=re.compile('[a-z]{2,15}')
+L={w for f in (d+'/enable1.txt',d+'/yawl.txt','_src/farm/newer.txt','farm/easy.txt') for w in rd(f) if ok.fullmatch(w)}
+# ordinary words the public lists are too old for
+L|={w for w in rd('_src/farm/base.txt') if len(w)>6}
+bad=set(rd('_src/farm/leftout.txt')); L={w for w in L if hashlib.sha1(w.encode()).hexdigest()[:10] not in bad}
+# Each word is written as how many letters it shares with the one before (as a capital, A for none), then the rest.
+out=[]; p=''
+for w in sorted(L):
+    k=0
+    while k<min(len(w),len(p)) and w[k]==p[k]: k+=1
+    out.append(chr(65+k)+w[k:]); p=w
+open('farm/words.txt','w',newline='\n').write(''.join(out))
+print(len(L),'words,',sum(len(w)==2 for w in L),'of two letters,',sum(map(len,out)),'bytes')

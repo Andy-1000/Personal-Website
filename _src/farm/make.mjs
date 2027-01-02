@@ -43,7 +43,7 @@ export function furnish(world, n, seed) {
   if (l === 8 || l === 9 && i10 % 3 === 1) { const m = Math.round(w * h * (.07 + .012 * i10)); for (let t = 0, p = null; f.i.length / 2 < m && t < 500; t++) { p = p && r() < .8 ? [p[0] + Math.floor(r() * 3) - 1, p[1] + Math.floor(r() * 3) - 1] : find(0, 5, 2); if (p && free(...p, 2) && !lane(...p)) take(f.i, ...p); else if (p && !dry(...p)) p = null; } if (f.i.length < 8) return null; }
   if (l === 7 || l === 9 && i10 % 3 === 2) f.g = 1;
   // a present to pick up in most fields
-  { const m = n < 10 ? 1 : r() < .2 ? 2 : r() < .75 ? 1 : 0; for (let i = 0; i < m; i++) { const p = find(n < 3 ? 0 : 1, n < 3 ? 2 : 8, 2); if (p) f.x.push(['gift', ...rel(p), ['hint', 'star', 'swap', 'undo', 'fresh'][(n + i * 3 + Math.floor(r() * 2)) % 5]]); } }
+  { const m = n < 10 ? 1 : r() < .2 ? 2 : r() < .75 ? 1 : 0; for (let i = 0; i < m; i++) { const p = find(n < 3 ? 0 : 1, n < 3 ? 2 : 8, 2); if (p) f.x.push(['gift', ...rel(p), ['hint', 'star', 'undo', 'fresh'][(n + i * 3 + Math.floor(r() * 2)) % 4]]); } }
   for (const k of ['t', 'h', 'm', 'l', 'k', 'x', 'i']) if (!f[k].length) delete f[k]; if (!f.lock) delete f.lock; f.n = 70; f.s = [1e9, 1e9]; return f;
 }
 // The first levels ask for fewer points, so that stars come easily while you learn.

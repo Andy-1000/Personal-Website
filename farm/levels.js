@@ -1,7 +1,7 @@
 // The hundred levels: one world of a hundred fields that winds out from the farmhouse through ten
 // lands. You spell your way across a field to the blue letter at its gate. That letter is yours for
 // good, and your next field starts from it.
-import { Farm, hash, noise, isLetter, BUILDINGS, VALUE, START, HAND, MOSTHAND, MEADOW, VALLEY, LAKES, SNOW, WOODS, BLOSSOM, TERRACE, MOOR, GOLD } from './rules.js';
+import { Farm, hash, noise, isLetter, BUILDINGS, squares, VALUE, START, HAND, MOSTHAND, MEADOW, VALLEY, LAKES, SNOW, WOODS, BLOSSOM, TERRACE, MOOR, GOLD } from './rules.js';
 const key = (x, y) => x + ',' + y, VOWEL = /[aeiou]/;
 
 // Each land has a rule of its own, and a word of ten letters, which its ten gates give away one by one.
@@ -32,7 +32,7 @@ export class World {
     this.lands = new Uint8Array(this.w * this.h).fill(255); let q = []; for (let i = 0; i < this.grid.length; i++) if (this.grid[i] >= 0) { this.lands[i] = Math.floor(this.grid[i] / 10); q.push(i); } for (let y = HOLE.y0; y < HOLE.y1; y++) for (let x = HOLE.x0; x < HOLE.x1; x++) this.lands[(y - this.y0) * this.w + x - this.x0] = 0;
     while (q.length) { const next = []; for (const i of q) { const x = i % this.w; for (const j of [x > 0 ? i - 1 : -1, x < this.w - 1 ? i + 1 : -1, i - this.w, i + this.w]) if (j >= 0 && j < this.lands.length && this.lands[j] === 255) { this.lands[j] = this.lands[i]; next.push(j); } } q = next; }
     // the river: one line that swings from side to side of the second land, always away from the gates
-    this.sig = Math.round(hash(JSON.stringify(fields).split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7), fields.length, 3) * 1e9);
+    this.sig = Math.round(hash(JSON.stringify(fields.map(({ s, ...f }) => ({ ...f, x: (f.x || []).map((v) => v[0] === 'gift' ? v.slice(0, 3) : v) }))).split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7), fields.length, 3) * 1e9);
     this.reach = new Map(); const P = fields.slice(10, 20), at = (f) => { const [dx, dy] = WAY[f.o], [x, y, w, h] = f.r, across = dx ? [x + (dx > 0 ? w : 0), y + (f.z[1] - y < h / 2 ? h - 1.7 : 1.700)] : [x + (f.z[0] - x < w / 2 ? w - 1.7 : 1.7), y + (dy > 0 ? h : 0)]; return [across[0] - .5, across[1] - .5, dx, dy]; }; let from = null; for (const f of P) { const to = at(f); if (!from) { const [x, y, w, h] = f.r, b = fields[9], [dx, dy] = WAY[b.o]; from = dx ? [x - .5 + (dx > 0 ? 1.6 : w - 1.6), y - .5 + (f.a[1] - y < h / 2 ? h - 1.2 : 1.2), dx, dy] : [x - .5 + (f.a[0] - x < w / 2 ? w - 1.2 : 1.2), y - .5 + (dy > 0 ? 1.6 : h - 1.6), dx, dy]; } const L = Math.hypot(to[0] - from[0], to[1] - from[1]) * .52; for (let i = 0; i <= 60; i++) { const t = i / 60, u = 1 - t, B = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t], p = [0, 1].map((k) => B[0] * from[k] + B[1] * (from[k] + from[k + 2] * L) + B[2] * (to[k] - to[k + 2] * L) + B[3] * to[k]); for (let j = -3; j < 4; j++) for (let e = -3; e < 4; e++) { const k = key(Math.floor(p[0]) + e, Math.floor(p[1]) + j); let l = this.reach.get(k); if (!l) this.reach.set(k, l = []); l.push(p); } } from = to; }
     this.soft = new Map(); this.pond = 3048;
   }
@@ -59,6 +59,8 @@ export class World {
   // trees all round the outside, and a few about the farmhouse
   wood(x, y) { if (x >= HOLE.x0 && x < HOLE.x1 && y >= HOLE.y0 && y < HOLE.y1) return (x < -15 || x > -5 || y < -10 || y > -4) && hash(x, y, 9) < .16; const [a, b, c, d] = this.edge, out = Math.max(a - x, x - b + 1, c - y, y - d + 1); return hash(x, y, 9) < (out < 2 ? .1 : .2 + .34 * noise(x / 6, y / 6, 15)); }
 }
+// The layout of 2 January 2027, whose mark was made in another way before.
+const SAME = 149426158;
 // One field of it, with everything outside shut.
 class Patch {
   constructor(world, n) { this.world = world; this.s = world.s; this.n = n; const f = world.fields[n]; this.wilds = new Map([[key(...f.z), gateLetter(n)]]); for (const [x, y, c] of f.l || []) this.wilds.set(key(f.r[0] + x, f.r[1] + y), c); }
@@ -88,7 +90,7 @@ const MOVES = { mole: 1, fish: 2 };
 export class Field extends Farm {
   // kit: what the journey so far has given you
   constructor(world, n, kit, has, tries = 0) {
-    super(1, has, new Patch(world, n)); const f = world.fields[n]; Object.assign(this, { n, f, world, kit, tries, own: [...kit.pool], level: { ...kit.raise }, size: Math.min(MOSTHAND, HAND + kit.hand), swaps: 9, slots: Math.min(kit.kinds.length, kit.slots), won: [], phase: 'plant', hand: [], turn: 0, mixed: 0, mult: new Map(), sweet: new Set(), caught: { bee: 0, pumpkin: 0, mole: 0, fish: 0 } });
+    super(1, has, new Patch(world, n)); const f = world.fields[n]; Object.assign(this, { n, f, world, kit, tries, own: [...kit.pool], level: { ...kit.raise }, size: Math.min(MOSTHAND, HAND + kit.hand), swaps: 9, slots: Math.min(kit.kinds.length, kit.slots), more: 0, won: [], phase: 'plant', hand: [], turn: 0, mixed: 0, mult: new Map(), sweet: new Set(), caught: { bee: 0, pumpkin: 0, mole: 0, fish: 0 } });
     const [X, Y] = f.r, pair = (L) => { const out = []; for (let i = 0; i < L.length; i += 2) out.push([X + L[i], Y + L[i + 1]]); return out; }; this.ice = new Set(pair(f.i || []).map((p) => key(...p))); const gone = kit.gone || [];
     this.folk = (f.x || []).map(([k, ...v], i) => { const P = pair(k === 'gift' ? v.slice(0, 2) : v); return { k, i, s: 0, off: k === 'gift' && gone.includes(i), route: k === 'lever' ? [P[0]] : P, bars: k === 'lever' ? P.slice(1) : null, what: k === 'gift' ? v[2] : null }; });
     this.cells.set(key(...f.a), { c: firstLetter(n), x: f.a[0], y: f.a[1], b: 0 }); this.settle(); this.bag = deal(this.own, f.n + kit.more + Math.min(12, tries * 3), n * 31 + tries * 7 + 5); this.draw(); this.count();
@@ -104,18 +106,18 @@ export class Field extends Farm {
   honey(k) { if (this.sweet.has(k)) return true; const q = this.here.get(k); return !!q && q.k === 'bee'; }
   frozen(x, y) { return this.ice.has(key(x, y)) && !this.cells.has(key(x, y)) && !WAY.some(([i, j]) => this.cells.has(key(x + i, y + j))); }
   // Why nothing can grow on a square just now, or ''.
-  shut(x, y) { if (!this.here.size && !this.ice.size) return ''; const k = key(x, y), q = this.here.get(k); return this.bars.has(k) ? 'bars' : q && q.k === 'mole' ? 'mole' : this.frozen(x, y) ? 'ice' : ''; }
+  shut(x, y) { if (!this.here.size && !this.ice.size && !this.bars.size || this.deck(x, y)) return ''; const k = key(x, y), q = this.here.get(k); return this.bars.has(k) ? 'bars' : q && q.k === 'mole' ? 'mole' : this.frozen(x, y) ? 'ice' : ''; }
   open(x, y) { return super.open(x, y) && !this.shut(x, y); }
   get letters() { return this.hand.length + this.bag.length; }
   get keysLeft() { const L = this.f.k || []; let n = 0; for (let i = 0; i < L.length; i += 2) if (!this.cell(this.f.r[0] + L[i], this.f.r[1] + L[i + 1])) n++; return n; }
   get catchLeft() { const k = this.f.lock; return k && k[0] === 'catch' && this.folk.some((q) => q.k === k[2] && !q.off) ? Math.max(0, k[1] - this.caught[k[2]]) : 0; }
   get there() { return this.cells.has(key(...this.f.z)); }
   // what the gate still wants, apart from a word through its letter
-  get locked() { const k = this.f.lock; if (!k) return false; return k[0] === 'keys' ? this.keysLeft > 0 : k[0] === 'catch' ? this.catchLeft > 0 : k[0] === 'worth' ? this.worth < k[1] : k[0] === 'field' ? !this.fields.some((q) => q.cells.length >= k[1]) : false; }
+  get locked() { const k = this.f.lock; if (!k || this.crossed('castle')) return false; return k[0] === 'keys' ? this.keysLeft > 0 : k[0] === 'catch' ? this.catchLeft > 0 : k[0] === 'worth' ? this.worth < k[1] : k[0] === 'field' ? !this.fields.some((q) => q.cells.length >= k[1]) : false; }
   get opened() { return this.there && !this.locked; }
   get stars() { return this.opened ? 1 + (this.worth >= this.f.s[0] ? 1 : 0) + (this.worth >= this.f.s[1] ? 1 : 0) : 0; }
   // Only a word that runs through the blue letter may touch it, so nobody can wall it in by mistake.
-  judge(laid) { const j = super.judge(laid), k = this.f.lock, [X, Y] = this.f.z; if (j.ok && !this.there && !j.wild.some((c) => c.x === X && c.y === Y) && laid.some((c) => Math.abs(c.x - X) + Math.abs(c.y - Y) === 1)) { j.ok = false; j.why = `Only a word that runs through the blue ${gateLetter(this.n).toUpperCase()} can touch it`; } if (j.ok && k && k[0] === 'long' && j.wild.some((c) => c.x === this.f.z[0] && c.y === this.f.z[1]) && !j.words.some((r) => r.cells.length >= k[1] && r.cells.some((c) => c.x === this.f.z[0] && c.y === this.f.z[1]))) { j.ok = false; j.why = `This gate only opens for a word of ${k[1]} letters or more`; } return j; }
+  judge(laid) { const j = super.judge(laid), k = this.f.lock, [X, Y] = this.f.z; if (j.ok && !this.there && !j.wild.some((c) => c.x === X && c.y === Y) && laid.some((c) => Math.abs(c.x - X) + Math.abs(c.y - Y) === 1)) { j.ok = false; j.why = `Only a word that runs through the blue ${gateLetter(this.n).toUpperCase()} can touch it`; } if (j.ok && k && k[0] === 'long' && !this.crossed('castle') && j.wild.some((c) => c.x === this.f.z[0] && c.y === this.f.z[1]) && !j.words.some((r) => r.cells.length >= k[1] && r.cells.some((c) => c.x === this.f.z[0] && c.y === this.f.z[1]))) { j.ok = false; j.why = `This gate only opens for a word of ${k[1]} letters or more`; } return j; }
   plant(laid, j = this.judge(laid)) {
     if (!j.ok) return null; const was = this.opened, keys = this.keysLeft, got = [], fresh = [...laid, ...j.wild], ice = this.ice.size ? [...this.ice].filter((k) => this.frozen(...k.split(',').map(Number))) : [], grown = this.size1;
     const now = new Map(this.here), mult = new Map(this.mult), sweet = new Set(this.sweet); for (const c of fresh) { const k = key(c.x, c.y), q = now.get(k); if (q && q.k !== 'mole') { if (q.k === 'pumpkin') mult.set(k, grown); if (q.k === 'fish') mult.set(k, FISH); if (q.k === 'bee') sweet.add(k); got.push({ k: q.k, i: q.i, x: c.x, y: c.y, what: q.what, n: grown }); } } for (const [k, q] of now) if (q.k === 'mole') { const [x, y] = q.route[q.s]; if (fresh.some((c) => Math.abs(c.x - x) + Math.abs(c.y - y) === 1)) got.push({ k: 'mole', i: q.i, x, y }); }
@@ -125,21 +127,28 @@ export class Field extends Farm {
     r.opened = !was && this.opened; r.keys = keys - this.keysLeft; r.got = got; r.thaw = ice.map((k) => k.split(',').map(Number)).filter(([x, y]) => !this.frozen(x, y)); r.lands = []; return r;
   }
   /* ---- the helpers: how many you have is kept by the journey ---- */
-  // Trade one letter for another from those to come.
-  trade(i) { if (!this.bag.length || i < 0 || i >= this.hand.length) return false; const old = this.hand[i]; this.mixed++; let k = this.bag.length - 1; for (let t = this.bag.length - 1; t >= 0; t--) if (this.bag[t] !== old) { k = t; break; } const rest = this.hand.filter((_, j) => j !== i), dry = !rest.some((c) => VOWEL.test(c) || c === '*'), wet = rest.length > 2 && rest.filter((c) => VOWEL.test(c)).length >= rest.length - 1; if (dry) { const t = this.bag.findLastIndex((c) => VOWEL.test(c) && c !== old); if (t >= 0) k = t; } else if (wet) { const t = this.bag.findLastIndex((c) => !VOWEL.test(c) && c !== old); if (t >= 0) k = t; } this.hand[i] = this.bag.splice(k, 1)[0]; this.bag.splice(Math.floor(hash(this.bag.length, this.mixed * 3 + this.planted * 7, this.n + 40) * (this.bag.length + 1) * .7), 0, old); return this.hand[i]; }
   // A whole new hand.
   swap() { if (!this.bag.length) return false; this.mixed++; const old = this.hand; this.hand = []; this.draw(); for (const c of old) this.bag.splice(Math.floor(hash(this.bag.length, this.mixed + this.planted * 7, this.n + 41) * (this.bag.length + 1)), 0, c); this.draw(); return true; }
   // Where to head for next: a key or whatever else the gate wants, and otherwise the blue letter. If bars are in the way, the lever first.
   aim(list) {
-    if (this.opened) return null; let L = []; const K = this.f.k || [], [X, Y] = this.f.r, lock = this.f.lock && this.f.lock[0]; if (lock === 'keys') for (let i = 0; i < K.length; i += 2) if (!this.cell(X + K[i], Y + K[i + 1])) L.push([X + K[i], Y + K[i + 1]]); if (lock === 'catch' && this.catchLeft) for (const q of this.folk) if (!q.off && q.k === this.f.lock[2]) { const p = q.route[q.s]; if (q.k === 'mole') L.push(...WAY.map(([i, j]) => [p[0] + i, p[1] + j]).filter((c) => this.open(...c))); else L.push(p); } if (!L.length) { if (this.there) return null; L.push(this.f.z); }
-    const best = (L) => { let b = null; for (const t of L) { const D = this.ways(t); let d = 1e9; for (const q of this.cells.values()) d = Math.min(d, D.get(key(q.x, q.y)) ?? 1e9); if (!b || d < b.d) b = { t, D, d }; } return b; }; let b = best(L); if (b.d === 1e9) { const V = this.folk.filter((q) => q.bars && !q.off).map((q) => q.route[0]); const c = V.length && best(V); if (c && c.d < 1e9) b = c; } b.hooks = this.hooks(list, b.t); b.p = this.promise(b); return b;
+    if (this.opened) return null; let L = []; const K = this.f.k || [], [X, Y] = this.f.r, lock = this.f.lock && !this.crossed('castle') && this.f.lock[0]; if (lock === 'keys') for (let i = 0; i < K.length; i += 2) if (!this.cell(X + K[i], Y + K[i + 1])) L.push([X + K[i], Y + K[i + 1]]); if (lock === 'catch' && this.catchLeft) for (const q of this.folk) if (!q.off && q.k === this.f.lock[2]) { const p = q.route[q.s]; if (q.k === 'mole') L.push(...WAY.map(([i, j]) => [p[0] + i, p[1] + j]).filter((c) => this.open(...c))); else L.push(p); } if (!L.length) { if (this.there) return null; L.push(this.f.z); }
+    const best = (L) => { let b = null; for (const t of L) { const D = this.ways(t); let d = 1e9; for (const q of this.cells.values()) d = Math.min(d, D.get(key(q.x, q.y)) ?? 1e9); for (const q of this.joined) d = Math.min(d, D.get(q) ?? 1e9); if (!b || d < b.d) b = { t, D, d }; } return b; }; let b = best(L); if (b.d === 1e9) { const V = this.folk.filter((q) => q.bars && !q.off).map((q) => q.route[0]); const c = V.length && best(V); if (c && c.d < 1e9) b = c; } b.hooks = this.hooks(list, b.t); b.p = this.promise(b); return b;
   }
   // How far every square is from a place, going round whatever is in the way.
-  ways([x, y]) { const memo = this.far ||= new Map(), id = key(x, y) + '|' + this.builds.length + '|' + this.bars.size; if (memo.has(id)) return memo.get(id); const D = new Map([[key(x, y), 0]]); let q = [[x, y]], n = 0; while (q.length) { const next = []; n++; for (const [a, b] of q) for (const [i, j] of WAY) { const u = a + i, v = b + j, k = key(u, v); if (D.has(k) || this.bars.has(k)) continue; const t = this.land.at(u, v); if (t === 'shut' || t === 'tree' || t === 'hedge' || t === 'yard' || this.build(u, v)) continue; D.set(k, n); next.push([u, v]); } q = next; } memo.set(id, D); return D; }
+  ways([x, y], over = null) { const memo = this.far ||= new Map(), id = key(x, y) + '|' + this.lay + '|' + this.bars.size; if (!over && memo.has(id)) return memo.get(id); const D = new Map([[key(x, y), 0]]); let q = [[x, y]], n = 0; while (q.length) { const next = []; n++; for (const [a, b] of q) for (const [i, j] of WAY) { const u = a + i, v = b + j, k = key(u, v); if (D.has(k)) continue; const t = this.land.at(u, v); if (!this.deck(u, v) && !(over && over.has(k)) && (this.bars.has(k) || t === 'shut' || t === 'tree' || t === 'hedge' || t === 'yard')) continue; D.set(k, n); next.push([u, v]); } q = next; } if (!over) memo.set(id, D); return D; }
+  // Where a building gets you there soonest: every place beside your words is tried, and the one that leaves the fewest squares to go wins.
+  suggest(k, goal = null) {
+    if (k === 'dove' || !goal || !goal.t) return super.suggest(k, goal); const [X, Y, w, h] = this.f.r, was = Math.min(goal.d, 60), from = new Set([...this.cells.keys(), ...this.joined]); let best = null;
+    for (let y = Y; y < Y + h; y++) for (let x = X; x < X + w; x++) for (const d of k === 'yard' ? [0] : [0, 1]) {
+      const S = squares({ k, x, y, d }); if (!S.some(([a, b]) => WAY.some(([i, j]) => from.has(key(a + i, b + j)))) || !this.room(k, x, y, d)) continue; const over = S.filter((c) => this.shut(...c) || ['tree', 'hedge'].includes(this.land.at(...c))).length, D = over ? this.ways(goal.t, new Set(S.map((c) => key(...c)))) : goal.D; let now = was; for (const s of S) now = Math.min(now, D.get(key(...s)) ?? 99);
+      // nearer is better, with room to lay a word across the far end, and no letters alongside to clash with
+      const end = S.reduce((m, s) => (D.get(key(...s)) ?? 99) < (D.get(key(...m)) ?? 99) ? s : m), air = WAY.filter(([i, j]) => this.open(end[0] + i, end[1] + j) || this.land.wilds.has(key(end[0] + i, end[1] + j))).length, tight = S.filter(([a, b]) => WAY.some(([i, j]) => this.cells.has(key(a + i, b + j)))).length, v = (was - now) * 1.5 + over * .8 + air * .5 - tight; if (!best || v > best.v) best = { k, x, y, d, v };
+    } return best || super.suggest(k, goal);
+  }
   // For every letter and every distance from a place: how likely it is that some word could run from that letter through the place.
   hooks(list, [x, y]) {
-    const memo = this.hooked ||= new Map(), id = key(x, y) + '|' + this.bars.size; if (memo.has(id)) return memo.get(id); const g = this.land.wilds.get(key(x, y)) || '', T = [0, 1].map(() => Array.from({ length: 15 }, () => new Float64Array(26))), clear = (a, b) => { const t = this.land.at(a, b); return (t === '' || t === 'water' || isLetter(t)) && !this.bars.has(key(a, b)); }, room = [0, 1].map((d) => [-1, 1].map((e) => { let n = 0; while (n < 7 && clear(x + (d ? 0 : e * (n + 1)), y + (d ? e * (n + 1) : 0))) n++; return n; }));
-    const odds = [...'abcdefghijklmnopqrstuvwxyz'].map((c) => 1 - (1 - (this.own.filter((o) => o === c).length + .1) / this.own.length * .9) ** this.size); for (const w of list) { const n = w.length; if (n > 8 || this.f.lock && this.f.lock[0] === 'long' && g && n < this.f.lock[1]) continue; let all = 1; for (let i = 0; i < n; i++) all *= odds[w.charCodeAt(i) - 97]; for (let i = 0; i < n; i++) { if (g && w[i] !== g) continue; for (let d = 0; d < 2; d++) if (i <= room[d][0] && n - 1 - i <= room[d][1]) for (let j = 0; j < n; j++) if (j !== i) { const c = w.charCodeAt(j) - 97; T[d][j - i + 7][c] += all / odds[c] / (g ? odds[g.charCodeAt(0) - 97] : 1); } } } memo.set(id, T); return T;
+    const memo = this.hooked ||= new Map(), id = key(x, y) + '|' + this.lay + '|' + this.bars.size; if (memo.has(id)) return memo.get(id); const g = this.land.wilds.get(key(x, y)) || '', T = [0, 1].map(() => Array.from({ length: 15 }, () => new Float64Array(26))), clear = (a, b) => { const t = this.land.at(a, b); return this.deck(a, b) || (t === '' || t === 'water' || isLetter(t)) && !this.bars.has(key(a, b)); }, room = [0, 1].map((d) => [-1, 1].map((e) => { let n = 0; while (n < 7 && clear(x + (d ? 0 : e * (n + 1)), y + (d ? e * (n + 1) : 0))) n++; return n; }));
+    const odds = [...'abcdefghijklmnopqrstuvwxyz'].map((c) => 1 - (1 - (this.own.filter((o) => o === c).length + .1) / this.own.length * .9) ** this.size); for (const w of list) { const n = w.length; if (n > 8 || this.f.lock && this.f.lock[0] === 'long' && g && n < this.f.lock[1] && !this.crossed('castle')) continue; let all = 1; for (let i = 0; i < n; i++) all *= odds[w.charCodeAt(i) - 97]; for (let i = 0; i < n; i++) { if (g && w[i] !== g) continue; for (let d = 0; d < 2; d++) if (i <= room[d][0] && n - 1 - i <= room[d][1]) for (let j = 0; j < n; j++) if (j !== i) { const c = w.charCodeAt(j) - 97; T[d][j - i + 7][c] += all / odds[c] / (g ? odds[g.charCodeAt(0) - 97] : 1); } } } memo.set(id, T); return T;
   }
   // How good the chances are of reaching that place with the next word or two, if these letters were laid.
   promise({ t: [x, y], hooks }, laid = []) {
@@ -148,27 +157,37 @@ export class Field extends Farm {
   // How far a word would bring you, in round numbers: more is better.
   lean(goal, laid) { let d = 1e9; for (const t of laid) d = Math.min(d, goal.D.get(key(t.x, t.y)) ?? 1e9); const a = laid[0], e = laid[laid.length - 1], [x, y] = goal.t; if (d === 1 && laid.length > 1 && (a.y === e.y ? a.y === y && a.x <= x + 1 && e.x >= x - 1 : a.x === x && a.y <= y + 1 && e.y >= y - 1)) d = 0; const far = (q) => q < 4 ? 3 : q; if (d === 0) return 64; const p = goal.d < 9 || d < 9 ? this.promise(goal, laid) : 0;
     return d === 1 && p < .05 ? -40 : Math.max(-3, far(goal.d) - far(d)) * 4 + (goal.d < 9 || d < 9 ? 46 * (p - goal.p) : 0); }
-  kinds4() { return this.kit.kinds.filter((k) => !this.builds.some((b) => b.k === k)); }
-  raise(k, x, y) { if (this.builds.length >= this.slots || !this.room(k, x, y)) return false; this.builds.push({ k, x, y }); this.count(); return true; }
-  room(k, x, y) { const t = BUILDINGS[k], z = this.f.z, L = this.f.k || []; for (let j = 0; j < t.h; j++) for (let i = 0; i < t.w; i++) if (this.here.has(key(x + i, y + j)) || this.ice.has(key(x + i, y + j)) || this.folk.some((q) => q.bars && q.bars.some((p) => p[0] === x + i && p[1] === y + j))) return false; for (let i = 0; i < L.length; i += 2) { const a = this.f.r[0] + L[i], b = this.f.r[1] + L[i + 1]; if (a >= x && a < x + t.w && b >= y && b < y + t.h) return false; } return !(z[0] >= x - 1 && z[0] <= x + t.w && z[1] >= y - 1 && z[1] <= y + t.h) && super.room(k, x, y); }
-  save() { return JSON.stringify({ turn: this.turn, mixed: this.mixed, mult: [...this.mult], sweet: [...this.sweet], caught: this.caught, folk: this.folk.map((q) => [q.s, q.off ? 1 : 0]), n: this.n, tries: this.tries, cells: [...this.cells.values()].map((c) => [c.c, c.x, c.y, c.b ? 1 : 0]), builds: this.builds, bag: this.bag.join(''), hand: this.hand.join(''), own: this.own.join(''), planted: this.planted, won: this.won, best: this.best }); }
-  static load(t, world, kit, has) { const o = JSON.parse(t), f = new Field(world, o.n, kit, has, o.tries); f.cells.clear(); for (const [c, x, y, b] of o.cells) f.cells.set(key(x, y), { c, x, y, b }); for (const k of ['builds', 'planted', 'won', 'best', 'turn', 'mixed', 'caught']) f[k] = o[k]; f.mult = new Map(o.mult); f.sweet = new Set(o.sweet); f.folk.forEach((q, i) => { q.s = o.folk[i][0]; q.off ||= !!o.folk[i][1]; }); f.settle(); for (const k of ['bag', 'hand', 'own']) f[k] = [...o[k]]; f.count(); return f; }
+  // What is built so far, in one word, for remembering ways round.
+  get lay() { return this.ground && this.builds.length ? this.plan : ''; }
+  // How many buildings you may still put up here, and which of yours are left.
+  get spare() { return this.slots + this.more - this.builds.length; }
+  kinds4() { const L = this.kit.kinds.filter((k) => !this.builds.some((b) => b.k === k)); return L.length ? L : this.kit.kinds; }
+  another() { this.more++; }
+  // How many of your buildings these words would be the first to reach.
+  over(j) { return this.builds.filter((b) => !b.on && BUILDINGS[b.k].len && squares(b).some(([x, y]) => j.next.has(key(x, y)))).length; }
+  raise(k, x, y, d = 0, c = '') { if (this.spare < 1 || !this.room(k, x, y, d) || !this.put(k, x, y, d, c)) return false; this.count(); if (k === 'dove') this.draw(); return true; }
+  // Not over anything that lives there, or a key. Ice and bars can be built over. A dove keeps clear of the blue letter.
+  room(k, x, y, d = 0) { const Z = this.f.z; if (k === 'dove' && Math.abs(Z[0] - x) + Math.abs(Z[1] - y) < 2) return false; const L = this.f.k || [], [X, Y] = this.f.r; return squares({ k, x, y, d }).every(([a, b]) => { if (this.here.has(key(a, b))) return false; for (let i = 0; i < L.length; i += 2) if (X + L[i] === a && Y + L[i + 1] === b) return false; return true; }) && super.room(k, x, y, d); }
+  save() { return JSON.stringify({ turn: this.turn, more: this.more, mixed: this.mixed, mult: [...this.mult], sweet: [...this.sweet], caught: this.caught, folk: this.folk.map((q) => [q.s, q.off ? 1 : 0]), n: this.n, tries: this.tries, cells: [...this.cells.values()].map((c) => [c.c, c.x, c.y, c.b ? 1 : 0]), builds: this.builds, bag: this.bag.join(''), hand: this.hand.join(''), own: this.own.join(''), planted: this.planted, won: this.won, best: this.best }); }
+  static load(t, world, kit, has) { const o = JSON.parse(t), f = new Field(world, o.n, kit, has, o.tries); f.cells.clear(); for (const [c, x, y, b] of o.cells) f.cells.set(key(x, y), { c, x, y, b }); for (const k of ['builds', 'planted', 'won', 'best', 'turn', 'mixed', 'caught', 'more']) if (o[k] !== undefined) f[k] = o[k]; f.builds = f.builds.filter((b) => BUILDINGS[b.k].len); f.mult = new Map(o.mult); f.sweet = new Set(o.sweet); f.folk.forEach((q, i) => { q.s = o.folk[i][0]; q.off ||= !!o.folk[i][1]; }); f.settle(); for (const k of ['bag', 'hand', 'own']) f[k] = [...o[k]]; f.count(); return f; }
 }
 
 /* ---- the journey: what you have done, and what it has given you ---- */
 // After these levels the prize is a building.
-export const BUILDAT = [4, 11, 19, 27, 35, 43, 51, 59, 67, 75];
-const KINDS = ['scarecrow', 'well', 'greenhouse', 'windmill', 'dovecote', 'stones', 'bells', 'orchard', 'forge', 'stables'], RARE = 'ucpbmgywfkvjxzq';
+export const BUILDAT = [2, 7, 13, 21, 28, 35, 43, 51, 59, 67];
+const KINDS = ['plank', 'dove', 'steps', 'garden', 'yard', 'rope', 'rail', 'market', 'pontoon', 'castle'], RARE = 'ucpbmgywfkvjxzq';
 // How many of each helper you start with.
-export const FIRST = { hint: 3, swap: 3, fresh: 3, undo: 3 };
-export const slotsAt = (n) => n < 5 ? 0 : n < 40 ? 1 : n < 70 ? 2 : 3;
+export const FIRST = { hint: 3, fresh: 3, undo: 3 };
+export const slotsAt = (n) => n < 3 ? 0 : n < 30 ? 1 : n < 60 ? 2 : 3;
+// What earlier journeys were given under other names: buildings that stood by themselves, and a way to swap one letter.
+const ONCE = { scarecrow: 'plank', well: 'steps', greenhouse: 'garden', windmill: 'rope', dovecote: 'dove', stones: 'yard', bells: 'rail', orchard: 'market', forge: 'pontoon', stables: 'castle' }, now = ([t, v]) => t === 'build' ? [t, ONCE[v] || v] : t === 'swaps' || t === 'help' && v === 'swap' ? ['help', 'fresh'] : [t, v];
 export class Journey {
   constructor() { this.at = 0; this.plots = []; this.cards = []; this.tries = 0; this.cur = null; this.old = null; this.due = null; this.tools = { ...FIRST }; this.purse = 0; this.gifts = {}; this.taught = false; this.met = []; }
   /* the helpers: you start with a few, find some in the fields, and buy more with the stars you win */
   use(k) { if (!(this.tools[k] > 0)) return false; this.tools[k]--; return true; }
   buy(k) { if (this.purse < 1 || !(k in FIRST)) return false; this.purse--; this.tools[k]++; return true; }
   // A gift picked up in a field. Each one is given only once, however often the level is played.
-  gift(n, i, what) { const L = this.gifts[n] ||= []; if (L.includes(i)) return false; L.push(i); if (what === 'star') this.purse++; else this.tools[what]++; return true; }
+  gift(n, i, what) { if (!(what in FIRST)) what = 'star'; const L = this.gifts[n] ||= []; if (L.includes(i)) return false; L.push(i); if (what === 'star') this.purse++; else this.tools[what]++; return true; }
   // Everything you carry into level n.
   kit(n = this.at) {
     const k = { pool: [...START], raise: {}, hand: 0, more: 0, kinds: [], slots: slotsAt(n), gone: this.gifts[n] || [] }, { fields } = this; this.plots.forEach((p, i) => { if (p) for (const g of p.g) { const q = g < 0 ? gateLetter(i) : fields[i].l && fields[i].l[g] && fields[i].l[g][2]; if (q) k.pool.push(q); } });
@@ -177,7 +196,7 @@ export class Journey {
   // Three prizes to choose from after level n.
   offer(n) {
     const k = this.kit(), r = (i) => hash(n, i, 811), many = (t) => this.cards.filter((c) => c[0] === t).length, L = [], add = (c) => { if (!L.some((q) => q.join() === c.join())) L.push(c); }; if (BUILDAT.includes(n)) { const left = KINDS.filter((v) => !k.kinds.includes(v)); for (let i = 0; L.length < Math.min(3, left.length); i++) add(['build', left[Math.min(left.length - 1, Math.floor(r(i) * Math.min(5, left.length)))]]); if (L.length > 2) return L; }
-    const big = n % 10 === 9, common = [...'earstinolducmpbghwy'].filter((c) => k.pool.includes(c)), up = (i) => ['raise', common[Math.floor(r(i) ** 1.5 * common.length)]], special = []; if (many('hand') < 3 && big) special.push(['hand', 0]); if (k.pool.filter((c) => c === '*').length < 4) special.push(['letter', '*']); if (many('more') < 5) special.push(['more', 0]); special.push(['help', ['hint', 'swap', 'fresh', 'undo'][Math.floor(r(9) * 4)]]);
+    const big = n % 10 === 9, common = [...'earstinolducmpbghwy'].filter((c) => k.pool.includes(c)), up = (i) => ['raise', common[Math.floor(r(i) ** 1.5 * common.length)]], special = []; if (many('hand') < 3 && big) special.push(['hand', 0]); if (k.pool.filter((c) => c === '*').length < 4) special.push(['letter', '*']); if (many('more') < 5) special.push(['more', 0]); special.push(['help', ['hint', 'fresh', 'undo'][Math.floor(r(9) * 3)]]);
     if (big) { if (many('hand') < 3) add(['hand', 0]); add(['vowels', 0]); add(['rares', 0]); for (const c of special) add(c); } if (L.length > 2) return L.slice(0, 3); add(up(1)); const fresh = [...RARE].filter((c) => !k.pool.includes(c)).slice(0, 4); if (fresh.length && r(2) < .8) add(['letter', fresh[Math.floor(r(3) * fresh.length)]]); else add(['letter', ['ss', 'er', 'st', 'in', 'ed', 'al', 'ou', 'ch'][Math.floor(r(5) * 8)]]); if (special.length && r(6) < .8) add(special[Math.floor(r(7) * special.length)]); for (let i = 20; L.length < 3 && i < 90; i++) add(up(i)); return L.slice(0, 3);
   }
   field(has, n = this.at) { return new Field(this.world, n, this.kit(n), has, n === this.at ? this.tries : 0); }
@@ -192,8 +211,12 @@ export class Journey {
   save() { return JSON.stringify({ v: 2, sig: this.world.sig, tools: this.tools, purse: this.purse, gifts: this.gifts, taught: this.taught, met: this.met, at: this.at, plots: this.plots, cards: this.cards, tries: this.tries, cur: this.cur, old: this.old, due: this.due }); }
   static load(t, world) { const j = new Journey(); j.world = world; if (t) { const o = JSON.parse(t); if (o.v === 1 || o.v === 2) Object.assign(j, { at: o.at, plots: o.plots, cards: o.cards, tries: o.tries, cur: o.cur, old: o.old || null, due: o.due });
       // from before there were helpers: every star you have won is there to spend
-      if (o.v === 1) { j.purse = j.stars; for (const c of j.cards) if (c[0] === 'swaps') j.tools.swap += 3; if (j.due) j.due.offer = j.due.offer.map((c) => c[0] === 'swaps' ? ['help', 'swap'] : c); } else if (o.v === 2) Object.assign(j, { tools: { ...FIRST, ...o.tools }, purse: o.purse, gifts: o.gifts || {}, taught: !!o.taught, met: o.met || [] });
+      if (o.v === 1) { j.purse = j.stars; for (const c of j.cards) if (c[0] === 'swaps') j.tools.fresh += 3; } else if (o.v === 2) Object.assign(j, { tools: { ...FIRST, ...o.tools }, purse: o.purse, gifts: o.gifts || {}, taught: !!o.taught, met: o.met || [] });
+      // swaps are gone: each one left is a star to spend on something else
+      if (j.tools.swap !== undefined) { j.purse += j.tools.swap; delete j.tools.swap; j.met = j.met.filter((k) => k !== 'builds'); } j.cards = (j.cards || []).map(now); if (j.due) j.due.offer = j.due.offer.map(now);
       // the fields have been laid out afresh since: keep the stars and letters, and let the words go
-      if (o.sig !== world.sig) { j.cur = j.old = null; for (const p of j.plots) if (p) { p.c = []; p.b = []; } } } return j; }
+      for (const p of j.plots) if (p) p.b = p.b.filter((b) => BUILDINGS[b.k].len); const same = o.sig === world.sig || o.sig === 471856339 && world.sig === SAME; if (!same) { j.cur = j.old = null; for (const p of j.plots) if (p) { p.c = []; p.b = []; } }
+      // stars take fewer points than they once did: whatever your best already earns is yours
+      if (same) j.plots.forEach((p, n) => { const f = world.fields[n]; if (!p || !f) return; const s = 1 + (p.w >= f.s[0] ? 1 : 0) + (p.w >= f.s[1] ? 1 : 0); if (s > p.s) { j.purse += s - p.s; j.risen = (j.risen || 0) + s - p.s; p.s = s; } }); } return j; }
   get fields() { return this.world.fields; }
 }

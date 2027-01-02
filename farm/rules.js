@@ -143,6 +143,10 @@ export class Farm {
   // A wild letter joins in wherever that makes a word.
   // Wild letters are white when you have that letter already, red when you don't.
   hue(c) { return this.own.includes(c.c) ? 'white' : 'red'; }
+  // A letter growing right at the end of one of these words that doesn't join in, and why not.
+  missed(j) {
+    for (const r of j.words) for (const s of [-1, 1]) { const e = s < 0 ? r.cells[0] : r.cells[r.cells.length - 1], x = e.x + (r.d ? 0 : s), y = e.y + (r.d ? s : 0), v = this.wild(x, y); if (!v || j.wild.some((c) => c.x === x && c.y === y) || this.cells.has(key(x, y))) continue; const w = s < 0 ? v + r.w : r.w + v, L = `The ${this.hue({ c: v, x, y })} ${v.toUpperCase()}`; return this.has(w) ? `${L} can’t join ${r.w.toUpperCase()}, because of the letters next to it` : `${L} stays put, because ${w.toUpperCase()} isn’t a word`; } return '';
+  }
   judge(laid) {
     // wild letters that merely touch a word join it when that makes a longer one, but never at the cost of the word itself
     const all = this.weigh(laid); if (all.ok || !all.extra || !all.extra.length) return all; for (const c of all.extra) { const r = this.weigh(laid, new Set([key(c.x, c.y)])); if (r.ok) return r; } const bare = this.weigh(laid, true); return bare.ok || all.words.some((r) => !r.ok) ? bare : all;

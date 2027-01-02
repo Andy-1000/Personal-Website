@@ -43,7 +43,7 @@ const POSE = `
   vec4 birdAt(vec3 p){ return vec4(qrot(iQ,p*iP.w)+iP.xyz,1.); }`;
 
 const FEATHERS = `
-  varying vec4 vPt,vX; varying vec2 vU; varying vec3 vC; uniform vec4 uUnder; float gIr=0.,gEye=0.; vec2 gBu=vec2(0.);
+  varying vec4 vPt,vX; varying vec2 vU; varying vec3 vC; uniform vec4 uUnder,uLine; float gIr=0.,gEye=0.; vec2 gBu=vec2(0.);
   #ifdef FINE
     uniform sampler2D uChart,uCoat,uVane;
   #endif
@@ -54,7 +54,7 @@ const PLUMAGE = `
       vec4 coat=texture2D(uCoat,vU), vane=texture2D(uVane,vU); if(vC.x>0.) c=texture2D(uChart,vC.xy).rgb;
     #endif
     if(kd>2.5&&under) c=mix(c,uUnder.rgb,uUnder.a*.72);
-    else if(kd>.5&&kd<2.5&&under) c=mix(c,uUnder.rgb,uUnder.a);
+    else if(kd>.5&&kd<2.5&&under) c=mix(c,uLine.rgb,uLine.a);
     #ifdef FINE
       if(kd<2.5){ float am=vPt.x*(under?.7:1.)*(1.-.72*smoothstep(.018,.060,fwidth(vU.y))); c*=1.+am*(coat.r-.5)*1.0; c=mix(c,vec3(.56,.47,.33),min(1.,coat.g*vPt.y*1.05)*(under&&kd>.5?.5:1.)); gBu=(coat.ba-.5)*am*.60; }
       else if(vC.x>0.){ float a=vU.x*2.-1., m=abs(a), fd=1.-smoothstep(.22,.80,fwidth(a)), sh=smoothstep(.085,.03,m)*fd; c*=1.+(vane.r-.5)*.95; c*=1.-.45*vane.b*step(.5,1.-sh); c=mix(c,under?c*1.5+.05:c*.60,sh*.75); c*=1.-(.20*smoothstep(.25,1.,a)+.08*smoothstep(.55,1.,-a))*(.25+.75*fd); c=mix(c,c*1.35+.07,vPt.z*smoothstep(.66,.98,m)*.8*fd); gBu=vec2((vane.g-.5)*.35,0.)*(1.-sh)*fd; }
@@ -74,8 +74,8 @@ const SHEEN = `
 const mats = {}, tex = (d, w, h, tile) => { const t = new T.DataTexture(d, w, h); t.magFilter = T.LinearFilter; if (tile) { t.wrapS = t.wrapT = T.RepeatWrapping; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; } else { t.minFilter = T.LinearFilter; t.colorSpace = T.SRGBColorSpace; } t.needsUpdate = true; return t; };
 let fine = null;
 const own = {}, uniforms = (id) => (own[id] ??= (() => {
-  const sp = SPECIES[id], u = new T.Color(sp.under[0]), v = (...a) => ({ value: new T.Vector4(...a) }), w = { ...WING, ...sp.wing };
-  return { uSh: { value: new T.Vector3(...sp.shoulder) }, uW: v(sp.arm, sp.hand, sp.tail.wide, sp.chord), uB: v(w.arm, w.hand, w.lag, w.fold), uG: v(w.hold[0], w.hold[1], w.curl, w.heave), uS: v(w.fore, w.back, w.fan[0], w.fan[1]), uT: v(w.give, w.twist, w.ease, 0), uUnder: v(u.r, u.g, u.b, sp.under[1]) };
+  const sp = SPECIES[id], u = new T.Color(sp.under[0]), l = new T.Color(sp.lining || sp.under[0]), v = (...a) => ({ value: new T.Vector4(...a) }), w = { ...WING, ...sp.wing };
+  return { uSh: { value: new T.Vector3(...sp.shoulder) }, uW: v(sp.arm, sp.hand, sp.tail.wide, sp.chord), uB: v(w.arm, w.hand, w.lag, w.fold), uG: v(w.hold[0], w.hold[1], w.curl, w.heave), uS: v(w.fore, w.back, w.fan[0], w.fan[1]), uT: v(w.give, w.twist, w.ease, 0), uUnder: v(u.r, u.g, u.b, sp.under[1]), uLine: sp.lined ? v(l.r, l.g, l.b, 0.9) : v(u.r, u.g, u.b, sp.under[1]) };   // some have a wing lining of quite another colour
 })());
 function material(id, near) {
   const key = id + near; if (mats[key]) return mats[key]; const sp = SPECIES[id], own = uniforms(id), extra = {};
@@ -124,7 +124,7 @@ export class Aviary {
   // size in metres of body; q is the bird's heading as a quaternion
   put(id, x, y, z, size, qx, qy, qz, qw, phase, amp, shut, spread, turn, dark, seed, pitch, was = 3) {   // was: how finely it was drawn last time, so that nobody flickers between two likenesses
     const dx = x - this.cam.x, dy = y - this.cam.y, dz = z - this.cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) / size, lod = d < this.near * (was ? 1 : 1.25) ? 0 : d < this.mid * (was < 2 ? 1.35 : 1) ? 1 : 2, k = id + lod;
-    let b = this.b[k]; if (!b) b = this.b[k] = new Batch(this.scene, id, lod, lod === 0 ? 128 : id === 'starling' ? 4096 : 1024); if (b.n >= b.cap) return lod; const a = b.a, i = b.n++ * 16;
+    let b = this.b[k]; if (!b) b = this.b[k] = new Batch(this.scene, id, lod, lod === 0 ? 128 : id === 'starling' || id === 'budgerigar' ? 4096 : 1024); if (b.n >= b.cap) return lod; const a = b.a, i = b.n++ * 16;
     a[i] = x - this.o.x; a[i + 1] = y; a[i + 2] = z - this.o.z; a[i + 3] = size; a[i + 4] = qx; a[i + 5] = qy; a[i + 6] = qz; a[i + 7] = qw; a[i + 8] = phase; a[i + 9] = amp; a[i + 10] = shut; a[i + 11] = spread; a[i + 12] = turn; a[i + 13] = dark; a[i + 14] = seed; a[i + 15] = pitch; return lod;
   }
   end() { for (const k in this.b) this.b[k].end(this.o); }

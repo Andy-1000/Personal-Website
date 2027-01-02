@@ -1,7 +1,8 @@
 // How birds fly: one by one, and together.
 import { SPECIES, FLOCKERS } from './species.js';
 import { land } from './land.js';
-export const KINDS = [...FLOCKERS, 'falcon', 'eagle', 'white'], SP = KINDS.map((k) => SPECIES[k]), OF = FLOCKERS.length, K = Object.fromEntries(KINDS.map((k, i) => [k, i])), LONE = new Set([K.kingfisher, K.owl]);   // these two are met singly
+export const KINDS = [...FLOCKERS, 'white', 'falcon', 'eagle'], SP = KINDS.map((k) => SPECIES[k]), OF = FLOCKERS.length, K = Object.fromEntries(KINDS.map((k, i) => [k, i])), LONE = new Set([K.kingfisher, K.owl]);   // these two are met singly
+// kinds met are kept as bits in one whole number, so every kind you can win has to stand in the first 31 of the list
 const PI2 = Math.PI * 2, cl = (x, a, b) => (x < a ? a : x > b ? b : x), sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 // small birds really beat their wings faster than a screen can show: slowed a little, so that it reads as flying and not as a shiver
 const BEAT = SP.map((s) => Math.min(s.freq, 2.6 + s.freq * 0.24)), HEFT = SP.map((s) => 1 / (0.55 + 0.55 * Math.max(0.8, s.size)));   // and the heavy ones take longer to begin and to leave off
@@ -42,6 +43,7 @@ export function put(av, id, x, y, z, size, vx, vy, vz, ux, uy, uz, ph, am, sh, t
 // each bird's own place in a ball of birds
 export const HOME = 3200, BX = new Float32Array(HOME), BY = new Float32Array(HOME), BZ = new Float32Array(HOME), R1 = new Float32Array(HOME), R2 = new Float32Array(HOME);
 const SPAN = SP.map((s) => s.size * (s.arm + s.hand + s.pLen[1]) * 2);   // wide wings want more room
+const BULK = SP.map((s, i) => Math.max(s.size, SPAN[i] / 2));   // and the camera stands off from the wings of an albatross, not from its body
 const RS = SP.map((s) => Math.min(2.4, 0.95 + s.size * 1.0)), WING = SP.map((s) => (s.size > 1.25 ? s.size * 2.05 : 0)), BC = 7, BH = new Int32Array(16 * 9 * 16), BN = new Int32Array(4096);   // the widest wings keep clear of one another over a longer way
 // the first so many of these always fill the ball evenly, however many there are, so nobody is born on top of a neighbour
 { let s = 20477, m = 0; const R = () => { s = (s * 48271) % 2147483647; return s / 2147483647; }, q = (n, a) => (0.5 + n * a) % 1; for (let i = 0; i < HOME; i++) { let x, y, z; do { m++; x = q(m, 0.8191725134) * 2 - 1; y = q(m, 0.6710436067) * 2 - 1; z = q(m, 0.5497004779) * 2 - 1; } while (x * x + y * y + z * z > 1); BX[i] = x + (R() - 0.5) * 0.03; BY[i] = y + (R() - 0.5) * 0.03; BZ[i] = z + (R() - 0.5) * 0.03; R1[i] = R(); R2[i] = R(); } }
@@ -91,7 +93,7 @@ export class Flock extends Birds {
     { const f = this.hawks.length || (this.foe && this.foe.kind !== 'eagle') ? 1 : 0; this.fear = (this.fear || 0) + (f - (this.fear || 0)) * Math.min(1, dt * (f ? 1.6 : 0.6)); }
     let sx = 0, sy = 0, sz = 0, g2 = 0, g3 = 0; const foe = this.foe && Math.hypot(this.foe.x - L.x, this.foe.z - L.z) < 130 ? this.foe : null;
     for (let i = 0; i < n; i++) {
-      const id = this.id[i], r1 = R1[id], r2 = R2[id], x = this.x[i], y = this.y[i], z = this.z[i], big = SP[this.k[i]].size; g2 += big * big; g3 += big * big * big;
+      const id = this.id[i], r1 = R1[id], r2 = R2[id], x = this.x[i], y = this.y[i], z = this.z[i], big = BULK[this.k[i]]; g2 += big * big; g3 += big * big * big;
       const ax = BX[id], ay = BY[id], az = BZ[id], bx = ax * c1 - ay * s1, by = ax * s1 + ay * c1; let u = bx * c2 - az * s2, w = bx * s2 + az * c2, v = by; if (big > 1) { const f = (0.90 + 0.10 * Math.min(2.2, big - 1)) / Math.sqrt(u * u + v * v + w * w + 0.02); u *= f; v *= f * 0.8; w *= f; }   // the large ones keep to the outside
       u += 0.10 * Math.sin(v * 3.1 + t * 0.9 + w * 2) * (0.4 + m); v += 0.13 * Math.sin(w * 3.3 + t * 0.8 + u * 2.4); w += 0.12 * Math.sin(u * 2.9 + t * 0.7 + v * 2); u += m * 0.12 * Math.sin(u * 5.6 - t * 1.25);
       const e = (u - u0) / 0.34, th = (1 + m * taper * u * 1.4) * (1 - m * 0.30 * Math.exp(-e * e)), off = m * W * (bend * (u * u - 0.3) + 0.17 * Math.sin(u * 3.1 - t * 1.05)), pu = u * A, pv = v * B * th + off, oxw = pu * cp - pv * sp, oyw = pu * sp + pv * cp, odw = 1.0 + dp * (1 + 0.94 * (w + m * tw * u * 0.6));

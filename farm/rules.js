@@ -1,6 +1,6 @@
 // The farm itself: the land, where words may go, and what a day brings. Nothing here
 // touches the screen, so the bot in _src/farm plays by exactly these rules.
-const TAU = Math.PI * 2, key = (x, y) => x + ',' + y;
+const TAU = Math.PI * 2, key = (x, y) => x + ',' + y, CODES = new WeakMap();
 
 /* ---- chance that always comes out the same for the same place ---- */
 export function hash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 974634777) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h = Math.imul(h ^ (h >>> 16), 2246822519); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
@@ -13,6 +13,8 @@ export const crossStream = (k, x, s) => 12 + 34 * k + 2.4 * Math.sin(x * .12 + k
 const WIDE = 1.02;
 // Five kinds of country. Home is meadow; the other four lie around it, and mix for ever beyond.
 export const MEADOW = 0, VALLEY = 1, LAKES = 2, SNOW = 3, WOODS = 4, NEAR = 15;
+// Four more that only the hundred levels have.
+export const BLOSSOM = 5, TERRACE = 6, MOOR = 7, GOLD = 8;
 // How far out each letter starts to grow wild: the handy ones near, the rare ones a long way off.
 export const OUT = { u: 0, c: 0, m: 0, p: 0, g: 5, b: 6, y: 7, w: 9, f: 10, k: 14, v: 15, j: 20, x: 21, z: 22, q: 24 };
 const COMMON = 'eeeaaaiiooorrrnnnttttsssslllcduumpgh', FIRST = 'cupmgucpbm', PATCH = 4;
@@ -53,7 +55,7 @@ export const isLetter = (v) => v.length === 1;
 
 /* ---- what things are worth ---- */
 export const VALUE = { a: 1, e: 1, i: 1, o: 1, n: 1, r: 1, t: 1, l: 1, s: 1, u: 2, d: 2, g: 2, b: 3, c: 3, m: 3, p: 3, h: 3, f: 4, v: 4, w: 4, y: 4, k: 5, j: 8, x: 8, q: 10, z: 10 };
-const START = 'eeeeaaatttnnrrssiioolhd*', VOWEL = /[aeiou]/, ABC = 'abcdefghijklmnopqrstuvwxyz';
+export const START = 'eeeeaaatttnnrrssiioolhd*', VOWEL = /[aeiou]/, ABC = 'abcdefghijklmnopqrstuvwxyz';
 export const HAND = 7, SWAPS = 3, RICH = 3, WET = 3, ACRE = 3;      // letters in hand; swaps a year; what good soil, water and each square of a field are worth
 export const TWO = 'ad ah am an as at aw ax be by do go ha he hi ho if in is it ma me my no of oh on or ow ox pa so to uh up us we yo'.split(' ');
 // Buildings help the words around them. Nearby means within three squares, and a word is only helped once by each kind.
@@ -65,14 +67,14 @@ export const BUILDINGS = {
   orchard: { w: 2, h: 2, name: 'Orchard', rule: 'Words with three vowels or more nearby pay triple' }, stones: { w: 2, h: 2, name: 'Stone circle', rule: 'Words without an E nearby pay double' },
   barn: { w: 2, h: 2, name: 'Barn', rule: 'One more letter in your hand, for good' },
 };
-const NEARBY = 9.5, MOSTHAND = 10;
+export const NEARBY = 9.5, MOSTHAND = 10;
 // What the farm has to be worth, one goal after another without end.
 export function goal(n) { const v = 40 * (n + 1) ** 2.35, k = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / k) * k; }
 
 /* ---- the farm ---- */
 export class Farm {
-  constructor(seed = 1, has = () => true) {
-    this.seed = seed; this.has = has; this.land = new Land(seed); this.cells = new Map(); this.builds = []; this.own = [...START]; this.level = {}; this.size = HAND; this.coins = 0; this.year = 1; this.goal = 0; this.picks = 0; this.phase = 'plant'; this.bought = 0; this.gone = []; this.shop = []; this.total = 0; this.years = []; this.best = { w: '', pay: 0 }; this.been = [MEADOW]; this.words = []; this.fields = []; this.worth = 0; this.spring();
+  constructor(seed = 1, has = () => true, land = null) {
+    this.seed = seed; this.has = has; this.land = land || new Land(seed); this.cells = new Map(); this.builds = []; this.own = [...START]; this.level = {}; this.size = HAND; this.coins = 0; this.year = 1; this.goal = 0; this.picks = 0; this.phase = 'plant'; this.bought = 0; this.gone = []; this.shop = []; this.total = 0; this.years = []; this.best = { w: '', pay: 0 }; this.been = [MEADOW]; this.words = []; this.fields = []; this.worth = 0; this.spring();
   }
   cell(x, y) { return this.cells.get(key(x, y)); }
   build(x, y) { return this.builds.find((b) => { const t = BUILDINGS[b.k]; return x >= b.x && x < b.x + t.w && y >= b.y && y < b.y + t.h; }); }
@@ -96,7 +98,7 @@ export class Farm {
     const land = this.land, B = builds.map((b) => ({ k: b.k, x0: b.x, y0: b.y, x1: b.x + BUILDINGS[b.k].w - 1, y1: b.y + BUILDINGS[b.k].h - 1 })), far = (b, x0, y0, x1, y1) => { const dx = Math.max(b.x0 - x1, x0 - b.x1, 0), dy = Math.max(b.y0 - y1, y0 - b.y1, 0); return dx * dx + dy * dy; }, V = new Map(), words = [], K = (x, y) => cells.get(key(x, y));
     const val = (c) => { const k = key(c.x, c.y); let v = V.get(k); if (v !== undefined) return v; v = c.b ? 0 : this.value(c.c); if (v && land.kind(c.x, c.y) === VALLEY) v++; if (B.length && v) { const vowel = VOWEL.test(c.c); let add = 0, by = 1; for (const b of B) { if (b.k === 'greenhouse' && vowel && !add && far(b, c.x, c.y, c.x, c.y) <= NEARBY) add = 2; if (b.k === 'forge' && v >= 4 && far(b, c.x, c.y, c.x, c.y) <= NEARBY) by = 2; } v = (v + add) * by; } if (land.at(c.x, c.y) === 'water') v *= WET; else if (land.rich(c.x, c.y)) v *= RICH; V.set(k, v); return v; };
     for (const c of cells.values()) for (const d of [0, 1]) { const dx = d ? 0 : 1, dy = d ? 1 : 0; if (K(c.x - dx, c.y - dy) || !K(c.x + dx, c.y + dy)) continue; let w = '', sum = 0, cross = 0, x = c.x, y = c.y, q = c; const at = []; while (q) { w += q.c; sum += val(q); at.push(q); if (K(x + dy, y + dx) || K(x - dy, y - dx)) cross++; x += dx; y += dy; q = K(x, y); }
-      const n = w.length, X = c.x + dx * (n - 1), Y = c.y + dy * (n - 1); let by = 1, got = ''; for (const b of B) { if (got.includes(b.k) || far(b, c.x, c.y, X, Y) > NEARBY) continue; got += b.k + ' '; if (b.k === 'well') by *= 1.5; else if (b.k === 'scarecrow') { if (n < 5) by *= 2; } else if (b.k === 'windmill') { if (n > 5) by *= 3; } else if (b.k === 'dovecote') { if (/(.)\1/.test(w)) by *= 3; } else if (b.k === 'bells') { if (cross > 2) by *= 2; } else if (b.k === 'orchard') { if (w.replace(/[^aeiou]/g, '').length > 2) by *= 3; } else if (b.k === 'stones') { if (!w.includes('e')) by *= 2; } } if (land.kind(at[n >> 1].x, at[n >> 1].y) === SNOW) by *= n > 4 ? 2 : 0; words.push({ w, x: c.x, y: c.y, d, n, sum, cross: Math.max(1, cross), by, pay: Math.round(sum * Math.max(1, cross) * by) }); }
+      const n = w.length, X = c.x + dx * (n - 1), Y = c.y + dy * (n - 1); let by = 1, got = ''; for (const b of B) { if (got.includes(b.k) || far(b, c.x, c.y, X, Y) > NEARBY) continue; got += b.k + ' '; if (b.k === 'well') by *= 1.5; else if (b.k === 'scarecrow') { if (n < 5) by *= 2; } else if (b.k === 'windmill') { if (n > 5) by *= 3; } else if (b.k === 'dovecote') { if (/(.)\1/.test(w)) by *= 3; } else if (b.k === 'bells') { if (cross > 2) by *= 2; } else if (b.k === 'orchard') { if (w.replace(/[^aeiou]/g, '').length > 2) by *= 3; } else if (b.k === 'stones') { if (!w.includes('e')) by *= 2; } } const here = land.kind(at[n >> 1].x, at[n >> 1].y); if (here === SNOW) by *= n > 4 ? 2 : 0; else if (here === BLOSSOM) { if (/(.).*\1/.test(w)) by *= 2; } else if (here === TERRACE) { if (d) by *= 2; } else if (here === MOOR) { if (VOWEL.test(w[0])) by *= 3; } else if (here === GOLD) cross *= 2; words.push({ w, x: c.x, y: c.y, d, n, sum, cross: Math.max(1, cross), by, pay: Math.round(sum * Math.max(1, cross) * by) }); }
     // the same word twice pays only once, where it pays best
     const top = new Map(); for (const w of words) { const o = top.get(w.w); if (!o) top.set(w.w, w); else { const [a, b] = o.pay >= w.pay ? [o, w] : [w, o]; b.twin = true; b.pay = 0; top.set(w.w, a); } }
     const fields = this.fence(cells); for (const f of fields) { let by = 1; for (const b of B) if (b.k === 'stables' && f.cells.some(([x, y]) => far(b, x, y, x, y) <= NEARBY)) by = 4; f.pay = f.cells.length * ACRE * by; } let total = 0; for (const w of words) total += w.pay; for (const f of fields) total += f.pay; return { total, words, fields };
@@ -113,7 +115,7 @@ export class Farm {
   // Look at letters laid on the land: [{x, y, c, b}], b for a blank. Says which words they make, and whether they may be planted.
   // A wild letter joins in wherever that makes a word.
   // Wild letters are white when you have that letter already, red when you don't.
-  hue(c) { return this.own.includes(c) ? 'white' : 'red'; }
+  hue(c) { return this.own.includes(c.c) ? 'white' : 'red'; }
   judge(laid) {
     // wild letters that merely touch a word join it when that makes a longer one, but never at the cost of the word itself
     const all = this.weigh(laid); if (all.ok || !all.extra || !all.extra.length) return all; for (const c of all.extra) { const r = this.weigh(laid, new Set([key(c.x, c.y)])); if (r.ok) return r; } const bare = this.weigh(laid, true); return bare.ok || all.words.some((r) => !r.ok) ? bare : all;
@@ -126,7 +128,7 @@ export class Farm {
     const take = (r) => { if (!r || r.gap) return; const id = r.cells[0].x + ',' + r.cells[0].y + ',' + r.d; if (seen.has(id)) return; seen.add(id); out.words.push(r); }, X = laid.map((t) => t.x), Y = laid.map((t) => t.y), flat = new Set(Y).size === 1, tall = new Set(X).size === 1; if (!flat && !tall) { out.why = 'Keep to one line'; return out; }
     for (const d of laid.length === 1 ? [0, 1] : [flat ? 0 : 1]) { const p = laid[0], L = laid.map((t) => d ? t.y - p.y : t.x - p.x), r = line(p.x, p.y, d, Math.min(...L), Math.max(...L)); if (r && r.gap) { out.why = 'There’s a gap in it'; return out; } take(r); if (laid.length > 1) for (const t of laid) take(line(t.x, t.y, 1 - d)); }
     for (const r of [...out.words]) if (r.ok) for (const c of r.cells) if (c.wild && !put.has(key(c.x, c.y))) { put.set(key(c.x, c.y), c); out.wild.push(c); } out.extra = out.words.flatMap((r) => r.more || []); for (const c of out.wild) for (const d of [0, 1]) take(line(c.x, c.y, d, 0, 0, false));
-    if (!out.words.length) { out.why = ''; return out; } const bad = out.words.find((r) => !r.ok); if (bad) { const c = bad.cells.find((c) => c.wild || out.wild.includes(c)); out.why = `${bad.w.toUpperCase()} isn’t a word` + (c ? `. The ${this.hue(c.c)} ${c.c.toUpperCase()} is part of it` : ''); return out; } if (out.words.some((r) => [r.cells[0], r.cells[r.cells.length - 1]].some((c) => this.land.at(c.x, c.y) === 'water'))) { out.why = 'A word must begin and end on land'; return out; } if (this.cells.size && !out.words.some((r) => r.cells.some((c) => this.cells.has(key(c.x, c.y))))) { out.why = out.wild.length ? `The ${this.hue(out.wild[0].c)} ${out.wild[0].c.toUpperCase()} isn’t planted yet. Your word has to touch one of yours too` : 'It has to touch a word you’ve planted'; return out; }
+    if (!out.words.length) { out.why = ''; return out; } const bad = out.words.find((r) => !r.ok); if (bad) { const c = bad.cells.find((c) => c.wild || out.wild.includes(c)); out.why = `${bad.w.toUpperCase()} isn’t a word` + (c ? `. The ${this.hue(c)} ${c.c.toUpperCase()} is part of it` : ''); return out; } if (out.words.some((r) => [r.cells[0], r.cells[r.cells.length - 1]].some((c) => this.land.at(c.x, c.y) === 'water'))) { out.why = 'A word must begin and end on land'; return out; } if (this.cells.size && !out.words.some((r) => r.cells.some((c) => this.cells.has(key(c.x, c.y))))) { out.why = out.wild.length ? `The ${this.hue(out.wild[0])} ${out.wild[0].c.toUpperCase()} isn’t planted yet. Your word has to touch one of yours too` : 'It has to touch a word you’ve planted'; return out; }
     const next = new Map(this.cells); for (const t of [...laid, ...out.wild]) next.set(key(t.x, t.y), { c: t.c, x: t.x, y: t.y, b: t.b ? 1 : 0 }); out.ok = true; out.next = next; out.after = this.tally(next); out.gain = out.after.total - this.worth; return out;
   }
   // Plant what has been laid. Letters come out of the hand; wild letters join the bag for good.
@@ -161,7 +163,8 @@ export class Farm {
     const have = {}; let any = 0; for (const c of this.hand) if (c === '*') any++; else have[c] = (have[c] || 0) + 1; const out = [], code = (c) => c.charCodeAt(0) - 97, left = new Int8Array(26); for (const c in have) left[code(c)] = have[c];
     if (!this.cells.size) { for (const w of list) { const h = { ...have }; let a = any; const x0 = -(w.length >> 1), laid = []; let ok = true; for (let i = 0; i < w.length && ok; i++) { const c = w[i]; if (h[c] > 0) { h[c]--; laid.push({ x: x0 + i, y: 0, c }); } else if (a-- > 0) laid.push({ x: x0 + i, y: 0, c, b: 1 }); else ok = false; } if (ok) out.push({ w, laid }); } return out; }
     // what each word needs beyond the hand has to come from the line it lies along
-    const words = []; for (const w of list) { const L = Array.from(w, code), n = new Int8Array(26); let short = 0, mask = 0; for (const c of L) if (++n[c] > left[c]) { short++; mask |= 1 << c; } if (short - any < L.length) words.push([w, L, short - any, mask]); }
+    let codes = CODES.get(list); if (!codes) CODES.set(list, codes = list.map((w) => Int8Array.from(w, code)));
+    const words = [], n = new Int8Array(26); let all = 0; for (const c of this.cells.values()) all |= 1 << code(c.c); if (this.land.wilds) for (const c of this.land.wilds.values()) all |= 1 << code(c); else all = -1; for (let i = 0; i < list.length; i++) { const L = codes[i]; n.fill(0); let short = 0, mask = 0; for (let j = 0; j < L.length; j++) { const c = L[j]; if (++n[c] > left[c]) { short++; mask |= 1 << c; } } if (short - any < L.length && (any || !(mask & ~all))) words.push([list[i], L, short - any, mask]); }
     for (const d of [0, 1]) {
       const span = new Map(), grow = (k, p) => { const s = span.get(k); if (!s) span.set(k, [p, p]); else { if (p < s[0]) s[0] = p; if (p > s[1]) s[1] = p; } }; for (const c of this.cells.values()) for (let j = -1; j < 2; j++) grow((d ? c.x : c.y) + j, d ? c.y : c.x);
       for (const [k, [a, b]] of span) { if (near && (k < near[d ? 0 : 2] || k > near[d ? 1 : 3])) continue; const lo = near ? Math.max(a - 8, near[d ? 2 : 0]) : a - 8, n = (near ? Math.min(b + 8, near[d ? 3 : 1]) : b + 8) - lo + 1; if (n < 4) continue; const fix = new Int8Array(n).fill(-1), wild = new Int8Array(n).fill(-1), shut = new Uint8Array(n), mask = new Int32Array(n).fill(-1), touch = new Uint8Array(n); for (let i = 0; i < n; i++) { const x = d ? k : lo + i, y = d ? lo + i : k, c = this.cell(x, y); if (c) { fix[i] = code(c.c); touch[i] = 1; continue; } const v = this.wild(x, y); if (v) { wild[i] = code(v); continue; } if (!this.open(x, y)) { shut[i] = 1; continue; } const dx = d ? 1 : 0, dy = d ? 0 : 1; let u = '', v2 = ''; for (let q = this.cell(x - dx, y - dy), t = 1; q; q = this.cell(x - dx * ++t, y - dy * t)) u = q.c + u; for (let q = this.cell(x + dx, y + dy), t = 1; q; q = this.cell(x + dx * ++t, y + dy * t)) v2 += q.c; if (u || v2) { touch[i] = 1; let m = 0; for (let c = 0; c < 26; c++) if (this.has(u + ABC[c] + v2)) m |= 1 << c; mask[i] = m; } }

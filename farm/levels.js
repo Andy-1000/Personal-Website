@@ -1,0 +1,151 @@
+// The hundred levels: one world of a hundred fields that winds out from the farmhouse through ten
+// lands. You spell your way across a field to the blue letter at its gate. That letter is yours for
+// good, and your next field starts from it.
+import { Farm, hash, noise, isLetter, BUILDINGS, VALUE, START, HAND, SWAPS, MOSTHAND, MEADOW, VALLEY, LAKES, SNOW, WOODS, BLOSSOM, TERRACE, MOOR, GOLD } from './rules.js';
+const key = (x, y) => x + ',' + y, VOWEL = /[aeiou]/;
+
+// Each land has a rule of its own, and a word of ten letters, which its ten gates give away one by one.
+export const LANDS = [
+  { name: 'Home meadow', kind: MEADOW, word: 'strawberry', rule: 'Get to the blue letter by the gate' },
+  { name: 'The river', kind: MEADOW, word: 'riverbanks', rule: 'Words can cross water, and letters over it count three times' },
+  { name: 'Lavender valley', kind: VALLEY, word: 'bumblebees', rule: 'Every letter here is worth 1 more' },
+  { name: 'The old woods', kind: WOODS, word: 'toadstools', rule: 'Good soil hides among the trees' },
+  { name: 'Blossom hill', kind: BLOSSOM, word: 'honeycombs', rule: 'Words with the same letter twice pay double' },
+  { name: 'The lakes', kind: LAKES, word: 'kingfisher', rule: 'Words can cross water, and letters over it count three times' },
+  { name: 'The terraces', kind: TERRACE, word: 'waterfalls', rule: 'Words that run downwards pay double' },
+  { name: 'The moor', kind: MOOR, word: 'blackberry', rule: 'Words that start with a vowel pay triple' },
+  { name: 'The snow', kind: SNOW, word: 'snowflakes', rule: 'Words of five letters or more pay double, and shorter ones nothing' },
+  { name: 'The golden fields', kind: GOLD, word: 'sunflowers', rule: 'Every crossing counts twice' },
+];
+export const landOf = (n) => LANDS[Math.min(9, Math.floor(n / 10))], gateLetter = (n) => landOf(n).word[n % 10], firstLetter = (n) => n ? gateLetter(n - 1) : 't';
+// The ways out of a field: right, down, left, up.
+export const WAY = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+export const HOLE = { x0: -19, x1: -3, y0: -12, y1: -2 };      // the farmhouse and its garden, in the middle of it all
+
+/* ---- the world ---- */
+// A field is { r: [x, y, w, h], a: where you start, z: where the blue letter is, o: which way is out, t: trees, h: hedges, m: good soil, l: wild letters, k: keys, lock, n: letters, s: what two and three stars take }
+export class World {
+  constructor(fields) {
+    this.s = 412; this.fields = fields; this.memo = new Map(); const M = 14; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const { r: [x, y, w, h] } of fields) { a = Math.min(a, x); b = Math.max(b, x + w); c = Math.min(c, y); d = Math.max(d, y + h); } this.edge = [a, b, c, d]; this.x0 = a - M; this.y0 = c - M; this.w = b - a + M * 2; this.h = d - c + M * 2;
+    this.grid = new Int16Array(this.w * this.h).fill(-1); this.things = new Map(); fields.forEach((f, n) => { const [x, y, w, h] = f.r; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.grid[(y + j - this.y0) * this.w + x + i - this.x0] = n; this.furnish(n); });
+    // land beyond the fields belongs to whichever country is nearest
+    this.lands = new Uint8Array(this.w * this.h).fill(255); let q = []; for (let i = 0; i < this.grid.length; i++) if (this.grid[i] >= 0) { this.lands[i] = Math.floor(this.grid[i] / 10); q.push(i); } for (let y = HOLE.y0; y < HOLE.y1; y++) for (let x = HOLE.x0; x < HOLE.x1; x++) this.lands[(y - this.y0) * this.w + x - this.x0] = 0;
+    while (q.length) { const next = []; for (const i of q) { const x = i % this.w; for (const j of [x > 0 ? i - 1 : -1, x < this.w - 1 ? i + 1 : -1, i - this.w, i + this.w]) if (j >= 0 && j < this.lands.length && this.lands[j] === 255) { this.lands[j] = this.lands[i]; next.push(j); } } q = next; }
+    // the river: one line that swings from side to side of the second land, always away from the gates
+    this.reach = new Map(); const P = fields.slice(10, 20), at = (f) => { const [dx, dy] = WAY[f.o], [x, y, w, h] = f.r, across = dx ? [x + (dx > 0 ? w : 0), y + (f.z[1] - y < h / 2 ? h - 1.7 : 1.700)] : [x + (f.z[0] - x < w / 2 ? w - 1.7 : 1.7), y + (dy > 0 ? h : 0)]; return [across[0] - .5, across[1] - .5, dx, dy]; }; let from = null; for (const f of P) { const to = at(f); if (!from) { const [x, y, w, h] = f.r, b = fields[9], [dx, dy] = WAY[b.o]; from = dx ? [x - .5 + (dx > 0 ? 1.6 : w - 1.6), y - .5 + (f.a[1] - y < h / 2 ? h - 1.2 : 1.2), dx, dy] : [x - .5 + (f.a[0] - x < w / 2 ? w - 1.2 : 1.2), y - .5 + (dy > 0 ? 1.6 : h - 1.6), dx, dy]; } const L = Math.hypot(to[0] - from[0], to[1] - from[1]) * .52; for (let i = 0; i <= 60; i++) { const t = i / 60, u = 1 - t, B = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t], p = [0, 1].map((k) => B[0] * from[k] + B[1] * (from[k] + from[k + 2] * L) + B[2] * (to[k] - to[k + 2] * L) + B[3] * to[k]); for (let j = -3; j < 4; j++) for (let e = -3; e < 4; e++) { const k = key(Math.floor(p[0]) + e, Math.floor(p[1]) + j); let l = this.reach.get(k); if (!l) this.reach.set(k, l = []); l.push(p); } } from = to; }
+    this.soft = new Map();
+  }
+  furnish(n) { const f = this.fields[n], put = (L, v) => { for (let i = 0; i < (L || []).length; i += 2) this.things.set(key(f.r[0] + L[i], f.r[1] + L[i + 1]), v); }; put(f.t, 'tree'); put(f.h, 'hedge'); put(f.m, 'rich'); this.memo.clear(); }
+  plot(x, y) { const i = x - this.x0, j = y - this.y0; return i < 0 || j < 0 || i >= this.w || j >= this.h ? -1 : this.grid[j * this.w + i]; }
+  land(x, y) { const i = Math.max(0, Math.min(this.w - 1, x - this.x0)), j = Math.max(0, Math.min(this.h - 1, y - this.y0)); return this.lands[j * this.w + i]; }
+  kind(x, y) { return LANDS[this.land(x, y)].kind; }
+  // For painting: the colours of two lands run into each other where they meet.
+  country(x, y) { return this.kind(Math.round(x + (noise(x / 3, y / 3, 60) - .5) * 4), Math.round(y + (noise(x / 3 + 50, y / 3, 61) - .5) * 4)); }
+  lakes(x, y) { const X = Math.floor(x), Y = Math.floor(y), u = x - X, v = y - Y, m = (i, j) => { const k = key(i, j); let n = this.soft.get(k); if (n === undefined) { n = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (this.plot(i + a, j + b) >= 50 && this.plot(i + a, j + b) < 60) n += 1 / 9; this.soft.set(k, n); } return n; }; return (m(X, Y) * (1 - u) + m(X + 1, Y) * u) * (1 - v) + (m(X, Y + 1) * (1 - u) + m(X + 1, Y + 1) * u) * v; }
+  field(x, y) {
+    const near = this.reach.get(key(Math.floor(x), Math.floor(y))); let f = -9; if (near) { let d = 9; for (const p of near) { const q = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (q < d) d = q; } f = .86 - Math.sqrt(d) - this.ends(x, y, 2.3, 9, 20) * 1.3; }
+    const l = this.lakes(x, y); if (l > .05) { let v = (noise(x / 4.1, y / 4.1, this.s + 80) - .58) * 5.2 - (1 - l) * 4; v -= this.ends(x, y, 2.7, 49, 60) * 1.9; f = Math.max(f, v); } return f;
+  }
+  way(f) { return WAY[f.o]; }
+  // What runs along the right or lower side of a square: the land whose hedge or wall it is, or -1. Gates are gaps.
+  seam(x, y, down) { const u = down ? x + 1 : x, v = down ? y : y + 1, a = this.plot(x, y), b = this.plot(u, v); if (a === b) return -1; if (!this.gaps) { this.gaps = new Set(); for (const f of this.fields) { const [dx, dy] = WAY[f.o], p = [f.z[0] + dx * 2, f.z[1] + dy * 2], q = [p[0] + dx, p[1] + dy]; this.gaps.add(key(...p) + '|' + key(...q)).add(key(...q) + '|' + key(...p)); } } if (this.gaps.has(key(x, y) + '|' + key(u, v)) || this.field(x + (down ? .5 : 0), y + (down ? 0 : .5)) > -.1) return -1; return LANDS[Math.floor(Math.min(a < 0 ? 999 : a, b < 0 ? 999 : b) / 10)].kind; }
+  // How close a place is to where a field starts or ends, so that the water leaves room there.
+  ends(x, y, r, from, to) { const n = this.plot(Math.round(x), Math.round(y)); let v = 0; for (const i of [n - 1, n, n + 1]) { const q = this.fields[i]; if (q && i >= from && i <= to) for (const [a, b] of [q.a, q.z]) v = Math.max(v, r - Math.hypot(x - a, y - b)); } return v; }
+  water(x, y) { return this.field(x, y) > 0; }
+  yard(x, y) { return x >= -14 && x <= -7 && y >= -9 && y <= -5; }
+  rich(x, y) { return this.things.get(key(x, y)) === 'rich' && this.at(x, y) === ''; }
+  at(x, y) { const k = key(x, y); let v = this.memo.get(k); if (v === undefined) { const t = this.things.get(k); v = t === 'tree' || t === 'hedge' ? t : this.water(x, y) ? 'water' : this.yard(x, y) ? 'yard' : this.plot(x, y) < 0 && this.wood(x, y) ? 'tree' : ''; this.memo.set(k, v); } return v; }
+  // trees all round the outside, and a few about the farmhouse
+  wood(x, y) { if (x >= HOLE.x0 && x < HOLE.x1 && y >= HOLE.y0 && y < HOLE.y1) return (x < -15 || x > -5 || y < -10 || y > -4) && hash(x, y, 9) < .16; const [a, b, c, d] = this.edge, out = Math.max(a - x, x - b + 1, c - y, y - d + 1); return hash(x, y, 9) < (out < 2 ? .1 : .2 + .34 * noise(x / 6, y / 6, 15)); }
+}
+// One field of it, with everything outside shut.
+class Patch {
+  constructor(world, n) { this.world = world; this.s = world.s; this.n = n; const f = world.fields[n]; this.wilds = new Map([[key(...f.z), gateLetter(n)]]); for (const [x, y, c] of f.l || []) this.wilds.set(key(f.r[0] + x, f.r[1] + y), c); }
+  at(x, y) { return this.world.plot(x, y) !== this.n ? 'shut' : this.wilds.get(key(x, y)) || this.world.at(x, y); }
+  rich(x, y) { return this.world.plot(x, y) === this.n && this.world.rich(x, y); }
+  kind(x, y) { return this.world.kind(x, y); } country(x, y) { return this.world.country(x, y); } field(x, y) { return this.world.field(x, y); } water(x, y) { return this.world.water(x, y); }
+}
+
+/* ---- the letters for a field, drawn from all you own ---- */
+// Two in five are vowels, and every blank you own comes along.
+export function deal(pool, n, seed) {
+  const mix = (L, k) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(hash(i, seed, k) * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; }, take = (L, m, k) => { const out = []; for (let t = 0; out.length < m; t++) out.push(...mix(L, k + t).slice(0, m - out.length)); return out; }, any = pool.filter((c) => c === '*').slice(0, n >> 2), m = n - any.length, v = Math.round(m * .41); return mix([...any, ...take(pool.filter((c) => VOWEL.test(c)), v, 10), ...take(pool.filter((c) => c !== '*' && !VOWEL.test(c)), m - v, 30)], 50);
+}
+
+/* ---- one level ---- */
+export class Field extends Farm {
+  // kit: what the journey so far has given you
+  constructor(world, n, kit, has, tries = 0) {
+    super(1, has, new Patch(world, n)); const f = world.fields[n]; Object.assign(this, { n, f, world, kit, tries, own: [...kit.pool], level: { ...kit.raise }, size: Math.min(MOSTHAND, HAND + kit.hand), swaps: SWAPS + kit.swaps, slots: Math.min(kit.kinds.length, kit.slots), won: [], phase: 'plant', hand: [] });
+    this.cells.set(key(...f.a), { c: firstLetter(n), x: f.a[0], y: f.a[1], b: 0 }); this.bag = deal(this.own, f.n + kit.more + Math.min(12, tries * 3), n * 31 + tries * 7 + 5); this.draw(); this.count();
+  }
+  spring() { this.bag = []; this.hand = []; this.planted = 0; }
+  reach() { return 0; }
+  hue(c) { return c.x === this.f.z[0] && c.y === this.f.z[1] ? 'blue' : super.hue(c); }
+  get letters() { return this.hand.length + this.bag.length; }
+  get keysLeft() { const L = this.f.k || []; let n = 0; for (let i = 0; i < L.length; i += 2) if (!this.cell(this.f.r[0] + L[i], this.f.r[1] + L[i + 1])) n++; return n; }
+  get there() { return this.cells.has(key(...this.f.z)); }
+  // what the gate still wants, apart from a word through its letter
+  get locked() { const k = this.f.lock; if (!k) return false; return k[0] === 'keys' ? this.keysLeft > 0 : k[0] === 'worth' ? this.worth < k[1] : k[0] === 'field' ? !this.fields.some((q) => q.cells.length >= k[1]) : false; }
+  get opened() { return this.there && !this.locked; }
+  get stars() { return this.opened ? 1 + (this.worth >= this.f.s[0] ? 1 : 0) + (this.worth >= this.f.s[1] ? 1 : 0) : 0; }
+  judge(laid) { const j = super.judge(laid), k = this.f.lock; if (j.ok && k && k[0] === 'long' && j.wild.some((c) => c.x === this.f.z[0] && c.y === this.f.z[1]) && !j.words.some((r) => r.cells.length >= k[1] && r.cells.some((c) => c.x === this.f.z[0] && c.y === this.f.z[1]))) { j.ok = false; j.why = `This gate only opens for a word of ${k[1]} letters or more`; } return j; }
+  plant(laid, j = this.judge(laid)) { const was = this.opened, keys = this.keysLeft, r = super.plant(laid, j); if (!r) return r; if (r.all) this.own.splice(this.own.lastIndexOf('*'), 1); for (const c of r.won) this.won.push(c.x === this.f.z[0] && c.y === this.f.z[1] ? -1 : (this.f.l || []).findIndex(([x, y]) => this.f.r[0] + x === c.x && this.f.r[1] + y === c.y)); r.opened = !was && this.opened; r.keys = keys - this.keysLeft; r.lands = []; return r; }
+  // Where to head for next: the nearest key if the gate wants keys, and otherwise the blue letter.
+  aim(list) {
+    if (this.opened) return null; const L = [], K = this.f.k || [], [X, Y] = this.f.r; if (this.f.lock && this.f.lock[0] === 'keys') for (let i = 0; i < K.length; i += 2) if (!this.cell(X + K[i], Y + K[i + 1])) L.push([X + K[i], Y + K[i + 1]]); if (!L.length) { if (this.there) return null; L.push(this.f.z); }
+    let best = null; for (const t of L) { const D = this.ways(t); let d = 1e9; for (const q of this.cells.values()) d = Math.min(d, D.get(key(q.x, q.y)) ?? 1e9); if (!best || d < best.d) best = { t, D, d }; } best.hooks = this.hooks(list, best.t); best.p = this.promise(best); return best;
+  }
+  // How far every square is from a place, going round whatever is in the way.
+  ways([x, y]) { const memo = this.far ||= new Map(), id = key(x, y) + '|' + this.builds.length; if (memo.has(id)) return memo.get(id); const D = new Map([[key(x, y), 0]]); let q = [[x, y]], n = 0; while (q.length) { const next = []; n++; for (const [a, b] of q) for (const [i, j] of WAY) { const u = a + i, v = b + j, k = key(u, v); if (D.has(k)) continue; const t = this.land.at(u, v); if (t === 'shut' || t === 'tree' || t === 'hedge' || t === 'yard' || this.build(u, v)) continue; D.set(k, n); next.push([u, v]); } q = next; } memo.set(id, D); return D; }
+  // For every letter and every distance from a place: how likely it is that some word could run from that letter through the place.
+  hooks(list, [x, y]) {
+    const memo = this.hooked ||= new Map(), id = key(x, y); if (memo.has(id)) return memo.get(id); const g = this.land.wilds.get(id) || '', T = [0, 1].map(() => Array.from({ length: 15 }, () => new Float64Array(26))), clear = (a, b) => { const t = this.land.at(a, b); return t === '' || t === 'water' || isLetter(t); }, room = [0, 1].map((d) => [-1, 1].map((e) => { let n = 0; while (n < 7 && clear(x + (d ? 0 : e * (n + 1)), y + (d ? e * (n + 1) : 0))) n++; return n; }));
+    const odds = [...'abcdefghijklmnopqrstuvwxyz'].map((c) => 1 - (1 - (this.own.filter((o) => o === c).length + .1) / this.own.length * .9) ** this.size); for (const w of list) { const n = w.length; if (n > 8 || this.f.lock && this.f.lock[0] === 'long' && g && n < this.f.lock[1]) continue; let all = 1; for (let i = 0; i < n; i++) all *= odds[w.charCodeAt(i) - 97]; for (let i = 0; i < n; i++) { if (g && w[i] !== g) continue; for (let d = 0; d < 2; d++) if (i <= room[d][0] && n - 1 - i <= room[d][1]) for (let j = 0; j < n; j++) if (j !== i) { const c = w.charCodeAt(j) - 97; T[d][j - i + 7][c] += all / odds[c] / (g ? odds[g.charCodeAt(0) - 97] : 1); } } } memo.set(id, T); return T;
+  }
+  // How good the chances are of reaching that place with the next word or two, if these letters were laid.
+  promise({ t: [x, y], hooks }, laid = []) {
+    const on = (a, b) => { const c = this.cell(a, b) || laid.find((q) => q.x === a && q.y === b); return c ? c.c : ''; }, g = this.land.wilds.get(key(x, y)) || ''; let sum = 0; for (const d of [0, 1]) { let part = 0; for (const e of [-1, 1]) for (let n = 1; n < 8; n++) { const c = on(x + (d ? 0 : e * n), y + (d ? e * n : 0)); if (!c) continue; if (n < 2 || !on(x + (d ? 0 : e * (n + 1)), y + (d ? e * (n + 1) : 0))) part += hooks[d][e * n + 7][c.charCodeAt(0) - 97]; else part += .25 * hooks[d][e * n + 7][c.charCodeAt(0) - 97]; break; } const u = on(x - (d ? 1 : 0), y - (d ? 0 : 1)), v = on(x + (d ? 1 : 0), y + (d ? 0 : 1)); if ((u || v) && !(g && this.has(u + g + v))) part *= g ? 0 : .3; sum += part; } return 1 - Math.exp(-sum * 1.6);
+  }
+  // How far a word would bring you, in round numbers: more is better.
+  lean(goal, laid) { let d = 1e9; for (const t of laid) d = Math.min(d, goal.D.get(key(t.x, t.y)) ?? 1e9); const a = laid[0], e = laid[laid.length - 1], [x, y] = goal.t; if (d === 1 && laid.length > 1 && (a.y === e.y ? a.y === y && a.x <= x + 1 && e.x >= x - 1 : a.x === x && a.y <= y + 1 && e.y >= y - 1)) d = 0; const far = (q) => q < 4 ? 3 : q; if (d === 0) return 64; const p = goal.d < 9 || d < 9 ? this.promise(goal, laid) : 0;
+    // Lying right against the place, with no word left that could run through it, is worse than staying away.
+    return d === 1 && p < .05 ? -40 : Math.max(-3, far(goal.d) - far(d)) * 4 + (goal.d < 9 || d < 9 ? 46 * (p - goal.p) : 0); }
+  kinds4() { return this.kit.kinds.filter((k) => !this.builds.some((b) => b.k === k)); }
+  raise(k, x, y) { if (this.builds.length >= this.slots || !this.room(k, x, y)) return false; this.builds.push({ k, x, y }); this.count(); return true; }
+  room(k, x, y) { const t = BUILDINGS[k], z = this.f.z, L = this.f.k || []; for (let i = 0; i < L.length; i += 2) { const a = this.f.r[0] + L[i], b = this.f.r[1] + L[i + 1]; if (a >= x && a < x + t.w && b >= y && b < y + t.h) return false; } return !(z[0] >= x - 1 && z[0] <= x + t.w && z[1] >= y - 1 && z[1] <= y + t.h) && super.room(k, x, y); }
+  save() { return JSON.stringify({ n: this.n, tries: this.tries, cells: [...this.cells.values()].map((c) => [c.c, c.x, c.y, c.b ? 1 : 0]), builds: this.builds, bag: this.bag.join(''), hand: this.hand.join(''), own: this.own.join(''), swaps: this.swaps, planted: this.planted, won: this.won, best: this.best }); }
+  static load(t, world, kit, has) { const o = JSON.parse(t), f = new Field(world, o.n, kit, has, o.tries); f.cells.clear(); for (const [c, x, y, b] of o.cells) f.cells.set(key(x, y), { c, x, y, b }); for (const k of ['builds', 'swaps', 'planted', 'won', 'best']) f[k] = o[k]; for (const k of ['bag', 'hand', 'own']) f[k] = [...o[k]]; f.count(); return f; }
+}
+
+/* ---- the journey: what you have done, and what it has given you ---- */
+// After these levels the prize is a building.
+export const BUILDAT = [4, 11, 19, 27, 35, 43, 51, 59, 67, 75];
+const KINDS = ['scarecrow', 'well', 'greenhouse', 'windmill', 'dovecote', 'stones', 'bells', 'orchard', 'forge', 'stables'], RARE = 'ucpbmgywfkvjxzq';
+export const slotsAt = (n) => n < 5 ? 0 : n < 40 ? 1 : n < 70 ? 2 : 3;
+export class Journey {
+  constructor() { this.at = 0; this.plots = []; this.cards = []; this.tries = 0; this.cur = null; this.old = null; this.due = null; }
+  // Everything you carry into level n.
+  kit(n = this.at) {
+    const k = { pool: [...START], raise: {}, hand: 0, swaps: 0, more: 0, kinds: [], slots: slotsAt(n) }, { fields } = this; this.plots.forEach((p, i) => { if (p) for (const g of p.g) k.pool.push(g < 0 ? gateLetter(i) : fields[i].l[g][2]); });
+    for (const c of this.cards) { const [t, v] = c; if (t === 'raise') k.raise[v] = (k.raise[v] || 0) + 1; else if (t === 'vowels') for (const a of 'aeiou') k.raise[a] = (k.raise[a] || 0) + 1; else if (t === 'rares') for (const a of 'bcfghjkmpqvwxyz') k.raise[a] = (k.raise[a] || 0) + 1; else if (t === 'letter') k.pool.push(...v); else if (t === 'build') k.kinds.push(v); else if (t === 'more') k.more += 2; else k[t]++; } return k;
+  }
+  // Three prizes to choose from after level n.
+  offer(n) {
+    const k = this.kit(), r = (i) => hash(n, i, 811), many = (t) => this.cards.filter((c) => c[0] === t).length, L = [], add = (c) => { if (!L.some((q) => q.join() === c.join())) L.push(c); }; if (BUILDAT.includes(n)) { const left = KINDS.filter((v) => !k.kinds.includes(v)); for (let i = 0; L.length < Math.min(3, left.length); i++) add(['build', left[Math.min(left.length - 1, Math.floor(r(i) * Math.min(5, left.length)))]]); if (L.length > 2) return L; }
+    const big = n % 10 === 9, common = [...'earstinolducmpbghwy'].filter((c) => k.pool.includes(c)), up = (i) => ['raise', common[Math.floor(r(i) ** 1.5 * common.length)]], special = []; if (many('hand') < 3 && big) special.push(['hand', 0]); if (k.pool.filter((c) => c === '*').length < 4) special.push(['letter', '*']); if (many('more') < 5) special.push(['more', 0]); if (many('swaps') < 3) special.push(['swaps', 0]);
+    if (big) { if (many('hand') < 3) add(['hand', 0]); add(['vowels', 0]); add(['rares', 0]); for (const c of special) add(c); } if (L.length > 2) return L.slice(0, 3); add(up(1)); const fresh = [...RARE].filter((c) => !k.pool.includes(c)).slice(0, 4); if (fresh.length && r(2) < .8) add(['letter', fresh[Math.floor(r(3) * fresh.length)]]); else add(['letter', ['ss', 'er', 'st', 'in', 'ed', 'al', 'ou', 'ch'][Math.floor(r(5) * 8)]]); if (special.length && r(6) < .8) add(special[Math.floor(r(7) * special.length)]); for (let i = 20; L.length < 3 && i < 90; i++) add(up(i)); return L.slice(0, 3);
+  }
+  field(has, n = this.at) { return new Field(this.world, n, this.kit(n), has, n === this.at ? this.tries : 0); }
+  // A field is finished: keep it if it is the best you have done there. Gives how many prizes you have earned.
+  finish(f) {
+    const old = this.plots[f.n], first = !old, g = [...new Set([...(old ? old.g : []), ...f.won])], better = first || f.stars > old.s || f.stars === old.s && f.worth > old.w, was = old ? old.s : 0; if (better) this.plots[f.n] = { c: [...f.cells.values()].map((c) => [c.c, c.x, c.y, c.b ? 1 : 0]), b: f.builds, w: f.worth, s: f.stars, g }; else old.g = g; if (f.n === this.at) { this.at++; this.tries = 0; this.cur = null; } else this.old = null;
+    const picks = (first ? 1 : 0) + (f.stars === 3 && was < 3 ? 1 : 0); this.due = picks ? { n: f.n, picks, again: !first, offer: this.offer(first ? f.n : f.n + 200) } : null; return { picks, first, better };
+  }
+  take(i) { const d = this.due; if (!d || !d.offer[i]) return false; this.cards.push(d.offer[i]); d.offer.splice(i, 1); if (--d.picks <= 0 || !d.offer.length) this.due = null; return true; }
+  get stars() { return this.plots.reduce((n, p) => n + (p ? p.s : 0), 0); }
+  get worth() { return this.plots.reduce((n, p) => n + (p ? p.w : 0), 0); }
+  save() { return JSON.stringify({ v: 1, at: this.at, plots: this.plots, cards: this.cards, tries: this.tries, cur: this.cur, old: this.old, due: this.due }); }
+  static load(t, world) { const j = new Journey(); j.world = world; if (t) { const o = JSON.parse(t); if (o.v === 1) Object.assign(j, { at: o.at, plots: o.plots, cards: o.cards, tries: o.tries, cur: o.cur, old: o.old || null, due: o.due }); } return j; }
+  get fields() { return this.world.fields; }
+}

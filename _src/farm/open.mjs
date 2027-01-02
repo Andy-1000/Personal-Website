@@ -1,12 +1,15 @@
 // Opens the game in Chrome with its files read straight from disk, so tests can run side by side with no server.
 import { chromium } from 'file:///C:/Users/andys/Downloads/Personal/Projects/slang-story/node_modules/playwright/index.mjs'; import { readFileSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
-const ROOT = fileURLToPath(new URL('../../farm/', import.meta.url)), TYPE = { html: 'text/html', js: 'text/javascript', txt: 'text/plain' };
+const ROOT = fileURLToPath(new URL('../../farm/', import.meta.url)), TYPE = { html: 'text/html', js: 'text/javascript', txt: 'text/plain', webp: 'image/webp' };
 export const launch = () => chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const files = (p) => p.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host.startsWith('fonts.')) return r.continue(); if (!u.pathname.startsWith('/farm/')) return r.fulfill({ status: 204, body: '' }); const f = u.pathname.slice(6) || 'index.html'; if (f === 'empty') return r.fulfill({ body: '<!DOCTYPE html><title>Empty</title>', contentType: 'text/html' }); try { r.fulfill({ body: readFileSync(ROOT + f), contentType: TYPE[f.split('.').pop()] || 'text/plain' }); } catch { r.abort(); } });
+// An empty page that can load the game's own modules.
+export async function page(b) { const p = await b.newPage(); await files(p); p.on('pageerror', (e) => console.log('!!', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('!!', m.text()); }); await p.goto('http://farm.test/farm/empty'); return p; }
 export async function open(b, W = 1600, H = 900, o = {}) {
-  const phone = W < 600, ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone, ...o }), p = await ctx.newPage(); p.bad = [];
+  const phone = W < 600, ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone, ...o, levels: undefined }), p = await ctx.newPage(); p.bad = [];
   const note = (t) => { p.bad.push(t); console.log('!!', t.slice(0, 400)); }; p.on('pageerror', (e) => note(e.message + ' ' + ((e.stack || '').split('\n')[1] || ''))); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) note(m.text()); });
-  await p.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host.startsWith('fonts.')) return r.continue(); if (!u.pathname.startsWith('/farm/')) return r.fulfill({ status: 204, body: '' }); const f = u.pathname.slice(6) || 'index.html'; try { r.fulfill({ body: readFileSync(ROOT + f), contentType: TYPE[f.split('.').pop()] || 'text/plain' }); } catch { r.abort(); } });
-  await p.goto('http://farm.test/farm/'); await p.waitForFunction(() => window.wordFarm && window.wordFarm.G.ready, null, { timeout: 20000 }); return p;
+  await files(p);
+  await p.goto('http://farm.test/farm/' + (o.levels ? '' : '#endless')); await p.waitForFunction(() => window.wordFarm && window.wordFarm.G.ready, null, { timeout: 20000 }); return p;
 }
 // Plays a farm forward in the page with no clicking, always taking the best planting it finds.
 export const grow = (p, seed, years) => p.evaluate(({ seed, years }) => {

@@ -111,24 +111,24 @@ function shape(id, lod) {
 class Batch {
   constructor(scene, id, lod, cap) {
     const s = shape(id, lod), g = new T.InstancedBufferGeometry(); for (const k in s) k === 'index' ? g.setIndex(s[k]) : g.setAttribute(k, s[k]);
-    this.cap = cap; this.n = 0; this.a = new Float32Array(cap * 16); this.b = new T.InstancedInterleavedBuffer(this.a, 16); this.b.setUsage(T.DynamicDrawUsage);
-    ['iP', 'iQ', 'iF', 'iM'].forEach((k, i) => g.setAttribute(k, new T.InterleavedBufferAttribute(this.b, 4, i * 4))); g.instanceCount = 0;
-    const { m, depth } = material(id, lod < 2 ? 1 : 0); this.mesh = new T.Mesh(g, m); this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = lod < 2; this.g = g; this.mesh.visible = false; scene.add(this.mesh);
+    this.n = 0; this.g = g; this.a = new Float32Array(0); this.room(cap); g.instanceCount = 0;
+    const { m, depth } = material(id, lod < 2 ? 1 : 0); this.mesh = new T.Mesh(g, m); this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = lod < 2; this.mesh.visible = false; scene.add(this.mesh);
   }
+  room(cap) { const a = new Float32Array(cap * 16); a.set(this.a); this.cap = cap; this.a = a; this.b = new T.InstancedInterleavedBuffer(a, 16); this.b.setUsage(T.DynamicDrawUsage); ['iP', 'iQ', 'iF', 'iM'].forEach((k, i) => this.g.setAttribute(k, new T.InterleavedBufferAttribute(this.b, 4, i * 4))); }   // as many as come: nobody is left out of the picture
   end(o) { this.g.instanceCount = this.n; this.mesh.visible = this.n > 0; if (this.n) { this.b.clearUpdateRanges(); this.b.addUpdateRange(0, this.n * 16); this.b.needsUpdate = true; this.mesh.position.copy(o); } }
 }
 // everything with wings goes through here once a frame
 export class Aviary {
-  constructor(scene) { this.scene = scene; this.b = {}; this.o = new T.Vector3(); this.cam = new T.Vector3(); this.near = 9; this.mid = 40; }
-  begin(cam, near = 9, mid = 40) { this.cam.copy(cam); this.near = near; this.mid = mid; this.o.set(Math.round(cam.x / 512) * 512, 0, Math.round(cam.z / 512) * 512); for (const k in this.b) this.b[k].n = 0; }
+  constructor(scene) { this.scene = scene; this.b = {}; this.by = {}; this.o = new T.Vector3(); this.cam = new T.Vector3(); this.near = 9; this.mid = 40; this.far = 1e9; }
+  begin(cam, near = 9, mid = 40, far = 1e9) { this.cam.copy(cam); this.near = near; this.mid = mid; this.far = far; this.o.set(Math.round(cam.x / 512) * 512, 0, Math.round(cam.z / 512) * 512); for (const k in this.b) this.b[k].n = 0; }
   // size in metres of body; q is the bird's heading as a quaternion
   put(id, x, y, z, size, qx, qy, qz, qw, phase, amp, shut, spread, turn, dark, seed, pitch, was = 3) {   // was: how finely it was drawn last time, so that nobody flickers between two likenesses
-    const dx = x - this.cam.x, dy = y - this.cam.y, dz = z - this.cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) / size, lod = d < this.near * (was ? 1 : 1.25) ? 0 : d < this.mid * (was < 2 ? 1.35 : 1) ? 1 : 2, k = id + lod;
-    let b = this.b[k]; if (!b) b = this.b[k] = new Batch(this.scene, id, lod, lod === 0 ? 128 : id === 'starling' || id === 'budgerigar' ? 4096 : 1024); if (b.n >= b.cap) return lod; const a = b.a, i = b.n++ * 16;
+    const dx = x - this.cam.x, dy = y - this.cam.y, dz = z - this.cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) / size, lod = d < this.near * (was ? 1 : 1.25) ? 0 : d < this.mid * (was < 2 ? 1.35 : 1) ? 1 : d < this.far * (was === 2 ? 1.2 : 1) ? 2 : 3, kin = this.by[id] ??= [];
+    let b = kin[lod]; if (!b) b = kin[lod] = this.b[id + lod] = new Batch(this.scene, id, lod, lod ? 256 : 64); if (b.n >= b.cap) b.room(b.cap * 2); const a = b.a, i = b.n++ * 16;
     a[i] = x - this.o.x; a[i + 1] = y; a[i + 2] = z - this.o.z; a[i + 3] = size; a[i + 4] = qx; a[i + 5] = qy; a[i + 6] = qz; a[i + 7] = qw; a[i + 8] = phase; a[i + 9] = amp; a[i + 10] = shut; a[i + 11] = spread; a[i + 12] = turn; a[i + 13] = dark; a[i + 14] = seed; a[i + 15] = pitch; return lod;
   }
   end() { for (const k in this.b) this.b[k].end(this.o); }
 }
 // everything that takes a moment to paint, done while the land is still loading
-export function* readied() { for (const id in SPECIES) { material(id, 1); yield; for (const lod of [2, 1, 0]) { shape(id, lod); yield; } } }
+export function* readied() { for (const id in SPECIES) { material(id, 1); yield; for (const lod of [3, 2, 1, 0]) { shape(id, lod); yield; } } }
 export { SPECIES };

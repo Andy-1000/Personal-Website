@@ -5,7 +5,7 @@ export const KINDS = [...FLOCKERS, 'white', 'falcon', 'eagle'], SP = KINDS.map((
 // kinds met are kept as bits in one whole number, so every kind you can win has to stand in the first 31 of the list
 const PI2 = Math.PI * 2, cl = (x, a, b) => (x < a ? a : x > b ? b : x), sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 // small birds really beat their wings faster than a screen can show: slowed a little, so that it reads as flying and not as a shiver
-const BEAT = SP.map((s) => Math.min(s.freq, 2.6 + s.freq * 0.24)), HEFT = SP.map((s) => 1 / (0.55 + 0.55 * Math.max(0.8, s.size)));   // and the heavy ones take longer to begin and to leave off
+export const BEAT = SP.map((s) => Math.min(s.freq, 2.6 + s.freq * 0.24)), HEFT = SP.map((s) => 1 / (0.55 + 0.55 * Math.max(0.8, s.size)));   // and the heavy ones take longer to begin and to leave off
 const F = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'ux', 'uy', 'uz', 'ph', 'am', 'sh', 'tl', 'tn', 'sd', 'dk', 'j', 'g', 'gs', 'a', 'b', 'c', 'd', 'al', 'sx', 'sy', 'sz', 'hx', 'hy', 'hz', 'px', 'py', 'pz', 'fd'];   // fd: how far gone from sight, 0 to 1
 
 export class Birds {

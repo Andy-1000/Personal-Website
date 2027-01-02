@@ -28,12 +28,12 @@ export class Sound {
     const a = this.a = ctx || new AC({ latencyHint: 'interactive' }); if (!ctx && a.state === 'suspended') a.resume();
     const G = (v, to) => { const g = a.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
     const lim = a.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.attack.value = 0.005; lim.release.value = 0.22; lim.knee.value = 10;
-    this.out = G(this.muted ? 0 : 0.85, a.destination); lim.connect(this.out);
-    this.tone = a.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 15000; this.tone.Q.value = 0.6; this.music = G(0.42, this.tone); this.duck = G(1, lim); this.tone.connect(this.duck); this.fx = G(0.8, lim); { const c = this.calls = a.createDynamicsCompressor(); c.threshold.value = -26; c.ratio.value = 2.6; c.knee.value = 12; c.attack.value = 0.008; c.release.value = 0.20; c.connect(G(1.15, lim)); }   // lifts the far calls, holds the near ones
-    this.make(a); const verb = a.createConvolver(); verb.buffer = this.S.hall; verb.connect(lim); this.wet = G(0.42, verb); this.mwet = G(0.22, verb);
-    const loop = (buf, f, q) => { const s = a.createBufferSource(), b = a.createBiquadFilter(), g = G(0, lim); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(g); s.start(); return { s, b, g }; };
+    this.out = G(this.muted ? 0 : 0.85, a.destination); lim.connect(this.out); const all = this.world = G(1, lim), even = (to) => { const c = a.createDynamicsCompressor(); c.threshold.value = -26; c.ratio.value = 2.6; c.knee.value = 12; c.attack.value = 0.008; c.release.value = 0.20; c.connect(G(1.15, to)); return c; };   // lifts the far calls, holds the near ones
+    this.tone = a.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 15000; this.tone.Q.value = 0.6; this.music = G(0.42, this.tone); this.duck = G(1, all); this.tone.connect(this.duck); this.fx = G(0.8, all); this.calls = even(all); this.one = even(lim);
+    this.make(a); const verb = a.createConvolver(); verb.buffer = this.S.hall; verb.connect(all); this.wet = G(0.42, verb); this.mwet = G(0.22, verb);
+    const loop = (buf, f, q) => { const s = a.createBufferSource(), b = a.createBiquadFilter(), g = G(0, all); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(g); s.start(); return { s, b, g }; };
     this.wings = loop(this.S.flutter, 1300, 0.5); this.rush = loop(this.S.noise, 900, 0.7); this.wind = loop(this.S.noise, 500, 0.9); this.wet_ = loop(this.S.noise, 2900, 0.35); this.spin = loop(this.S.noise, 240, 0.9);
-    { const o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = G(0, lim), t = a.createOscillator(), tg = a.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 74; o2.frequency.value = 37; f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 1.2; t.frequency.value = 18; tg.gain.value = 9; t.connect(tg); tg.connect(o.frequency); o.connect(f); o2.connect(f); f.connect(g); for (const q of [o, o2, t]) q.start(); this.prop = { o, o2, g }; } this.next = a.currentTime + 0.08; this.step = 0;
+    { const o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = G(0, all), t = a.createOscillator(), tg = a.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 74; o2.frequency.value = 37; f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 1.2; t.frequency.value = 18; tg.gain.value = 9; t.connect(tg); tg.connect(o.frequency); o.connect(f); o2.connect(f); f.connect(g); for (const q of [o, o2, t]) q.start(); this.prop = { o, o2, g }; } this.next = a.currentTime + 0.08; this.step = 0;
   }
 
   /* every instrument is a short recording, drawn by arithmetic */
@@ -61,8 +61,16 @@ export class Sound {
   }
   /* fetched one after another once you are in the air */
   async birds(base = 'calls/') {
-    if (this.asked) return; this.asked = true; const two = async (L) => { for (const k of L) { for (let i = 0; i < 2 && !this.B[k]; i++) try { const r = await fetch(new URL(base + CALLS[k].file, import.meta.url)); if (!r.ok) throw 0; this.B[k] = await this.a.decodeAudioData(await r.arrayBuffer()); } catch { await new Promise((o) => setTimeout(o, 1500)); } } }, K = Object.keys(CALLS); await Promise.all([two(K.filter((_, i) => i % 2 === 0)), two(K.filter((_, i) => i % 2))]);
+    if (this.asked) return; this.asked = true; const two = async (L) => { for (const k of L) await this.get(k, base); }, K = Object.keys(CALLS); await Promise.all([two(K.filter((_, i) => i % 2 === 0)), two(K.filter((_, i) => i % 2))]);
   }
+  get(k, base = 'calls/') { const w = (this.way ??= {}); return (w[k] ??= (async () => { for (let i = 0; i < 2 && !this.B[k]; i++) try { const r = await fetch(new URL(base + CALLS[k].file, import.meta.url)); if (!r.ok) throw 0; this.B[k] = await this.a.decodeAudioData(await r.arrayBuffer()); } catch { await new Promise((o) => setTimeout(o, 1500)); } if (!this.B[k]) delete w[k]; })()); }
+  // while the game is stopped, one bird on its own and close by, with the rest of the world held silent. a very short call is given twice
+  async solo(k) {
+    const a = this.a, c = CALLS[k]; if (!a || !c) return; const me = (this.turn = {}); this.hush(); clearTimeout(this.nap); this.world.gain.cancelScheduledValues(0); this.world.gain.value = 0; a.resume(); if (!this.B[k]) await this.get(k); if (this.turn !== me || !this.B[k]) return;
+    let t = a.currentTime + 0.02, i = (Math.random() * c.clips.length) | 0; const t0 = t; for (let n = 0; n < 2; n++) { if (c.clips.length > 1 && i === c.last) i = (i + 1) % c.clips.length; c.last = i; const [at, len] = c.clips[i], s = a.createBufferSource(), g = a.createGain(); s.buffer = this.B[k]; g.gain.value = (c.vol ?? 1) * 0.72; s.connect(g); g.connect(this.one); s.start(t, at, len); (this.solos ??= []).push([s, g]); t += len + 0.25; if (t - t0 > 1.3) break; }
+    this.nap = setTimeout(() => { if (this.turn === me) a.suspend(); }, (t - t0) * 1000 + 400);
+  }
+  hush(cut) { const t = this.a.currentTime; for (const [s, g] of this.solos || []) { if (cut) g.disconnect(); g.gain.setTargetAtTime(0, t, 0.02); try { s.stop(t + 0.12); } catch {} } this.solos = []; }
   // one call: how loud, which ear, how many metres off. far calls are softer and duller, and ring more
   bird(k, v = 1, pan = 0, far = 20, rate = 1, late = 0) {
     const a = this.a, c = CALLS[k], b = this.B[k]; if (!a || !b || !c) return false; let i = (Math.random() * c.clips.length) | 0; if (c.clips.length > 1 && i === c.last) i = (i + 1) % c.clips.length; c.last = i; const [at, len] = c.clips[i], t = a.currentTime + 0.01 + late, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(), w = a.createGain(), near = 1 / (1 + (far / 66) ** 1.25);
@@ -145,5 +153,5 @@ export class Sound {
   }
   sweep(t, d, f0, f1, v) { const a = this.a, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = this.S.noise; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.0; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * 0.45); g.gain.linearRampToValueAtTime(0, t + d); s.connect(f); f.connect(g); g.connect(this.fx); g.connect(this.wet); s.start(t, Math.random()); s.stop(t + d + 0.02); }
   toggle() { this.muted = !this.muted; if (this.a) this.out.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.a.currentTime, 0.02); return this.muted; }
-  sleep(on) { if (!this.a || this.offline) return; if (on) this.a.suspend(); else this.a.resume(); }
+  sleep(on) { if (!this.a || this.offline) return; clearTimeout(this.nap); if (this.turn) { this.turn = null; this.hush(true); } if (on) this.a.suspend(); else { const g = this.world.gain; g.cancelScheduledValues(0); if (g.value < 1) g.setTargetAtTime(1, this.a.currentTime, 0.12); this.a.resume(); } }
 }
